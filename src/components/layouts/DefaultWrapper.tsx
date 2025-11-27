@@ -1,12 +1,12 @@
-"use client";
-import React, { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import BackToTop from "@/common/BackToTop/BackToTop";
-import Preloader from "@/common/Preloader/Preloader";
-import DashboardFooter from "./footer/FooterOne";
-import DashboardHeader from "./header/DashboardHeader";
-import DashBoardSidebar from "./sidebar/DashBoardSidebar";
-import useGlobalContext from "@/hooks/use-context";
+'use client';
+import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import BackToTop from '@/common/BackToTop/BackToTop';
+import Preloader from '@/common/Preloader/Preloader';
+import DashboardFooter from './footer/FooterOne';
+import DashboardHeader from './header/DashboardHeader';
+import DashBoardSidebar from './sidebar/DashBoardSidebar';
+import useGlobalContext from '@/hooks/use-context';
 
 interface WrapperProps {
   children: React.ReactNode;
@@ -39,7 +39,7 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
   return (
     <>
       <div
-        className={`page__full-wrapper ${theme === "dark" ? "dark" : "light"}`}
+        className={`page__full-wrapper ${theme === 'dark' ? 'dark' : 'light'}`}
       >
         <DashBoardSidebar />
         <div className="page__body-wrapper">

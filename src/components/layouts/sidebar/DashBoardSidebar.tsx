@@ -1,13 +1,12 @@
-"use client";
-import Image from "next/image";
-import Link from "next/link";
-import React, { useEffect, useState } from "react";
-import sidebarMainLogo from "../../../../public/assets/images/logo/logo.svg";
-import sidebarDarkLogo from "../../../../public/assets/images/logo/logo-white.svg";
-import useGlobalContext from "@/hooks/use-context";
-import sidebarImg from "../../../../public/assets/images/bg/side-bar.png";
-import sidebarData from "@/data/sidebar-data";
-import { usePathname } from "next/navigation";
+'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useEffect, useState } from 'react';
+import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
+import useGlobalContext from '@/hooks/use-context';
+import sidebarData from '@/data/sidebar-data';
+import { usePathname } from 'next/navigation';
 
 const DashBoardSidebar = () => {
   const { isCollapse, setIsCollapse } = useGlobalContext();
@@ -15,11 +14,11 @@ const DashBoardSidebar = () => {
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
   const [linkIdThree, setlinkIdThree] = useState<number | null>(null);
   const [linkIdFour, setlinkIdFour] = useState<number | null>(null);
-  const pathName = usePathname(); // Current route
+  const pathName = usePathname();
 
   // Utility function to handle collapse behavior for screens with max-width: 1199px
   const handleCollapse = (shouldCollapse: boolean) => {
-    if (window.matchMedia("(max-width: 1199px)").matches) {
+    if (window.matchMedia('(max-width: 1199px)').matches) {
       setIsCollapse(shouldCollapse);
     }
   };
@@ -119,7 +118,7 @@ const DashBoardSidebar = () => {
   return (
     <>
       <div
-        className={`app-sidebar ${isCollapse ? "collapsed close_sidebar" : ""}`}
+        className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
         <div className="main-sidebar-header">
           <Link href="/" className="header-logo">
@@ -138,9 +137,9 @@ const DashBoardSidebar = () => {
           </Link>
         </div>
 
-        <div className="common-scrollbar max-h-screen overflow-y-auto">
+        <div className="common-scrollbar max-h-screen overflow-y-auto pb-4">
           <nav className="main-menu-container nav nav-pills flex-column sub-open mt-[80px]">
-            <ul className="main-menu" style={{ display: "block" }}>
+            <ul className="main-menu" style={{ display: 'block' }}>
               {sidebarData.map((category) => (
                 <React.Fragment key={category.id}>
                   <li className="sidebar__menu-category">
@@ -151,21 +150,21 @@ const DashBoardSidebar = () => {
                       key={item.id}
                       className={
                         item.subItems?.length
-                          ? `slide has-sub ${linkId === item.id ? "open" : ""}` // Toggle based on first-level active state
-                          : ""
+                          ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
+                          : ''
                       }
                     >
                       <Link
                         // onClick={() => handleClick(item.id)}
                         onClick={(e) => {
-                          if (!item.link || item.link === "#") {
+                          if (!item.link || item.link === '#') {
                             e.preventDefault(); // Prevent navigation when the link is "#"
                           }
                           handleClick(item.id); // Handle the menu toggle
                         }}
-                        href={item.link || "#"}
+                        href={item.link || '#'}
                         className={`sidebar__menu-item ${
-                          linkId === item.id ? "active" : ""
+                          linkId === item.id ? 'active' : ''
                         }`}
                       >
                         {item.icon && (
@@ -189,21 +188,21 @@ const DashBoardSidebar = () => {
                               : `sidebar-menu child1`
                           }
                           style={{
-                            display: linkId === item.id ? "block" : "none",
+                            display: linkId === item.id ? 'block' : 'none',
                           }}
                         >
                           {item.subItems.map((subOne, index) => (
                             <li
                               key={index}
                               className={`slide has-sub ${
-                                linkIdTwo === index ? "open" : ""
+                                linkIdTwo === index ? 'open' : ''
                               }`}
                             >
                               <Link
                                 onClick={() => handleClickTwo(index)}
-                                href={subOne.link || "/"}
+                                href={subOne.link || '/'}
                                 className={`sidebar__menu-item ${
-                                  linkIdTwo === index ? "active" : ""
+                                  linkIdTwo === index ? 'active' : ''
                                 }`}
                               >
                                 {subOne.label}
@@ -216,25 +215,25 @@ const DashBoardSidebar = () => {
                                   className="sidebar-menu child2"
                                   style={{
                                     display:
-                                      linkIdTwo === index ? "block" : "none",
+                                      linkIdTwo === index ? 'block' : 'none',
                                   }}
                                 >
                                   {subOne.subItems.map((subTwo, subIndex) => (
                                     <li
                                       key={subIndex}
                                       className={`slide has-sub ${
-                                        linkIdThree === subIndex ? "open" : ""
+                                        linkIdThree === subIndex ? 'open' : ''
                                       }`}
                                     >
                                       <Link
                                         onClick={() =>
                                           handleClickThree(subIndex)
                                         }
-                                        href={subTwo.link || "#"}
+                                        href={subTwo.link || '#'}
                                         className={`sidebar__menu-item ${
                                           linkIdThree === subIndex
-                                            ? "active"
-                                            : ""
+                                            ? 'active'
+                                            : ''
                                         }`}
                                       >
                                         {subTwo.label}
@@ -248,8 +247,8 @@ const DashBoardSidebar = () => {
                                           style={{
                                             display:
                                               linkIdThree === subIndex
-                                                ? "block"
-                                                : "none",
+                                                ? 'block'
+                                                : 'none',
                                           }}
                                         >
                                           {subTwo.subItems.map(
@@ -258,12 +257,12 @@ const DashBoardSidebar = () => {
                                                 key={subThreeIndex}
                                                 className={`slide ${
                                                   subThree.subItems
-                                                    ? "has-sub"
-                                                    : ""
+                                                    ? 'has-sub'
+                                                    : ''
                                                 }`}
                                               >
                                                 <Link
-                                                  href={subThree.link || "#"}
+                                                  href={subThree.link || '#'}
                                                   className="sidebar__menu-item"
                                                 >
                                                   {subThree.label}
@@ -287,29 +286,12 @@ const DashBoardSidebar = () => {
               ))}
             </ul>
           </nav>
-
-          <div
-            className="sidebar__thumb sidebar-bg"
-            style={{ backgroundImage: `url(${sidebarImg.src})` }}
-          >
-            <div className="sidebar__thumb-content">
-              <p className="sidebar__thumb-title">
-                Upgrade to PRO to get access all Features!
-              </p>
-              <Link
-                href="/pro"
-                className="btn btn-white-primary rounded-[50rem] w-full"
-              >
-                Get Pro Now!
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
       <div className="app__offcanvas-overlay"></div>
       <div
         onClick={() => setIsCollapse(false)}
-        className={`app__offcanvas-overlay ${isCollapse ? "overlay-open" : ""}`}
+        className={`app__offcanvas-overlay ${isCollapse ? 'overlay-open' : ''}`}
       ></div>
     </>
   );

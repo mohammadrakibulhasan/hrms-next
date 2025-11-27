@@ -1,16 +1,16 @@
-"use client";
-import Image from "next/image";
-import React, { useState } from "react";
-import handImg from "../../../../public/assets/images/shape/hand.png";
-import HeaderAction from "./components/HeaderAction";
-import useGlobalContext from "@/hooks/use-context";
-import sidebarData from "@/data/sidebar-data";
-import Link from "next/link";
-import { SidebarCategory } from "@/interface";
+'use client';
+import Image from 'next/image';
+import React, { useState } from 'react';
+import handImg from '../../../../public/assets/images/shape/hand.png';
+import HeaderAction from './components/HeaderAction';
+import useGlobalContext from '@/hooks/use-context';
+import sidebarData from '@/data/sidebar-data';
+import Link from 'next/link';
+import { SidebarCategory } from '@/interface';
 
 const DashboardHeader = () => {
   const { sidebarHandle } = useGlobalContext();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
   const [searchResultData, setSearchResultData] = useState<
     SidebarCategory[] | null
@@ -78,77 +78,9 @@ const DashboardHeader = () => {
                 </div>
               </button>
             </div>
-            <h2 className="header__title">
-              Hello Thomas{" "}
-              <span>
-                <Image
-                  className="inline-block"
-                  src={handImg}
-                  priority
-                  alt="image"
-                />
-              </span>
-            </h2>
+            <h2 className="header__title">Hello Abul Muhaimin Toha </h2>
           </div>
           <div className="app__header-right">
-            <div className="app__herader-input relative">
-              <input
-                type="search"
-                id="search-field"
-                name="search-field"
-                placeholder="Search Here . . ."
-                value={searchQuery}
-                onChange={handleSearchChange}
-              />
-              <button>
-                <i className="icon-magnifying-glass"></i>
-              </button>
-
-              {/* Search Results Box */}
-              {showResults && (
-                <div className="search-results-box">
-                  <ul>
-                    {searchResultData?.length ? (
-                      <>
-                        {searchResultData.map((category) => (
-                          <li key={category.id}>
-                            <strong>{category.category}</strong>
-                            <ul>
-                              {category.items.map((item) => (
-                                <li key={item.id}>
-                                  {item.link ? (
-                                    <Link href={item.link}>{item.label}</Link>
-                                  ) : (
-                                    item.label
-                                  )}
-                                  {item.subItems && (
-                                    <ul>
-                                      {item.subItems.map((subItem, index) => (
-                                        <li key={index}>
-                                          {subItem.link ? (
-                                            <Link href={subItem.link}>
-                                              {subItem.label}
-                                            </Link>
-                                          ) : (
-                                            subItem.label
-                                          )}
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  )}
-                                </li>
-                              ))}
-                            </ul>
-                          </li>
-                        ))}
-                      </>
-                    ) : (
-                      <li>No results found</li>
-                    )}
-                  </ul>
-                </div>
-              )}
-            </div>
             <HeaderAction />
           </div>
         </div>

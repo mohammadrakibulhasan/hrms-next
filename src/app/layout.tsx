@@ -1,17 +1,16 @@
-import "./globals.css";
-import "../style/index.scss";
-import AppProvider from "@/lib/contextApi/AppProvider";
-import ReduxProvider from "@/redux/provider";
-import { DirectionProvider } from "@/hooks/useDirection";
-import Setting from "@/common/setting/Setting";
-import { Toaster } from "sonner";
+import './globals.css';
+import '../style/index.scss';
+import AppProvider from '@/lib/contextApi/AppProvider';
+import ReduxProvider from '@/redux/provider';
+import { DirectionProvider } from '@/hooks/useDirection';
+import Setting from '@/common/setting/Setting';
+import { Toaster } from 'sonner';
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  
   return (
     <>
       <html lang="en">
