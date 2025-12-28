@@ -5,6 +5,8 @@ import ReduxProvider from '@/redux/provider';
 import { DirectionProvider } from '@/hooks/useDirection';
 import Setting from '@/common/setting/Setting';
 import { Toaster } from 'sonner';
+import { AuthProvider } from '@/contexts/AuthContext';
+import DynamicTitle from '@/components/DynamicTitle';
 
 export default function RootLayout({
   children,
@@ -31,13 +33,17 @@ export default function RootLayout({
 
         <body suppressHydrationWarning={true} className="body-area">
           <ReduxProvider>
-            <AppProvider>
-              <DirectionProvider>
-                {children}
-                <Setting />
-              </DirectionProvider>
-            </AppProvider>
-            <Toaster position="top-center" richColors />
+            <AuthProvider>
+              <DynamicTitle>
+                <AppProvider>
+                  <DirectionProvider>
+                    {children}
+                    <Setting />
+                  </DirectionProvider>
+                </AppProvider>
+                <Toaster position="top-center" richColors />
+              </DynamicTitle>
+            </AuthProvider>
           </ReduxProvider>
         </body>
       </html>

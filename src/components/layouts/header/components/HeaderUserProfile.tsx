@@ -5,6 +5,7 @@ import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
 import UserIcon from '@/svg/header-svg/Profile/UserIcon';
 import AddAccountIcon from '@/svg/header-svg/Profile/AddAccountIcon';
 import LogOut from '@/svg/header-svg/Profile/LogOut';
+import { useAuth } from '@/contexts/AuthContext';
 //types
 type TUserProps = {
   handleShowUserDrowdown: () => void;
@@ -15,6 +16,12 @@ const HeaderUserProfile = ({
   handleShowUserDrowdown,
   isOpenUserDropdown,
 }: TUserProps) => {
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+  };
+
   return (
     <>
       <div className="nav-item relative">
@@ -25,7 +32,7 @@ const HeaderUserProfile = ({
               <Image src={avatarImg} alt="img not found" />
             </div>
             <div className="user__content">
-              <h5>Jhon Smith</h5>
+              <h5>{user?.name || 'User'}</h5>
               <span>online</span>
             </div>
           </div>
@@ -51,10 +58,10 @@ const HeaderUserProfile = ({
                 </Link>
               </li>
               <li>
-                <Link href="/auth/signin-basic">
+                <button onClick={handleLogout} className="flex items-center w-full">
                   <LogOut />
                   Log Out
-                </Link>
+                </button>
               </li>
             </ul>
           </div>
