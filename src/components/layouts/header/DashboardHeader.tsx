@@ -7,14 +7,18 @@ import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';
 import Link from 'next/link';
 import { SidebarCategory } from '@/interface';
+import { useAuth } from '@/contexts/AuthContext';
 
 const DashboardHeader = () => {
   const { sidebarHandle } = useGlobalContext();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
   const [searchResultData, setSearchResultData] = useState<
     SidebarCategory[] | null
   >([]);
+
+  // console.log('DashboardHeader - User object:', user);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.toLowerCase();
@@ -78,7 +82,7 @@ const DashboardHeader = () => {
                 </div>
               </button>
             </div>
-            <h2 className="header__title">Hello Abul Muhaimin Toha </h2>
+            <h2 className="header__title">Hello {user?.name || 'User'} </h2>
           </div>
           <div className="app__header-right">
             <HeaderAction />
@@ -90,5 +94,7 @@ const DashboardHeader = () => {
     </>
   );
 };
+
+
 
 export default DashboardHeader;

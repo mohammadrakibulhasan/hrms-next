@@ -140,14 +140,14 @@ const DashBoardSidebar = () => {
         <div className="common-scrollbar max-h-screen overflow-y-auto pb-4">
           <nav className="main-menu-container nav nav-pills flex-column sub-open mt-[80px]">
             <ul className="main-menu" style={{ display: 'block' }}>
-              {sidebarData.map((category) => (
-                <React.Fragment key={category.id}>
+              {sidebarData.map((category, categoryIndex) => (
+                <React.Fragment key={`category-${categoryIndex}`}>
                   <li className="sidebar__menu-category">
                     <span className="category-name">{category.category}</span>
                   </li>
                   {category.items.map((item) => (
                     <li
-                      key={item.id}
+                      key={`category-${categoryIndex}-item-${item.id}`}
                       className={
                         item.subItems?.length
                           ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
@@ -193,7 +193,7 @@ const DashBoardSidebar = () => {
                         >
                           {item.subItems.map((subOne, index) => (
                             <li
-                              key={index}
+                              key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
                               className={`slide has-sub ${
                                 linkIdTwo === index ? 'open' : ''
                               }`}
@@ -220,7 +220,7 @@ const DashBoardSidebar = () => {
                                 >
                                   {subOne.subItems.map((subTwo, subIndex) => (
                                     <li
-                                      key={subIndex}
+                                      key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
                                       className={`slide has-sub ${
                                         linkIdThree === subIndex ? 'open' : ''
                                       }`}
@@ -254,7 +254,7 @@ const DashBoardSidebar = () => {
                                           {subTwo.subItems.map(
                                             (subThree, subThreeIndex) => (
                                               <li
-                                                key={subThreeIndex}
+                                                key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}-sub3-${subThreeIndex}`}
                                                 className={`slide ${
                                                   subThree.subItems
                                                     ? 'has-sub'
