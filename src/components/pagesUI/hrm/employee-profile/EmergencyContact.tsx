@@ -100,7 +100,14 @@ const EmergencyContact = ({ data }: propsType) => {
       </div>
 
       {modalOpen && (
-        <UpdateEmergencyContactModal open={modalOpen} setOpen={setModalOpen} />
+        <UpdateEmergencyContactModal 
+          open={modalOpen} 
+          setOpen={setModalOpen} 
+          data={data}
+          departments={data.departments}
+          designations={data.designations}
+          emergencyContacts={data.emergencyContacts} 
+        />
       )}
     </>
   );

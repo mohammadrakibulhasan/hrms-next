@@ -208,9 +208,9 @@ export const employeeDesignationData: ISelectorOption[] = [
 ];
 
 export const genderData: ISelectorOption[] = [
-  { value: "Male", label: "Male" },
-  { value: "Female", label: "Female" },
-  { value: "Others", label: "Others" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "others", label: "Others" },
 ];
 export const yearData: ISelectorOption[] = [
   { value: "2024", label: "2024" },

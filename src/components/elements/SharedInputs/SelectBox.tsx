@@ -45,13 +45,14 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                 MenuProps={{
                   disableScrollLock: true,
                 }}
-                renderValue={(selected) =>
-                  selected === "" ? `Select ${label}` : selected
-                }
+                renderValue={(selected) => {
+                  const selectedOption = options.find(option => option.value === selected);
+                  return selected === "" ? `Select ${label}` : selectedOption?.label || selected;
+                }}
               >
                 {options.map((option, index) => (
                   <MenuItem key={index} value={option.value} className="menu-item" >
-                    {option.value}
+                    {option.label}
                   </MenuItem>
                 ))}
               </Select>

@@ -63,7 +63,7 @@ const AnnouncementTable = () => {
 
   return (
     <>
-      <div className="col-span-12">
+      <div className="col-span-12 xxl:col-span-6">
         <div className="card__wrapper">
           <h5 className="card__heading-title mb-[20px]">Announcement</h5>
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive">

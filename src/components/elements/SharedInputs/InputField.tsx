@@ -13,6 +13,7 @@ interface InputFieldProps {
   groupText?: string;
   isTextArea?: boolean;
   defaultValue?: string | number;
+  disabled?: boolean;
 }
 
 const InputField: React.FC<InputFieldProps> = ({
@@ -26,6 +27,7 @@ const InputField: React.FC<InputFieldProps> = ({
   groupInput = false,
   isTextArea = false,
   defaultValue = "",
+  disabled = false,
 }) => {
   return (
     <div className="form__input-box">
@@ -46,6 +48,7 @@ const InputField: React.FC<InputFieldProps> = ({
                     type={type}
                     defaultValue={defaultValue} // Set the default value
                     {...(register ? register : {})}
+                    disabled={disabled}
                   />
                 </div>
                 {error && <ErrorMessage error={error.message} />}
@@ -60,6 +63,7 @@ const InputField: React.FC<InputFieldProps> = ({
                     type={type}
                     defaultValue={defaultValue} // Set the default value
                     {...(register ? register : {})}
+                    disabled={disabled}
                   />
                 </div>
                 {error && <ErrorMessage error={error.message} />}
@@ -74,6 +78,7 @@ const InputField: React.FC<InputFieldProps> = ({
                 className={`form-control ${error ? "is-invalid" : ""}`}
                 defaultValue={defaultValue} // Set the default value
                 {...(register ? register : {})}
+                disabled={disabled}
               ></textarea>
             </div>
             {error && <ErrorMessage error={error.message} />}

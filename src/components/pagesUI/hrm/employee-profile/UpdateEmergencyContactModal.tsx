@@ -5,25 +5,115 @@ import { IEmergenryContact } from "@/interface";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
+import { apiService } from "@/services/apiService";
 
-const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
+const UpdateEmergencyContactModal = ({
+  open,
+  setOpen,
+  data,
+  departments,
+  designations,
+  emergencyContacts
+}: statePropsType & {
+  data?: any;
+  departments?: any[];
+  designations?: any[];
+  emergencyContacts?: IEmergenryContact;
+}) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    setError,
+    clearErrors,
   } = useForm<IEmergenryContact>();
   const handleToggle = () => setOpen(!open);
 
   // Handle submit
-  const onSubmit = async (data: IEmergenryContact) => {
+  const onSubmit = async (formData: IEmergenryContact) => {
+    // Clear previous errors
+    clearErrors();
+    
     try {
-      reset();
+      // Prepare the payload with both primary and secondary contacts
+      const payload = {
+        primary_contact: {
+          type: 'primary',
+          full_name: formData.fullName || '',
+          relationship: formData.relationship || '',
+          phone_number: formData.phoneNumber || '',
+          email_address: formData.emailAddress || '',
+          address: formData.address || '',
+        },
+        secondary_contact: {
+          type: 'secondary',
+          full_name: formData.secondaryFullName || '',
+          relationship: formData.secondaryRelationship || '',
+          phone_number: formData.secondaryPhoneNumber || '',
+          email_address: formData.secondaryEmailAddress || '',
+          address: formData.secondaryAddress || '',
+        }
+      };
+
+      // Make API call to update emergency contacts
+      const response = await apiService.put(`/tenant/users/${data?.id}/emergency-contacts`, payload);
+      
       // Show success toast
       toast.success("Emergency contact updated successfully!");
+      reset();
       setTimeout(() => setOpen(false), 2000);
     } catch (error) {
-      toast.error("Failed to update emergency contact. Please try again.");
+      console.error('Error updating emergency contact:', error);
+      let errorMessage = 'Failed to update emergency contact';
+
+      // Handle Error object from apiService
+      if (error instanceof Error && error.message.includes('HTTP 422:')) {
+        try {
+          const errorData = JSON.parse(error.message.split('HTTP 422: ')[1]);
+          if (errorData.errors) {
+            // Set field-level errors for react-hook-form
+            Object.entries(errorData.errors).forEach(([field, messages]) => {
+              const fieldName = field === 'primary_contact.full_name' ? 'fullName' :
+                              field === 'primary_contact.relationship' ? 'relationship' :
+                              field === 'primary_contact.phone_number' ? 'phoneNumber' :
+                              field === 'primary_contact.email_address' ? 'emailAddress' :
+                              field === 'primary_contact.address' ? 'address' :
+                              field === 'secondary_contact.full_name' ? 'secondaryFullName' :
+                              field === 'secondary_contact.relationship' ? 'secondaryRelationship' :
+                              field === 'secondary_contact.phone_number' ? 'secondaryPhoneNumber' :
+                              field === 'secondary_contact.email_address' ? 'secondaryEmailAddress' :
+                              field === 'secondary_contact.address' ? 'secondaryAddress' : field;
+              setError(fieldName as any, {
+                type: 'server',
+                message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+              });
+            });
+            // Show only the main message in toast
+            errorMessage = errorData.message || 'Validation errors occurred';
+          } else if (errorData.message) {
+            errorMessage = errorData.message;
+          }
+        } catch (parseError) {
+          console.error('Failed to parse error:', parseError);
+        }
+      }
+      // Handle object error with response property
+      else if (error && typeof error === 'object' && 'response' in error) {
+        const errorResponse: any = error.response;
+        if (errorResponse?.data?.errors) {
+          const errors = errorResponse.data.errors;
+          const errorMessages = Object.entries(errors).map(([field, messages]) => {
+            const fieldMessages = Array.isArray(messages) ? messages.join(', ') : messages;
+            return `${field}: ${fieldMessages}`;
+          }).join('\n');
+          errorMessage = `Validation errors:\n${errorMessages}`;
+        } else if (errorResponse?.data?.message) {
+          errorMessage = errorResponse.data.message;
+        }
+      }
+
+      toast.error(errorMessage);
     }
   };
 
@@ -48,14 +138,31 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
               <h6 className="card__sub-title mb-2.5">Primary Contact</h6>
               <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
                 <div className="col-span-12 md:col-span-6">
+                  <div className="hidden">
+                    <InputField
+                      label="Type"
+                      id="type"
+                      type="text"
+                      disabled={true}
+                      defaultValue="primary"
+                    />
+                  </div>
+
+
                   <InputField
                     label="Full Name"
-                    id="fullName "
+                    id="fullName"
                     type="text"
                     required={false}
                     register={register("fullName")}
                     error={errors.fullName}
+                    defaultValue={emergencyContacts?.fullName || ""}
                   />
+                  {errors.fullName && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.fullName.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -65,7 +172,13 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     register={register("relationship")}
                     error={errors.relationship}
+                    defaultValue={emergencyContacts?.relationship || ""}
                   />
+                  {errors.relationship && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.relationship.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -75,17 +188,13 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     register={register("phoneNumber")}
                     error={errors.phoneNumber}
+                    defaultValue={emergencyContacts?.phoneNumber || ""}
                   />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Phone Number 2"
-                    id="phoneNumber2"
-                    type="text"
-                    required={false}
-                    register={register("phoneNumber2")}
-                    error={errors.phoneNumber2}
-                  />
+                  {errors.phoneNumber && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.phoneNumber.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -95,7 +204,14 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     register={register("emailAddress")}
                     error={errors.emailAddress}
+                    defaultValue={emergencyContacts?.emailAddress || ""}
+
                   />
+                  {errors.emailAddress && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.emailAddress.message}
+                    </div>
+                  )}
                 </div>
 
                 <div className="col-span-12 md:col-span-6">
@@ -106,7 +222,14 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     register={register("address")}
                     error={errors.address}
+                    defaultValue={emergencyContacts?.address || ""}
+
                   />
+                  {errors.address && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.address.message}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -114,6 +237,16 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
               <h6 className="card__sub-title mb-2.5">Secondary Contact</h6>
               <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
                 <div className="col-span-12 md:col-span-6">
+                     <div className="hidden">
+                    <InputField
+                      label="Type"
+                      id="type"
+                      type="text"
+                      disabled={true}
+                      defaultValue="secondary"
+                      
+                    />
+                  </div>
                   <InputField
                     label="Full Name"
                     id="secondaryFullName"
@@ -122,6 +255,11 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     error={errors.secondaryFullName}
                   />
+                  {errors.secondaryFullName && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.secondaryFullName.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -132,6 +270,11 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     required={false}
                     error={errors.secondaryRelationship}
                   />
+                  {errors.secondaryRelationship && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.secondaryRelationship.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -142,37 +285,39 @@ const UpdateEmergencyContactModal = ({ open, setOpen }: statePropsType) => {
                     register={register("secondaryPhoneNumber")}
                     error={errors.secondaryPhoneNumber}
                   />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Phone Number 2"
-                    id="secondaryPhoneNumber2"
-                    type="text"
-                    required={false}
-                    register={register("secondaryPhoneNumber2")}
-                    error={errors.secondaryPhoneNumber2}
-                  />
+                  {errors.secondaryPhoneNumber && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.secondaryPhoneNumber.message}
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
                     label="Email Address"
                     id="secondaryEmailAddress"
                     type="email"
-                    required={false}
                     register={register("secondaryEmailAddress")}
                     error={errors.secondaryEmailAddress}
                   />
+                  {errors.secondaryEmailAddress && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.secondaryEmailAddress.message}
+                    </div>
+                  )}
                 </div>
-
                 <div className="col-span-12 md:col-span-6">
                   <InputField
                     label="Address"
                     id="secondaryAddress"
                     type="text"
-                    required={false}
                     register={register("secondaryAddress")}
                     error={errors.secondaryAddress}
                   />
+                  {errors.secondaryAddress && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.secondaryAddress.message}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

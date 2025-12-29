@@ -15,11 +15,11 @@ const HomeMainArea = () => {
       <div className="app__slide-wrapper">
         <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0">
           <DashboardDetailsCards />
-          <MettingSchedule />
+          {/* <MettingSchedule /> */}
           <CalanderSection />
-          <OrderOverview />
-          <CustomerSatisfaction />
-          <UserActivity />
+          {/* <OrderOverview /> */}
+          {/* <CustomerSatisfaction /> */}
+          {/* <UserActivity /> */}
           <AnnouncementTable />
         </div>
       </div>

@@ -29,7 +29,7 @@ const SummarySingleCard: React.FC<CardProps> = ({
           <h6 className="card__sub-title mb-[10px]">{title}</h6>
           <div className="flex flex-wrap items-end gap-[10px]">
             <h3 className="card__title mb-0">{value}</h3>
-            {description && (
+            {/* {description && (
               <span className="card__desc style_two">
                 {percentageChange && (
                   <span
@@ -45,7 +45,7 @@ const SummarySingleCard: React.FC<CardProps> = ({
                 )}{" "}
                 {description}
               </span>
-            )}
+            )} */}
           </div>
         </div>
       </div>

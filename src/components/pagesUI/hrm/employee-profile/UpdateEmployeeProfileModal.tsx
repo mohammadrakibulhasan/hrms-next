@@ -9,12 +9,15 @@ import DatePicker from "react-datepicker";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { toast } from "sonner";
 import { employeestatePropsType } from "@/interface/common.interface";
+import { apiService } from "@/services/apiService";
 
 const UpdateEmployeeProfileModal = ({
   open,
   setOpen,
-  data,
-}: employeestatePropsType) => {
+  data, 
+  departments,
+  designations,
+}: employeestatePropsType & { departments?: any[], designations?: any[] }) => {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
@@ -22,9 +25,45 @@ const UpdateEmployeeProfileModal = ({
   const [selectDateOfBirth, setSelectDateOfBirth] = useState<Date | null>(
     new Date()
   );
-  const { register, handleSubmit, control, reset } =
-    useForm<IEmployeeProfileDetails>();
+  // Transform API data to SelectBox format
+  const departmentOptions = departments?.map(dept => ({
+    value: dept.id || dept.value,
+    label: dept.name || dept.label || dept.description
+  })) || [];
+  
+  const designationOptions = designations?.map(desig => ({
+    value: desig.id || desig.value,
+    label: desig.name || desig.label || desig.description
+  })) || [];
+  
+  const { register, handleSubmit, control, reset, setError, clearErrors, getValues, formState: { errors } } =
+    useForm<IEmployeeProfileDetails>({
+      defaultValues: {
+        firstName: data?.first_name || '',
+        lastName: data?.last_name || '',
+        employeeId: data?.employee_id || '',
+        contactNumber: data?.phone || '',
+        email: data?.email || '',
+        address: data?.address || '',
+        gender: data?.gender || '',
+        department: data?.department || '',
+        employeeDesignation: data?.designation || '',
+      }
+    });
   const handleToggle = () => setOpen(!open);
+
+  // Initialize date pickers with user data
+  React.useEffect(() => {
+    if (data?.birthday) {
+      setSelectDateOfBirth(new Date(data.birthday));
+    }
+    if (data?.date_of_join) {
+      setSelectStartDate(new Date(data.date_of_join));
+    }
+    if (data?.avatar_url) {
+      setUploadedImage(data.avatar_url);
+    }
+  }, [data]);
 
   //handle image upload
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -40,20 +79,91 @@ const UpdateEmployeeProfileModal = ({
     }
   };
 
-  // handle submit form
-  const onSubmit = async (data: IEmployeeProfileDetails) => {
-    try {
-      toast.success("Profile updated successfully! 🎉");
-      reset();
-      // Optionally reset date pickers and uploaded image
-      setSelectDateOfBirth(null);
-      setSelectStartDate(null);
-      setUploadedImage(null);
-      setTimeout(() => setOpen(false), 2000);
-    } catch (error: any) {
-      toast.error("Something went wrong. Please try again.");
+// handle submit form
+const onSubmit = async (formData: IEmployeeProfileDetails) => {
+  console.log('Form submitted with data:', formData);
+  console.log('Current errors before clear:', errors);
+  
+  // Clear previous errors before new submission
+  clearErrors();
+  console.log('Errors after clear:', errors);
+  
+  try {
+    // Prepare the payload with all form data
+    const payload = {
+      first_name: formData.firstName || '',
+      last_name: formData.lastName || '',
+      employee_id: formData.employeeId || '',
+      phone: formData.contactNumber || '',
+      email: formData.email || '',
+      address: formData.address || '',
+      gender: formData.gender || '',
+      department: formData.department || '',
+      designation: formData.employeeDesignation || '',
+      birthday: selectDateOfBirth ? selectDateOfBirth.toISOString().split('T')[0] : null,
+      date_of_join: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
+      avatar_url: uploadedImage || data?.avatar_url || null,
+    };
+
+    // Make API call to update employee profile
+    const response = await apiService.put(`/tenant/users/${data?.id}`, payload);
+    
+    // Handle successful response
+    toast.success("Profile updated successfully!");
+    reset();
+    handleToggle();
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    let errorMessage = 'Failed to update profile';
+    
+    // Handle Error object from apiService
+    if (error instanceof Error && error.message.includes('HTTP 422:')) {
+      try {
+        const errorData = JSON.parse(error.message.split('HTTP 422: ')[1]);
+        if (errorData.errors) {
+          console.log('Setting errors for fields:', errorData.errors);
+          // Set field-level errors for react-hook-form
+          Object.entries(errorData.errors).forEach(([field, messages]) => {
+            const fieldName = field === 'employee_id' ? 'employeeId' : 
+                            field === 'first_name' ? 'firstName' :
+                            field === 'last_name' ? 'lastName' :
+                            field === 'birthday' ? 'dateOfBirth' :
+                            field === 'department' ? 'department' :
+                            field === 'designation' ? 'employeeDesignation' : field;
+            console.log(`Setting error for ${field} -> ${fieldName}:`, messages);
+            setError(fieldName as any, {
+              type: 'server',
+              message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            });
+          });
+          console.log('Errors after setting:', errors);
+          // Show only the main message in toast
+          errorMessage = errorData.message || 'Validation errors occurred';
+        } else if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      } catch (parseError) {
+        console.error('Failed to parse error:', parseError);
+      }
     }
-  };
+    // Handle object error with response property
+    else if (error && typeof error === 'object' && 'response' in error) {
+      const errorResponse: any = error.response;
+      if (errorResponse?.data?.errors) {
+        const errors = errorResponse.data.errors;
+        const errorMessages = Object.entries(errors).map(([field, messages]) => {
+          const fieldMessages = Array.isArray(messages) ? messages.join(', ') : messages;
+          return `${field}: ${fieldMessages}`;
+        }).join('\n');
+        errorMessage = `Validation errors:\n${errorMessages}`;
+      } else if (errorResponse?.data?.message) {
+        errorMessage = errorResponse.data.message;
+      }
+    }
+    
+    toast.error(errorMessage);
+  }
+};
 
   return (
     <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="md">
@@ -66,7 +176,11 @@ const UpdateEmployeeProfileModal = ({
         </div>
       </DialogTitle>
       <DialogContent className="common-scrollbar max-h-screen overflow-y-auto">
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit, (errors) => {
+          console.log('Form validation errors:', errors);
+          // Allow submission even with validation errors
+          onSubmit(getValues());
+        })}>
           <div className="card__wrapper">
             <div className="col-span-12">
               <div className="employee__profile-chnage">
@@ -85,7 +199,7 @@ const UpdateEmployeeProfileModal = ({
                     id="imagePreview"
                     style={{
                       backgroundImage: `url(${
-                        uploadedImage || data?.image?.src || ""
+                        uploadedImage || data?.avatar_url || "/assets/images/avatar/avatar.png"
                       })`,
                     }}
                   ></div>
@@ -96,20 +210,34 @@ const UpdateEmployeeProfileModal = ({
               <div className="col-span-12 md:col-span-6 ">
                 <InputField
                   label="First Name"
-                  id="firstName "
+                  id="firstName"
                   type="text"
+                  defaultValue={data?.first_name || ''}
                   register={register("firstName")}
                   required={false}
+                  error={errors.firstName}
                 />
+                {errors.firstName && (
+                  <div className="text-red-500 text-sm mt-1">
+                    {errors.firstName.message}
+                  </div>
+                )}
               </div>
               <div className="col-span-12 md:col-span-6">
                 <InputField
                   label="Last Name"
-                  id="lastName "
+                  id="lastName"
                   type="text"
+                  defaultValue={data?.last_name || ''}
                   register={register("lastName")}
                   required={false}
+                  error={errors.lastName}
                 />
+                {errors.lastName && (
+                  <div className="text-red-500 text-sm mt-1">
+                    {errors.lastName.message}
+                  </div>
+                )}
               </div>
 
               <div className="col-span-12 md:col-span-6">
@@ -132,9 +260,14 @@ const UpdateEmployeeProfileModal = ({
                     isClearable
                     dateFormat="dd/MM/yyyy"
                     placeholderText="Date Of Birth"
-                    className="w-full"
+                    className={`w-full ${errors.dateOfBirth ? 'is-invalid' : ''}`}
                     required={false}
                   />
+                  {errors.dateOfBirth && (
+                    <div className="text-red-500 text-sm mt-1">
+                      {errors.dateOfBirth.message}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -144,17 +277,26 @@ const UpdateEmployeeProfileModal = ({
                   label="Gender"
                   options={genderData}
                   control={control}
+                  defaultValue={data?.gender || ''}
                   isRequired={false}
+                  error={errors.gender}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
                 <InputField
                   label="Employee ID"
-                  id="employeeId "
+                  id="employeeId"
                   type="text"
+                  defaultValue={data?.employee_id || ''}
                   register={register("employeeId")}
                   required={false}
+                  error={errors.employeeId}
                 />
+                {errors.employeeId && (
+                  <div className="text-red-500 text-sm mt-1">
+                    {errors.employeeId.message}
+                  </div>
+                )}
               </div>
               <div className="col-span-12 md:col-span-6">
                 <FormLabel
@@ -186,6 +328,7 @@ const UpdateEmployeeProfileModal = ({
                   label="Contact Number"
                   id="contactNumber"
                   type="text"
+                  defaultValue={data?.phone || ''}
                   register={register("contactNumber")}
                   required={false}
                 />
@@ -195,6 +338,7 @@ const UpdateEmployeeProfileModal = ({
                   label="Email"
                   id="email"
                   type="text"
+                  defaultValue={data?.email || ''}
                   register={register("email")}
                   required={false}
                 />
@@ -204,6 +348,7 @@ const UpdateEmployeeProfileModal = ({
                   label="Address"
                   id="address"
                   isTextArea={true}
+                  defaultValue={data?.address || ''}
                   register={register("address")}
                   required={false}
                 />
@@ -212,19 +357,33 @@ const UpdateEmployeeProfileModal = ({
                 <SelectBox
                   id="department"
                   label="Department"
-                  options={employeeDesignationData}
+                  options={departmentOptions}
                   control={control}
+                  defaultValue={data?.department || ''}
                   isRequired={false}
+                  error={errors.department}
                 />
+                {errors.department && (
+                  <div className="text-red-500 text-sm mt-1">
+                    {errors.department.message}
+                  </div>
+                )}
               </div>
               <div className="col-span-12 md:col-span-6">
                 <SelectBox
-                  id="designation"
+                  id="employeeDesignation"
                   label="Designation"
-                  options={employeeDesignationData}
+                  options={designationOptions}
                   control={control}
+                  defaultValue={data?.designation || ''}
                   isRequired={false}
+                  error={errors.employeeDesignation}
                 />
+                {errors.employeeDesignation && (
+                  <div className="text-red-500 text-sm mt-1">
+                    {errors.employeeDesignation.message}
+                  </div>
+                )}
               </div>
             </div>
             <div className="submit__btn text-center mt-[20px]">
