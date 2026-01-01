@@ -1,14 +1,14 @@
 import Wrapper from '@/components/layouts/DefaultWrapper';
-import DesignationsMainArea from '@/components/pagesUI/hrm/designations/DesignationsMainArea';
+import DepartmentsMainArea from '@/components/pagesUI/company/departments/DepartmentsMainArea';
 import MetaData from '@/hooks/useMetaData';
 import React from 'react';
 
 const DepartmentsPage = () => {
   return (
     <>
-      <MetaData pageTitle="Designation">
+      <MetaData pageTitle="Departments">
         <Wrapper>
-          <DesignationsMainArea />
+          <DepartmentsMainArea />
         </Wrapper>
       </MetaData>
     </>

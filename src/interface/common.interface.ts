@@ -74,8 +74,16 @@ export interface ICountry {
 }
 //Define an interface for the Designation
 export interface IDesignationsData {
-  designation: string;
-  department: string;
+  id?: number | string;
+  name: string;
+  // department: string;
+}
+
+//Define an interface for the Department
+export interface IDepartment {
+  id?: number | string;
+  name: string;
+  description?: string;
 }
 //Define an interface for the toast props
 export interface IToastProps {
@@ -107,6 +115,14 @@ export interface designationStatePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   editData: IDesignationsData;
+  refetch?: () => void;
+}
+// Define an interface for the department update modal state props
+export interface departmentStatePropsType {
+  open: boolean;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  editData: IDepartment;
+  refetch?: () => void;
 }
 // Define an interface for the employee office loan update modal state props
 export interface officeLoanStatePropsType {

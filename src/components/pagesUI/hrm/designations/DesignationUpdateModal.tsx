@@ -10,11 +10,13 @@ import {
 import { toast } from "sonner";
 import { employeeDesignationData } from "@/data/dropdown-data";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
+import { apiService } from "@/services/apiService";
 
 const DesignationUpdateModal = ({
   open,
   setOpen,
   editData,
+  refetch
 }: designationStatePropsType) => {
   const {
     register,
@@ -27,10 +29,20 @@ const DesignationUpdateModal = ({
   // Handle form submission
   const onSubmit = async (data: IDesignationsData) => {
     try {
-      toast.success("Designation updated successfully!");
-      setTimeout(() => setOpen(false), 2000);
-    } catch (error) {
-      toast.error("Failed to update designation. Please try again.");
+      if (editData?.id) {
+        const response = await apiService.put(`/tenant/designations/${editData.id}`, data);
+        if (response.success) {
+          toast.success(response.message || "Designation updated successfully!");
+          if (refetch) refetch();
+          setTimeout(() => setOpen(false), 500);
+        } else {
+          toast.error(response.message || "Failed to update designation!");
+        }
+      } else {
+        toast.error("Error: Designation ID is missing!");
+      }
+    } catch (error: any) {
+      toast.error(error.message || "Failed to update designation. Please try again.");
     }
   };
 
@@ -59,7 +71,7 @@ const DesignationUpdateModal = ({
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="card__wrapper">
               <div className="grid grid-cols-12 items-center justify-center gap-y-4 gap-x-3">
-                <div className="col-span-12">
+                {/* <div className="col-span-12">
                   <InputField
                     label="Department"
                     id="department "
@@ -69,15 +81,16 @@ const DesignationUpdateModal = ({
                     register={register("department")}
                     error={errors.department}
                   />
-                </div>
+                </div> */}
                 <div className="col-span-12">
-                  <SelectBox
-                    id="designation"
-                    label="Designation"
-                    options={employeeDesignationData}
-                    control={control}
-                    isRequired={false}
-                    defaultValue={editData?.designation}
+                  <InputField
+                    label="Name"
+                    id="name"
+                    type="text"
+                    required={false}
+                    defaultValue={editData?.name}
+                    register={register("name")}
+                    error={errors.name}
                   />
                 </div>
               </div>

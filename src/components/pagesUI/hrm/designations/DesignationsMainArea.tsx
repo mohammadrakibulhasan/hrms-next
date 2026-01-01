@@ -6,6 +6,12 @@ import DesignationsTable from "./DesignationsTable";
 
 const DesignationsMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -31,10 +37,14 @@ const DesignationsMainArea = () => {
           </div>
         </div>
         {/* table */}
-        <DesignationsTable />
+        <DesignationsTable refreshKey={refreshKey} />
 
         {modalOpen && (
-          <AddNewDesignationModal open={modalOpen} setOpen={setModalOpen} />
+          <AddNewDesignationModal
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={handleRefresh}
+          />
         )}
       </div>
     </>
