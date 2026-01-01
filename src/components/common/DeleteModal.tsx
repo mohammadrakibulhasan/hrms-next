@@ -6,8 +6,8 @@ import ModalWarningSvg from "@/svg/ModalWarningSvg";
 interface statePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleDeleteFunc: (id: number) => void;
-  deleteId: number;
+  handleDeleteFunc: (id: any) => void;
+  deleteId: number | string;
 }
 
 const DeleteModal = ({

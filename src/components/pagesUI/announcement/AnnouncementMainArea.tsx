@@ -6,6 +6,12 @@ import AddNewAnnouncementModal from "./AddNewAnnouncementModal";
 
 const AnnouncementMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -31,9 +37,13 @@ const AnnouncementMainArea = () => {
           </div>
         </div>
         {/* table */}
-        <AnnouncementTable />
+        <AnnouncementTable refreshKey={refreshKey} />
         {modalOpen && (
-          <AddNewAnnouncementModal open={modalOpen} setOpen={setModalOpen} />
+          <AddNewAnnouncementModal
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={handleRefresh}
+          />
         )}
       </div>
     </>

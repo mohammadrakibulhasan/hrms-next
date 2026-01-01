@@ -9,7 +9,10 @@ import DatePicker from "react-datepicker";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
 
-const AddNewAnnouncementModal = ({ open, setOpen }: statePropsType) => {
+import { apiService } from "@/services/apiService";
+// import console from "console";
+
+const AddNewAnnouncementModal = ({ open, setOpen, refetch }: statePropsType) => {
   const [selectEndDate, setSelectEndDate] = useState<Date | null>(new Date());
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
@@ -18,16 +21,25 @@ const AddNewAnnouncementModal = ({ open, setOpen }: statePropsType) => {
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<IAnnouncement>();
 
   const onSubmit = async (data: IAnnouncement) => {
     try {
-      toast.success("Announcement added successfully!");
-      setTimeout(() => setOpen(false), 2000);
+      const response = await apiService.post("/tenant/announcements", data);
+      // console.log(response);
+      if (response.success) {
+        toast.success(response?.message || "Announcement added successfully!");
+        if (refetch) refetch();
+        reset();
+        setTimeout(() => setOpen(false), 500);
+      } else {
+        toast.error(response?.message || "Failed to add announcement!");
+      }
     } catch (error: any) {
       toast.error(
         error?.message ||
-          "An error occurred while updating the Announcement. Please try again!"
+        "An error occurred while adding the Announcement. Please try again!"
       );
     }
   };
@@ -66,7 +78,7 @@ const AddNewAnnouncementModal = ({ open, setOpen }: statePropsType) => {
                       />
                     </div>
 
-                    <div className="col-span-12 md:col-span-6">
+                    {/* <div className="col-span-12 md:col-span-6">
                       <FormLabel label="Start Date" id="selectStartDate" />
                       <div className="datepicker-style">
                         <DatePicker
@@ -105,17 +117,17 @@ const AddNewAnnouncementModal = ({ open, setOpen }: statePropsType) => {
                           className="w-full"
                         />
                       </div>
-                    </div>
+                    </div> */}
                     <div className="col-span-12">
                       <InputField
-                        label="Description"
-                        id="description"
+                        label="Content"
+                        id="content"
                         isTextArea={true}
                         required={true}
-                        register={register("description", {
-                          required: "Description is required",
+                        register={register("content", {
+                          required: "Content is required",
                         })}
-                        error={errors.description}
+                        error={errors.content}
                       />
                     </div>
                   </div>

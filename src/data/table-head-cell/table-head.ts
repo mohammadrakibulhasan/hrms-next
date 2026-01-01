@@ -743,25 +743,25 @@ export const announcementHeadCells: IHeadCell[] = [
     disablePadding: false,
     label: "Title",
   },
-  {
-    id: "startDate",
-    numeric: false,
-    disablePadding: false,
-    label: "Start Date",
-  },
+  // {
+  //   id: "startDate",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "Start Date",
+  // },
+
+  // {
+  //   id: "endDate",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "End Date",
+  // },
 
   {
-    id: "endDate",
+    id: "content",
     numeric: false,
     disablePadding: false,
-    label: "End Date",
-  },
-
-  {
-    id: "description",
-    numeric: false,
-    disablePadding: false,
-    label: "Description",
+    label: "Content",
   },
 ];
 

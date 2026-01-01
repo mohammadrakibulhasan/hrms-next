@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 export type RowObject = { [key: string]: string | number | boolean };
 type Order = "asc" | "desc";
 
@@ -13,6 +13,10 @@ function useMaterialTableHook<T extends RowObject>(
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(defalutData);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    setRows(initialRows);
+  }, [initialRows]);
 
   const handleRequestSort = (property: string) => {
     const isAsc = orderBy === property && order === "asc";

@@ -17,9 +17,9 @@ class ApiService {
     }
 
     const url = `${this.baseURL}${endpoint}`;
-    
+
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
-    
+
     const defaultHeaders = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
@@ -42,10 +42,16 @@ class ApiService {
     try {
       // console.log('Making request to:', url);
       // console.log('Request config:', config);
-      
+
       const response = await fetch(url, config);
-      
+
       if (!response.ok) {
+        if (response.status === 401) {
+          if (typeof window !== "undefined") {
+            localStorage.removeItem("token");
+            window.location.href = "/auth/sign-in";
+          }
+        }
         const errorText = await response.text();
         throw new Error(`HTTP ${response.status}: ${errorText}`);
       }
@@ -54,19 +60,19 @@ class ApiService {
       return data;
     } catch (error: any) {
       console.error('API request failed:', error);
-      
+
       // Check for CORS or network errors
       if (
-        error instanceof TypeError && 
-        (error.message.includes('Failed to fetch') || 
-         error.message.includes('NetworkError') ||
-         error.message.includes('CORS'))
+        error instanceof TypeError &&
+        (error.message.includes('Failed to fetch') ||
+          error.message.includes('NetworkError') ||
+          error.message.includes('CORS'))
       ) {
         console.log('CORS/Network error detected, switching to mock mode');
         this.useMock = true;
         throw new Error('API_BLOCKED');
       }
-      
+
       throw error;
     }
   }

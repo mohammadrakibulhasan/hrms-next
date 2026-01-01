@@ -86,6 +86,14 @@ export interface IToastProps {
 export interface statePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  refetch?: () => void;
+}
+// Define an interface for the announcement
+export interface announcementStatePropsType {
+  open: boolean;
+  setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  editData: IAnnouncement;
+  refetch?: () => void;
 }
 
 // Define an interface for the employee modal state props

@@ -27,6 +27,7 @@ const UpdateEmergencyContactModal = ({
     reset,
     setError,
     clearErrors,
+    getValues, // Added getValues
   } = useForm<IEmergenryContact>();
   const handleToggle = () => setOpen(!open);
 
@@ -34,31 +35,33 @@ const UpdateEmergencyContactModal = ({
   const onSubmit = async (formData: IEmergenryContact) => {
     // Clear previous errors
     clearErrors();
-    
+
     try {
       // Prepare the payload with both primary and secondary contacts
       const payload = {
-        primary_contact: {
-          type: 'primary',
-          full_name: formData.fullName || '',
-          relationship: formData.relationship || '',
-          phone_number: formData.phoneNumber || '',
-          email_address: formData.emailAddress || '',
-          address: formData.address || '',
-        },
-        secondary_contact: {
-          type: 'secondary',
-          full_name: formData.secondaryFullName || '',
-          relationship: formData.secondaryRelationship || '',
-          phone_number: formData.secondaryPhoneNumber || '',
-          email_address: formData.secondaryEmailAddress || '',
-          address: formData.secondaryAddress || '',
-        }
+        emergency_contacts: [
+          {
+            type: 'primary',
+            name: formData.fullName || '',
+            relationship: formData.relationship || '',
+            phone: formData.phoneNumber || '',
+            email: formData.emailAddress || '',
+            address: formData.address || '',
+          },
+          {
+            type: 'secondary',
+            name: formData.secondaryFullName || '',
+            relationship: formData.secondaryRelationship || '',
+            phone: formData.secondaryPhoneNumber || '',
+            email: formData.secondaryEmailAddress || '',
+            address: formData.secondaryAddress || '',
+          }
+        ]
       };
 
       // Make API call to update emergency contacts
-      const response = await apiService.put(`/tenant/users/${data?.id}/emergency-contacts`, payload);
-      
+      const response = await apiService.put(`/tenant/user`, payload);
+
       // Show success toast
       toast.success("Emergency contact updated successfully!");
       reset();
@@ -72,18 +75,37 @@ const UpdateEmergencyContactModal = ({
         try {
           const errorData = JSON.parse(error.message.split('HTTP 422: ')[1]);
           if (errorData.errors) {
+            console.log('Setting errors for fields:', errorData.errors);
             // Set field-level errors for react-hook-form
             Object.entries(errorData.errors).forEach(([field, messages]) => {
-              const fieldName = field === 'primary_contact.full_name' ? 'fullName' :
-                              field === 'primary_contact.relationship' ? 'relationship' :
-                              field === 'primary_contact.phone_number' ? 'phoneNumber' :
-                              field === 'primary_contact.email_address' ? 'emailAddress' :
-                              field === 'primary_contact.address' ? 'address' :
-                              field === 'secondary_contact.full_name' ? 'secondaryFullName' :
-                              field === 'secondary_contact.relationship' ? 'secondaryRelationship' :
-                              field === 'secondary_contact.phone_number' ? 'secondaryPhoneNumber' :
-                              field === 'secondary_contact.email_address' ? 'secondaryEmailAddress' :
-                              field === 'secondary_contact.address' ? 'secondaryAddress' : field;
+              // Map backend error keys to frontend form fields
+              // Backend Returns array: emergency_contacts[0] is primary, emergency_contacts[1] is secondary
+              const fieldName =
+                // Primary Contact Mappings (index 0)
+                field === 'emergency_contacts.0.name' ? 'fullName' :
+                  field === 'emergency_contacts.0.relationship' ? 'relationship' :
+                    field === 'emergency_contacts.0.phone' ? 'phoneNumber' :
+                      field === 'emergency_contacts.0.email' ? 'emailAddress' :
+                        field === 'emergency_contacts.0.address' ? 'address' :
+                          // Secondary Contact Mappings (index 1)
+                          field === 'emergency_contacts.1.name' ? 'secondaryFullName' :
+                            field === 'emergency_contacts.1.relationship' ? 'secondaryRelationship' :
+                              field === 'emergency_contacts.1.phone' ? 'secondaryPhoneNumber' :
+                                field === 'emergency_contacts.1.email' ? 'secondaryEmailAddress' :
+                                  field === 'emergency_contacts.1.address' ? 'secondaryAddress' :
+                                    // Fallback for flat structure if backend changes back or for legacy support
+                                    field === 'primary_contact.full_name' ? 'fullName' :
+                                      field === 'primary_contact.relationship' ? 'relationship' :
+                                        field === 'primary_contact.phone_number' ? 'phoneNumber' :
+                                          field === 'primary_contact.email_address' ? 'emailAddress' :
+                                            field === 'primary_contact.address' ? 'address' :
+                                              field === 'secondary_contact.full_name' ? 'secondaryFullName' :
+                                                field === 'secondary_contact.relationship' ? 'secondaryRelationship' :
+                                                  field === 'secondary_contact.phone_number' ? 'secondaryPhoneNumber' :
+                                                    field === 'secondary_contact.email_address' ? 'secondaryEmailAddress' :
+                                                      field === 'secondary_contact.address' ? 'secondaryAddress' : field;
+
+              console.log(`Setting error for ${field} -> ${fieldName}:`, messages);
               setError(fieldName as any, {
                 type: 'server',
                 message: Array.isArray(messages) ? messages.join(', ') : String(messages)
@@ -133,7 +155,10 @@ const UpdateEmergencyContactModal = ({
           </div>
         </DialogTitle>
         <DialogContent>
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, (errors) => {
+            // Allow submission even with validation errors to let backend handle it or logic to retry
+            onSubmit(getValues());
+          })}>
             <div className="card__wrapper">
               <h6 className="card__sub-title mb-2.5">Primary Contact</h6>
               <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
@@ -237,14 +262,14 @@ const UpdateEmergencyContactModal = ({
               <h6 className="card__sub-title mb-2.5">Secondary Contact</h6>
               <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
                 <div className="col-span-12 md:col-span-6">
-                     <div className="hidden">
+                  <div className="hidden">
                     <InputField
                       label="Type"
                       id="type"
                       type="text"
                       disabled={true}
                       defaultValue="secondary"
-                      
+
                     />
                   </div>
                   <InputField
@@ -254,6 +279,7 @@ const UpdateEmergencyContactModal = ({
                     register={register("secondaryFullName")}
                     required={false}
                     error={errors.secondaryFullName}
+                    defaultValue={emergencyContacts?.secondaryFullName || ""}
                   />
                   {errors.secondaryFullName && (
                     <div className="text-red-500 text-sm mt-1">
@@ -269,6 +295,7 @@ const UpdateEmergencyContactModal = ({
                     register={register("secondaryRelationship")}
                     required={false}
                     error={errors.secondaryRelationship}
+                    defaultValue={emergencyContacts?.secondaryRelationship || ""}
                   />
                   {errors.secondaryRelationship && (
                     <div className="text-red-500 text-sm mt-1">
@@ -284,6 +311,7 @@ const UpdateEmergencyContactModal = ({
                     required={false}
                     register={register("secondaryPhoneNumber")}
                     error={errors.secondaryPhoneNumber}
+                    defaultValue={emergencyContacts?.secondaryPhoneNumber || ""}
                   />
                   {errors.secondaryPhoneNumber && (
                     <div className="text-red-500 text-sm mt-1">
@@ -298,6 +326,7 @@ const UpdateEmergencyContactModal = ({
                     type="email"
                     register={register("secondaryEmailAddress")}
                     error={errors.secondaryEmailAddress}
+                    defaultValue={emergencyContacts?.secondaryEmailAddress || ""}
                   />
                   {errors.secondaryEmailAddress && (
                     <div className="text-red-500 text-sm mt-1">
@@ -312,6 +341,7 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     register={register("secondaryAddress")}
                     error={errors.secondaryAddress}
+                    defaultValue={emergencyContacts?.secondaryAddress || ""}
                   />
                   {errors.secondaryAddress && (
                     <div className="text-red-500 text-sm mt-1">

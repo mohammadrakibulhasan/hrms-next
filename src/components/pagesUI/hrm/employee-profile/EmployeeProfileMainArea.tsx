@@ -81,11 +81,11 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <PersonalInformation data={{...data, departments, designations}} />
           <EmergencyContact data={{...data, emergencyContacts}} />
-          <EducationQualification />
+          {/* <EducationQualification />
           <ExperienceDetails />
           <BankAccount />
           <Passport />
-          <SocialProfile />
+          <SocialProfile /> */}
         </div>
       </div>
     </>
