@@ -143,6 +143,7 @@ export interface holidayStatePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   editData: IHoliday;
+  refetch?: () => void;
 }
 
 // Define an interface for the holiday update modal state props

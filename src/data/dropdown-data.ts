@@ -218,3 +218,11 @@ export const yearData: ISelectorOption[] = [
   { value: "2021", label: "2021" },
   { value: "2020", label: "2020" },
 ];
+
+// Holiday Type Dropdown Data
+export const holidayTypes: ISelectorOption[] = [
+  { value: "government", label: "Government" },
+  { value: "religious", label: "Religious" },
+  { value: "national", label: "National" },
+  { value: "company", label: "Company" },
+];

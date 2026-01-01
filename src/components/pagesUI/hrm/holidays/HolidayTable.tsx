@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -17,16 +17,49 @@ import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import HolidayUpdateModal from "./HolidayUpdateModal";
 import { holidayHeadCells } from "@/data/table-head-cell/table-head";
-import { holidayData } from "@/data/hrm/holiday-data";
 import { IHoliday } from "@/interface/table.interface";
 import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
 
-const HolidayTable = () => {
+const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [editData, setEditData] = useState<IHoliday | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
-  const [deleteId, setDeleteId] = useState<number>(0);
+  const [deleteId, setDeleteId] = useState<number | string>(0);
+  const [apiData, setApiData] = useState<IHoliday[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await apiService.get("/tenant/holidays");
+
+      if (response && Array.isArray(response.data)) {
+        const mappedData = response.data.map((item: any) => ({
+          ...item,
+          holidayName: item.title,
+          day: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
+          date: new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+        }));
+        setApiData(mappedData);
+      } else if (Array.isArray(response)) {
+        setApiData(response);
+      } else {
+        setApiData([]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch holidays:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData, refreshKey]);
+
   const {
     order,
     orderBy,
@@ -36,13 +69,27 @@ const HolidayTable = () => {
     searchQuery,
     paginatedRows,
     filteredRows,
-    handleDelete,
     handleRequestSort,
     handleClick,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IHoliday | any>(holidayData, 10);
+  } = useMaterialTableHook<IHoliday | any>(apiData, 10);
+
+  const handleDelete = async () => {
+    try {
+      const response = await apiService.delete(`/tenant/holidays/${deleteId}`);
+      if (response.success) {
+        toast.success(response?.message || "Holiday deleted successfully!");
+        setModalDeleteOpen(false);
+        fetchData();
+      } else {
+        toast.error(response?.message || "Failed to delete holiday!");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete holiday");
+    }
+  };
 
   return (
     <>
@@ -91,48 +138,62 @@ const HolidayTable = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody className="table__body">
-                    {paginatedRows.map((row, index) => (
-                      <TableRow
-                        key={index}
-                        selected={selected.includes(index)}
-                        onClick={() => handleClick(index)}
-                      >
-                        <TableCell className="table__designation">
-                          {row?.date}
-                        </TableCell>
-                        <TableCell className="table__designation">
-                          {row?.day}
-                        </TableCell>
-                        <TableCell className="table__department">
-                          {row?.holidayName}
-                        </TableCell>
-                        <TableCell className="table__icon-box">
-                          <div className="flex items-center justify-start gap-[10px]">
-                            <button
-                              type="button"
-                              className="table__icon edit"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setModalOpen(true);
-                                setEditData(row);
-                              }}
-                            >
-                              <i className="fa-sharp fa-light fa-pen"></i>
-                            </button>
-                            <button
-                              className="removeBtn table__icon delete"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setDeleteId(index);
-                                setModalDeleteOpen(true);
-                              }}
-                            >
-                              <i className="fa-regular fa-trash"></i>
-                            </button>
-                          </div>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center">
+                          Loading...
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : paginatedRows.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-center">
+                          No data found
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      paginatedRows.map((row, index) => (
+                        <TableRow
+                          key={row.id || index}
+                          selected={selected.includes(index)}
+                          onClick={() => handleClick(index)}
+                        >
+                          <TableCell className="table__designation">
+                            {row?.date}
+                          </TableCell>
+                          <TableCell className="table__designation">
+                            {row?.day}
+                          </TableCell>
+                          <TableCell className="table__department">
+                            {row?.holidayName}
+                          </TableCell>
+                          <TableCell className="table__icon-box">
+                            <div className="flex items-center justify-start gap-[10px]">
+                              <button
+                                type="button"
+                                className="table__icon edit"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setModalOpen(true);
+                                  setEditData(row);
+                                }}
+                              >
+                                <i className="fa-sharp fa-light fa-pen"></i>
+                              </button>
+                              <button
+                                className="removeBtn table__icon delete"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeleteId(row.id || 0);
+                                  setModalDeleteOpen(true);
+                                }}
+                              >
+                                <i className="fa-regular fa-trash"></i>
+                              </button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
                   </TableBody>
                 </Table>
               </TableContainer>
@@ -156,11 +217,12 @@ const HolidayTable = () => {
           </Box>
         </div>
       </div>
-      {modalOpen && editData?.holidayName && (
+      {modalOpen && editData && (
         <HolidayUpdateModal
           open={modalOpen}
           setOpen={setModalOpen}
           editData={editData}
+          refetch={fetchData}
         />
       )}
 

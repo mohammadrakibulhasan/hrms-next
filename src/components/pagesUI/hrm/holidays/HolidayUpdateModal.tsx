@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { IHoliday } from "@/interface/table.interface";
-import { holidayDates } from "@/data/dropdown-data";
+import { holidayDates, holidayTypes } from "@/data/dropdown-data";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { useForm } from "react-hook-form";
@@ -11,7 +11,9 @@ import DatePicker from "react-datepicker";
 import { toast } from "sonner";
 import { holidayStatePropsType } from "@/interface/common.interface";
 
-const HolidayUpdateModal = ({ open, setOpen, editData }: holidayStatePropsType) => {
+import { apiService } from "@/services/apiService";
+
+const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePropsType) => {
   const [selectHolidayDate, setSelectHolidayDate] = useState<Date | null>(
     new Date()
   );
@@ -21,25 +23,44 @@ const HolidayUpdateModal = ({ open, setOpen, editData }: holidayStatePropsType) 
   //handle updated holiday
   const onSubmit = async (data: IHoliday) => {
     try {
-      // Simulate API call or processing
-      toast.success("Holiday updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      if (editData?.id) {
+        // Format date as YYYY-MM-DD for the API
+        const formattedDate = selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-CA') : "";
+
+        const payload = {
+          title: data.holidayName,
+          date: formattedDate,
+          day: selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-US', { weekday: 'long' }) : "",
+          id: editData.id,
+          type: data.type
+        }
+        const response = await apiService.put(`/tenant/holidays/${editData.id}`, payload);
+
+        if (response.success) {
+          toast.success(response?.message || "Holiday updated successfully!");
+          if (refetch) refetch();
+          setTimeout(() => setOpen(false), 500);
+        } else {
+          toast.error(response?.message || "Failed to update holiday!");
+        }
+      } else {
+        toast.error("Error: Holiday ID is missing!");
+      }
     } catch (error: any) {
       // Show error toast message
       toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+        error?.message || "An error occurred while updating the holiday. Please try again!");
     }
   };
 
   return (
     <>
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm"
-      sx={{
-        "& .MuiDialog-paper": {
-          width: "500px",
-        },
-      }}
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "500px",
+          },
+        }}
       >
         <DialogTitle>
           <div className="flex justify-between">
@@ -58,7 +79,7 @@ const HolidayUpdateModal = ({ open, setOpen, editData }: holidayStatePropsType) 
             <div className="card__wrapper">
               <div className="grid grid-cols-12 items-center justify-center gap-y-6 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
-                  <FormLabel label="Holiday Date" id="selectHolidayDate" optional/>
+                  <FormLabel label="Holiday Date" id="selectHolidayDate" optional />
                   <div className="datepicker-style">
                     <DatePicker
                       id="selectHolidayDate"
@@ -86,6 +107,17 @@ const HolidayUpdateModal = ({ open, setOpen, editData }: holidayStatePropsType) 
                     options={holidayDates}
                     control={control}
                     error={errors.day}
+                  />
+                </div>
+                <div className="col-span-12">
+                  <SelectBox
+                    id="type"
+                    label="Holiday Type"
+                    isRequired={false}
+                    defaultValue={editData?.type}
+                    options={holidayTypes}
+                    control={control}
+                    error={errors.type}
                   />
                 </div>
 

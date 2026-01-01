@@ -65,12 +65,12 @@ const sidebarData: SidebarCategory[] = [
         icon: 'icon-umbrella-beach',
         link: '/holidays',
       },
-      {
-        id: 9,
-        label: 'Events',
-        icon: 'icon-event',
-        link: '/events',
-      },
+      // {
+      //   id: 9,
+      //   label: 'Events',
+      //   icon: 'icon-event',
+      //   link: '/events',
+      // },
     ],
   },
   {

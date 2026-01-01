@@ -8,6 +8,12 @@ import AddNewHoliday from "./AddNewHoliday";
 
 const HolidaysMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -33,9 +39,15 @@ const HolidaysMainArea = () => {
           </div>
         </div>
         {/* table */}
-        <HolidayTable />
+        <HolidayTable refreshKey={refreshKey} />
 
-        {modalOpen && <AddNewHoliday open={modalOpen} setOpen={setModalOpen} />}
+        {modalOpen && (
+          <AddNewHoliday
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={handleRefresh}
+          />
+        )}
       </div>
     </>
   );

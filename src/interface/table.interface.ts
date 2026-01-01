@@ -76,9 +76,13 @@ export interface IAdminLeave {
 }
 // Define an interface for the holiday
 export interface IHoliday {
+  id?: number | string;
   date: string; // Date of the holiday (e.g., "1 December 2024")
-  day: string; // Day of the week (e.g., "Sunday")
-  holidayName: string; // Name of the holiday (e.g., "World AIDS Day")
+  day?: string; // Day of the week (e.g., "Sunday") - optional as we might derive it
+  holidayName?: string; // Name of the holiday (e.g., "World AIDS Day") - old field
+  title?: string; // New field from API
+  description?: string;
+  type?: string;
 }
 // Define an interface for the time sheet
 export interface ITimeSheet {
