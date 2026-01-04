@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -13,8 +13,8 @@ import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
-import { announcementData } from "@/data/announcement -data";
 import { IAnnouncement } from "@/interface/table.interface";
+import { apiService } from "@/services/apiService";
 
 const headCells = [
   {
@@ -24,19 +24,7 @@ const headCells = [
     label: "Title",
   },
   {
-    id: "startDate",
-    numeric: false,
-    disablePadding: false,
-    label: "Start Date",
-  },
-  {
-    id: "endDate",
-    numeric: false,
-    disablePadding: false,
-    label: "End Date",
-  },
-  {
-    id: "description",
+    id: "content",
     numeric: false,
     disablePadding: false,
     label: "Description",
@@ -44,6 +32,31 @@ const headCells = [
 ];
 
 const AnnouncementTable = () => {
+  const [apiData, setApiData] = useState<IAnnouncement[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await apiService.get("/tenant/announcements");
+      if (response && Array.isArray(response.data)) {
+        setApiData(response.data);
+      } else if (Array.isArray(response)) {
+        setApiData(response);
+      } else {
+        setApiData([]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch announcements:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   const {
     order,
     orderBy,
@@ -59,7 +72,7 @@ const AnnouncementTable = () => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAnnouncement | any>(announcementData, 10);
+  } = useMaterialTableHook<IAnnouncement | any>(apiData, 10);
 
   return (
     <>
@@ -111,26 +124,34 @@ const AnnouncementTable = () => {
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
-                      {paginatedRows.map((row, index) => (
-                        <TableRow
-                          key={index}
-                          selected={selected.includes(index)}
-                          onClick={() => handleClick(index)}
-                        >
-                          <TableCell className="table__designation">
-                            {row?.title}
-                          </TableCell>
-                          <TableCell className="table__department">
-                            {row?.startDate}
-                          </TableCell>
-                          <TableCell className="table__department">
-                            {row?.endDate}
-                          </TableCell>
-                          <TableCell className="table__department">
-                            {row?.description}
+                      {loading ? (
+                        <TableRow>
+                          <TableCell colSpan={headCells.length} className="text-center">
+                            Loading...
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ) : paginatedRows.length > 0 ? (
+                        paginatedRows.map((row, index) => (
+                          <TableRow
+                            key={index}
+                            selected={selected.includes(index)}
+                            onClick={() => handleClick(index)}
+                          >
+                            <TableCell className="table__designation">
+                              {row?.title}
+                            </TableCell>
+                            <TableCell className="table__department">
+                              {row?.content}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={headCells.length} className="text-center">
+                            No data found
+                          </TableCell>
+                        </TableRow>
+                      )}
                     </TableBody>
                   </Table>
                 </TableContainer>
@@ -144,7 +165,9 @@ const AnnouncementTable = () => {
                 )} of ${filteredRows.length} entries`}
               </Box>
               <Pagination
-                count={Math.ceil(filteredRows.length / rowsPerPage)}
+                count={
+                  Math.ceil(filteredRows.length / rowsPerPage) || 1
+                }
                 page={page}
                 onChange={(e, value) => handleChangePage(value)}
                 variant="outlined"

@@ -102,10 +102,10 @@ const sidebarData: SidebarCategory[] = [
             label: 'Designations',
             link: '/company/designations',
           },
-          {
-            label: 'Privacy and Policy',
-            link: '/company/privacy-and-policy',
-          },
+          // {
+          //   label: 'Privacy and Policy',
+          //   link: '/company/privacy-and-policy',
+          // },
         ],
       },
       {
@@ -113,6 +113,18 @@ const sidebarData: SidebarCategory[] = [
         label: 'Employees',
         icon: 'icon-users',
         link: '/employees',
+      },
+    ],
+  },
+  {
+    id: 5,
+    category: 'Administration',
+    items: [
+      {
+        id: 13,
+        label: 'Roles & Permissions',
+        icon: 'icon-security-user', // Assuming this icon exists or use a generic one like 'icon-settings'
+        link: '/administration/roles-permissions',
       },
     ],
   },
