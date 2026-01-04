@@ -6,9 +6,10 @@ import React from "react";
 
 interface propsType {
   employee: IEmployee;
+  onEdit?: (id: number | undefined) => void;
 }
 
-const EmployeeSingleCard = ({ employee }: propsType) => {
+const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
   return (
     <>
       <div className="col-span-12 md:col-span-6 xl:col-span-4 xxl:col-span-3">
@@ -16,12 +17,16 @@ const EmployeeSingleCard = ({ employee }: propsType) => {
           <div className="employee__wrapper text-center">
             <div className="employee__thumb mb-[15px] flex justify-center">
               <Link href={`/hrm/employee-profile/${employee.id}`}>
-                <Image
-                  src={employee.image}
-                  style={{ width: "100%", height: "auto" }}
-                  priority
-                  alt={`${employee.name}'s image`}
-                />
+                <div className="w-[100px] h-[100px] rounded-full overflow-hidden border-2 border-primary">
+                  <img
+                    src={typeof employee.image === 'string' ? employee.image : (employee.image?.src || "/assets/images/avatar/avatar.png")}
+                    alt={employee.name}
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                    }}
+                  />
+                </div>
               </Link>
             </div>
             <div className="employee__content">
@@ -31,33 +36,30 @@ const EmployeeSingleCard = ({ employee }: propsType) => {
                     {employee.name}
                   </Link>
                 </h4>
-                <p>{employee.position}</p>
+                <p>{employee.position || (employee.designation_id ? "Designation ID: " + employee.designation_id : "Employee")}</p>
               </div>
-              <div className="common-social mb-[20px]">
-                <Link href={employee.socialLinks.facebook} target="_blank">
+              {/* <div className="common-social mb-[20px]">
+                <Link href={employee.social_links?.facebook || "#"} target="_blank">
                   <i className="fa-brands fa-facebook-f"></i>
                 </Link>
-                <Link href={employee.socialLinks.twitter} target="_blank">
+                <Link href={employee.social_links?.twitter || "#"} target="_blank">
                   <i className="fa-brands fa-x-twitter"></i>
                 </Link>
-                <Link href={employee.socialLinks.linkedin} target="_blank">
+                <Link href={employee.social_links?.linkedin || "#"} target="_blank">
                   <i className="fa-brands fa-linkedin-in"></i>
                 </Link>
-                <Link href={employee.socialLinks.youtube} target="_blank">
+                <Link href={employee.social_links?.youtube || "#"} target="_blank">
                   <i className="fa-brands fa-youtube"></i>
                 </Link>
-                <Link href={employee.socialLinks.website} target="_blank">
-                  <i className="fa-thin fa-globe"></i>
-                </Link>
-              </div>
+              </div> */}
               <div className="employee__btn">
                 <div className="flex items-center justify-center gap-[15px]">
-                  <Link
+                  <button
                     className="btn btn-outline-primary"
-                    href={`tel:${employee.phone}`}
+                    onClick={() => onEdit && onEdit(employee.id)}
                   >
-                    Call
-                  </Link>
+                    <i className="fa-solid fa-pen mr-1"></i> Edit
+                  </button>
                   <Link
                     className="btn btn-outline-primary"
                     href={`/hrm/employee-profile/${employee.id}`}

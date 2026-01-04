@@ -20,11 +20,16 @@ class ApiService {
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
-    const defaultHeaders = {
-      'Content-Type': 'application/json',
+    const defaultHeaders: Record<string, string> = {
       'Accept': 'application/json',
       ...(token && { Authorization: `Bearer ${token}` }),
     };
+
+    // Only add JSON content type if body is not FormData and not explicitly set
+    const isFormData = options.body instanceof FormData;
+    if (!isFormData) {
+      defaultHeaders['Content-Type'] = 'application/json';
+    }
 
     const config: RequestInit = {
       ...options,
@@ -77,23 +82,28 @@ class ApiService {
     }
   }
 
-  async post(endpoint: string, data: any) {
+  async post(endpoint: string, data: any, options: RequestInit = {}) {
+    const isFormData = data instanceof FormData;
     return this.request(endpoint, {
+      ...options,
       method: 'POST',
-      body: JSON.stringify(data),
+      body: isFormData ? data : JSON.stringify(data),
     });
   }
 
-  async get(endpoint: string) {
+  async get(endpoint: string, options: RequestInit = {}) {
     return this.request(endpoint, {
+      ...options,
       method: 'GET',
     });
   }
 
-  async put(endpoint: string, data: any) {
+  async put(endpoint: string, data: any, options: RequestInit = {}) {
+    const isFormData = data instanceof FormData;
     return this.request(endpoint, {
+      ...options,
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: isFormData ? data : JSON.stringify(data),
     });
   }
 

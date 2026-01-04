@@ -2,8 +2,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
-import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
-import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
+// import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
+// import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
+import sidebarMainLogo from '../../../../public/assets/images/logo/image.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/image.png';
 import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';
 import { usePathname } from 'next/navigation';
@@ -120,16 +122,16 @@ const DashBoardSidebar = () => {
       <div
         className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
-        <div className="main-sidebar-header">
+        <div className="main-sidebar-header overflow-hidden !bg-transparent">
           <Link href="/" className="header-logo">
             <Image
-              className="main-logo"
+              className="main-logo max-w-full h-auto"
               src={sidebarMainLogo}
               priority
               alt="logo"
             />
             <Image
-              className="dark-logo"
+              className="dark-logo max-w-full h-auto"
               src={sidebarDarkLogo}
               priority
               alt="logo"

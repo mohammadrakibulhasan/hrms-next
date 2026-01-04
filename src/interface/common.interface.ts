@@ -95,6 +95,7 @@ export interface statePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   refetch?: () => void;
+  editId?: number | null;
 }
 // Define an interface for the announcement
 export interface announcementStatePropsType {
