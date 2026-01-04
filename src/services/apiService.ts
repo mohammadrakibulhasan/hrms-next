@@ -2,20 +2,12 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://test.localho
 
 class ApiService {
   private baseURL: string;
-  private useMock: boolean;
 
   constructor() {
     this.baseURL = API_BASE_URL;
-    // Don't automatically use mock - let the API fail first, then fallback
-    this.useMock = false;
   }
 
   private async request(endpoint: string, options: RequestInit = {}) {
-    // If using mock or API is blocked, return mock response
-    if (this.useMock) {
-      throw new Error('API_BLOCKED');
-    }
-
     const url = `${this.baseURL}${endpoint}`;
 
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -31,15 +23,17 @@ class ApiService {
       defaultHeaders['Content-Type'] = 'application/json';
     }
 
+    // When sending FormData, don't include Content-Type in headers at all
+    // The browser will automatically set it with the correct boundary
+    const headers = isFormData
+      ? { ...defaultHeaders }
+      : { ...defaultHeaders, ...options.headers };
+
     const config: RequestInit = {
       ...options,
-      headers: {
-        ...defaultHeaders,
-        ...options.headers,
-      },
+      headers,
       mode: 'cors',
       credentials: 'omit',
-      // Add these to help with CORS issues
       cache: 'no-cache',
       redirect: 'follow',
     };
@@ -65,19 +59,6 @@ class ApiService {
       return data;
     } catch (error: any) {
       console.error('API request failed:', error);
-
-      // Check for CORS or network errors
-      if (
-        error instanceof TypeError &&
-        (error.message.includes('Failed to fetch') ||
-          error.message.includes('NetworkError') ||
-          error.message.includes('CORS'))
-      ) {
-        console.log('CORS/Network error detected, switching to mock mode');
-        this.useMock = true;
-        throw new Error('API_BLOCKED');
-      }
-
       throw error;
     }
   }
@@ -111,10 +92,6 @@ class ApiService {
     return this.request(endpoint, {
       method: 'DELETE',
     });
-  }
-
-  isUsingMock() {
-    return this.useMock;
   }
 }
 

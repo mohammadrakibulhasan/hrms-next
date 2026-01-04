@@ -313,14 +313,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
 
       let response;
       if (editId) {
-        response = await apiService.post(`/tenant/users/${editId}`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        response = await apiService.post(`/tenant/users/${editId}`, formData);
         toast.success("Employee updated successfully!");
       } else {
-        response = await apiService.post("/tenant/users", formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
-        });
+        response = await apiService.post("/tenant/users", formData);
         toast.success("Employee added successfully!");
       }
 
