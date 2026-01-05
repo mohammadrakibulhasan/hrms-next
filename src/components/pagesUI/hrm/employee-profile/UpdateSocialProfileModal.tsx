@@ -1,26 +1,45 @@
 "use client";
 import React from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { ISocialMediaLinks } from "@/interface";
+import { ISocialLinks } from "@/interface";
 import { useForm } from "react-hook-form";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
 import InputField from "@/components/elements/SharedInputs/InputField";
+import { apiService } from "@/services/apiService";
 
-const UpdateSocialProfileModal = ({ open, setOpen }: statePropsType) => {
-  const { register, handleSubmit, formState: { errors } } = useForm<ISocialMediaLinks>();
+interface UpdateSocialProfileModalProps extends statePropsType {
+  data?: any;
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const UpdateSocialProfileModal = ({ open, setOpen, data, employeeId, refetch }: UpdateSocialProfileModalProps) => {
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<any>({
+    defaultValues: {
+      linkedin: data?.linkedin || "",
+      twitter: data?.twitter || "",
+      facebook: data?.facebook || "",
+      instagram: data?.instagram || "",
+      whatsapp: data?.whatsapp || "",
+    }
+  });
+
   const handleToggle = () => setOpen(!open);
 
-  const onSubmit = async (data: ISocialMediaLinks) => {
+  const onSubmit = async (formData: any) => {
     try {
-      // Simulate API call or processing
-      toast.success("Social prifile updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      const payload = {
+        social_links: formData
+      };
+
+      await apiService.put(`/tenant/users/${employeeId}`, payload);
+
+      toast.success("Social profile updated successfully!");
+      if (refetch) refetch();
+      setOpen(false);
     } catch (error: any) {
-      // Show error toast message
-      toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+      toast.error(error?.message || "An error occurred while updating social profile.");
     }
   };
 
@@ -51,60 +70,52 @@ const UpdateSocialProfileModal = ({ open, setOpen }: statePropsType) => {
               <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6 items-center justify-center">
                 <div className="col-span-12">
                   <InputField
-                    label="Linkedin Name"
-                    id="linkedinName"
+                    label="Linkedin URL"
+                    id="linkedin"
                     type="text"
                     required={false}
-                    groupInput={true}
-                    groupText="@"
-                    register={{ ...register("linkedin") }}
-                    error={errors.linkedin}
+                    register={register("linkedin")}
+                    error={errors.linkedin as any}
                   />
                 </div>
                 <div className="col-span-12">
                   <InputField
-                    label="X Name"
-                    id="xName"
+                    label="Twitter URL"
+                    id="twitter"
                     type="text"
                     required={false}
-                    groupInput={true}
-                    groupText="@"
-                    register={{ ...register("x") }}
-                    error={errors.x}
+                    register={register("twitter")}
+                    error={errors.twitter as any}
                   />
                 </div>
                 <div className="col-span-12">
                   <InputField
-                    label="Facebook Name"
-                    id="facebookName"
+                    label="Facebook URL"
+                    id="facebook"
                     type="text"
                     required={false}
-                    groupInput={true}
-                    groupText="@"
-                    register={{ ...register("facebook") }}
-                    error={errors.facebook}
+                    register={register("facebook")}
+                    error={errors.facebook as any}
                   />
                 </div>
                 <div className="col-span-12">
                   <InputField
-                    label="Instagram Name"
-                    id="instagramName"
+                    label="Instagram URL"
+                    id="instagram"
                     type="text"
                     required={false}
-                    groupInput={true}
-                    groupText="@"
-                    register={{ ...register("instagram") }}
-                    error={errors.instagram}
+                    register={register("instagram")}
+                    error={errors.instagram as any}
                   />
                 </div>
                 <div className="col-span-12">
                   <InputField
-                    label="WhatsApps Number"
-                    id="whatsAppsNumber"
+                    label="WhatsApp Number"
+                    id="whatsapp"
                     type="text"
                     required={false}
-                    register={{ ...register("whatsapp") }}
-                    error={errors.whatsapp}
+                    register={register("whatsapp")}
+                    error={errors.whatsapp as any}
                   />
                 </div>
               </div>

@@ -32,7 +32,7 @@ const HeaderUserProfile = ({
               <Image src={avatarImg} alt="img not found" />
             </div>
             <div className="user__content">
-              <h5>{user?.name || 'User'}</h5>
+              <h5>{typeof user?.name === 'object' ? ((user.name as any).name || 'User') : (user?.name || 'User')}</h5>
               <span>online</span>
             </div>
           </div>
@@ -40,9 +40,8 @@ const HeaderUserProfile = ({
         {/* Conditional rendering of the dropdown */}
         {isOpenUserDropdown && (
           <div
-            className={`user__dropdown ${
-              isOpenUserDropdown ? 'user-enable' : ' '
-            }`}
+            className={`user__dropdown ${isOpenUserDropdown ? 'user-enable' : ' '
+              }`}
           >
             <ul>
               <li>

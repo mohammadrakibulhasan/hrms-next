@@ -1,51 +1,66 @@
-import React, { useState } from "react";
+"use client";
+import React from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { IEducationQualification } from "@/interface";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import FormLabel from "@/components/elements/SharedInputs/FormLabel";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
+import { apiService } from "@/services/apiService";
 
-const UpdateEducationQualificationModal = ({ open, setOpen}: statePropsType) => {
-  const [selectStartingDate1, setSelectStartingDate1] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate2, setSelectStartingDate2] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate3, setSelectStartingDate3] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate4, setSelectStartingDate4] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate5, setSelectStartingDate5] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate6, setSelectStartingDate6] = useState<Date | null>(
-    new Date()
-  );
-  const { register,handleSubmit,formState: { errors },} = useForm<IEducationQualification>();
+interface UpdateEducationQualificationModalProps extends statePropsType {
+  data?: any[];
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, refetch }: UpdateEducationQualificationModalProps) => {
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<{ educations: any[] }>({
+    defaultValues: {
+      educations: data && data.length > 0 ? data : [{ institution: "", degree: "", start_date: "", end_date: "" }]
+    }
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "educations",
+  });
+
   const handleToggle = () => setOpen(!open);
 
-  const onSubmit = async (data: IEducationQualification) => {
+  const onSubmit = async (formData: { educations: any[] }) => {
     try {
-      // Simulate API call or processing
-      toast.success("Education updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      const payload = {
+        educations: formData.educations.map((edu: any) => ({
+          ...edu,
+          start_date: edu.start_date,
+          end_date: edu.end_date,
+        }))
+      };
+
+      await apiService.put(`/tenant/users/${employeeId}`, payload);
+      toast.success("Education qualification updated successfully!");
+      if (refetch) refetch();
+      setOpen(false);
     } catch (error: any) {
-      toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+      toast.error(error?.message || "An error occurred while updating education.");
     }
   };
 
   return (
     <>
-      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="md">
+      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="md"
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "800px",
+          },
+        }}
+      >
         <DialogTitle>
           <div className="flex justify-between">
             <h5 className="modal-title">Education Qualification</h5>
@@ -60,203 +75,75 @@ const UpdateEducationQualificationModal = ({ open, setOpen}: statePropsType) => 
         </DialogTitle>
         <DialogContent className="common-scrollbar max-h-screen overflow-y-auto">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="card__wrapper mb-[20px]">
-              <h6 className="card__sub-title mb-2.5">Higher Degree</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Institution Name"
-                    id="higherDegreeInstitutionName"
-                    type="text"
-                    required={false}
-                    register={register("higherDegreeInstitutionName")}
-                    error={errors.higherDegreeInstitutionName}
-                  />
+            {fields.map((field, index) => (
+              <div key={field.id} className="card__wrapper mb-[20px] relative">
+                <div className="flex justify-between items-center mb-2.5">
+                  <h6 className="card__sub-title">Education {index + 1}</h6>
+                  {fields.length > 1 && (
+                    <button type="button" onClick={() => remove(index)} className="text-danger">
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                  )}
                 </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Degree"
-                    id="higherDegree"
-                    type="text"
-                    required={false}
-                    register={register("higherDegree")}
-                    error={errors.higherDegree}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate1}
-                      onChange={(date) => setSelectStartingDate1(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
+                <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Institution Name"
+                      id={`institution_${index}`}
+                      type="text"
+                      required={false}
+                      register={register(`educations.${index}.institution` as const)}
+                      error={errors.educations?.[index]?.institution as any}
                     />
                   </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate2}
-                      onChange={(date) => setSelectStartingDate2(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Degree"
+                      id={`degree_${index}`}
+                      type="text"
+                      required={false}
+                      register={register(`educations.${index}.degree` as const)}
+                      error={errors.educations?.[index]?.degree as any}
+                    />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Starting Date"
+                      id={`start_date_${index}`}
+                      type="date"
+                      required={false}
+                      register={register(`educations.${index}.start_date` as const)}
+                      error={errors.educations?.[index]?.start_date as any}
+                    />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Ending Date"
+                      id={`end_date_${index}`}
+                      type="date"
+                      required={false}
+                      register={register(`educations.${index}.end_date` as const)}
+                      error={errors.educations?.[index]?.end_date as any}
                     />
                   </div>
                 </div>
               </div>
+            ))}
+
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => append({ institution: "", degree: "", start_date: "", end_date: "" })}
+                className="btn btn-outline-primary btn-sm"
+              >
+                <i className="fa-solid fa-plus mr-1"></i> Add More Education
+              </button>
             </div>
-            <div className="card__wrapper mb-[20px]">
-              <h6 className="card__sub-title mb-2.5">Bachelor Degree</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Institution Name"
-                    id="bachelorDegreeInstitutionName"
-                    type="text"
-                    required={false}
-                    register={register("bachelorDegreeInstitutionName")}
-                    error={errors.bachelorDegreeInstitutionName}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Degree"
-                    id="bachelorDegree"
-                    type="text"
-                    required={false}
-                    register={register("bachelorDegree")}
-                    error={errors.bachelorDegree}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate6}
-                      onChange={(date) => setSelectStartingDate6(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate3}
-                      onChange={(date) => setSelectStartingDate3(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card__wrapper">
-              <h6 className="card__sub-title mb-2.5">Secondary Education</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Institution Name"
-                    id="secondaryDegreeInstitutionName"
-                    type="text"
-                    required={false}
-                    register={register("secondaryDegreeInstitutionName")}
-                    error={errors.secondaryDegreeInstitutionName}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Degree"
-                    id="secondaryDegree"
-                    type="text"
-                    required={false}
-                    register={register("secondaryDegree")}
-                    error={errors.secondaryDegree}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate4}
-                      onChange={(date) => setSelectStartingDate4(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel label="Starting Date" id="selectStartingDate" optional={true}/>
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartingDate"
-                      selected={selectStartingDate5}
-                      onChange={(date) => setSelectStartingDate5(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Starting date"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+
             <div className="submit__btn text-center">
-              <button className="btn btn-primary">Submit</button>
+              <button className="btn btn-primary" type="submit">
+                Save Changes
+              </button>
             </div>
           </form>
         </DialogContent>

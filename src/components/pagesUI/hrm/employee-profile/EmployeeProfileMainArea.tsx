@@ -10,6 +10,8 @@ import BankAccount from "./BankAccount";
 import SocialProfile from "./SocialProfile";
 import Passport from "./Passport";
 import { authService } from "@/services/authService";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
 
 const EmployeeProfileMainArea = ({ id }: idType) => {
   // Temporarily bypass the useAuth hook due to module bundling issues
@@ -19,33 +21,43 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
   const [emergencyContacts, setEmergencyContacts] = React.useState<any[]>([]);
 
   const [isLoading, setIsLoading] = React.useState(true);
-  const fetchUserRef = React.useRef(false);
+  const fetchCount = React.useRef(0);
+
+  const fetchData = React.useCallback(async () => {
+    if (!id) return;
+    setIsLoading(true);
+
+    try {
+      const [empRes, depRes, desRes] = await Promise.all([
+        apiService.get(`/tenant/users/${id}`),
+        apiService.get("/tenant/departments"),
+        apiService.get("/tenant/designations")
+      ]);
+
+      if (empRes) {
+        console.log('User Data:', empRes.data || empRes); // Debugging
+        setUser(empRes.data || empRes);
+      }
+      if (depRes) {
+        setDepartments(Array.isArray(depRes) ? depRes : (depRes.data || []));
+      }
+      if (desRes) {
+        setDesignations(Array.isArray(desRes) ? desRes : (desRes.data || []));
+      }
+    } catch (error) {
+      console.error('Failed to fetch employee details:', error);
+      toast.error("Failed to load employee details");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [id]);
 
   React.useEffect(() => {
-    const fetchUser = async () => {
-      if (fetchUserRef.current) return;
-      fetchUserRef.current = true;
-
-      try {
-        const userInfo = await authService.getUserInfo();
-        const userData = (userInfo as any).user || userInfo;
-        setUser(userData);
-        setDepartments((userInfo as any).departments || []);
-        setDesignations((userInfo as any).designations || []);
-        setEmergencyContacts((userInfo as any).emergencyContacts || []);
-      } catch (error) {
-        console.error('Failed to fetch user info:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchUser();
-
-    return () => {
-      fetchUserRef.current = false;
-    };
-  }, []);
+    if (fetchCount.current === 0) {
+      fetchData();
+      fetchCount.current = 1;
+    }
+  }, [fetchData]);
 
   // Show loading state while authentication is being checked
   if (isLoading) {
@@ -79,13 +91,13 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Employee Profile" subTitle="Home" />
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
-          <PersonalInformation data={{ ...data, departments, designations }} />
-          <EmergencyContact data={{ ...data, emergencyContacts }} />
-          {/* <EducationQualification />
-          <ExperienceDetails />
-          <BankAccount />
-          <Passport />
-          <SocialProfile /> */}
+          <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={fetchData} />
+          <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={fetchData} />
+          {/* <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={fetchData} />
+          <ExperienceDetails data={user?.experiences || []} employeeId={Number(id)} refetch={fetchData} />
+          <BankAccount data={user?.bank_accounts || []} employeeId={Number(id)} refetch={fetchData} />
+          <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={fetchData} />
+          <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={fetchData} /> */}
         </div>
       </div>
     </>

@@ -82,12 +82,13 @@ const AttendanceLeaves = () => {
                         </div>
                     </div>
                 </div>
-                <div className="attendance-btn">
+                {/* <div className="attendance-btn">
                     <Link className="btn btn-primary" href="/hrm/leaves-employee">
                         Apply Leave</Link>
-                </div>
+                </div> */}
             </div>
-            <div className="chart-common mb-[20px]">
+
+            {/* <div className="chart-common mb-[20px]">
                 <div className="card__wrapper style_two card-tab-wrapper">
                     <div className="card__title-wrap flex flex-wrap items-center justify-between gap-[10px] mb-[15px]">
                         <h5 className="card__heading-title">Working Hours</h5>
@@ -123,7 +124,7 @@ const AttendanceLeaves = () => {
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </>
     );
 };

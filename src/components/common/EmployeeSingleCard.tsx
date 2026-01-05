@@ -36,7 +36,8 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
                     {employee.name}
                   </Link>
                 </h4>
-                <p>{employee.position || (employee.designation_id ? "Designation ID: " + employee.designation_id : "Employee")}</p>
+                {/* <p>{employee.position || (employee.designation_id ? "Designation ID: " + employee.designation_id : "Employee")}</p> */}
+                <p>{employee.position || "Employee"}</p>
               </div>
               {/* <div className="common-social mb-[20px]">
                 <Link href={employee.social_links?.facebook || "#"} target="_blank">

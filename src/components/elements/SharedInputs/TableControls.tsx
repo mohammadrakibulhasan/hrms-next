@@ -17,7 +17,7 @@ const TableControls: React.FC<TableControlsProps> = ({
   searchQuery,
   handleChangeRowsPerPage,
   handleSearchChange,
-  rowsPerPageOptions = [5, 10, 15, 20, 25, 50], // Default options
+  rowsPerPageOptions = [5, 10, 15, 20, 25, 50,100], // Default options
 }) => {
   return (
     <Box className="table-search-box mb-[30px]" sx={{ p: 2}}>

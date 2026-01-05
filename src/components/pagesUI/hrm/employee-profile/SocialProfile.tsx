@@ -3,7 +3,13 @@ import React, { useState } from "react";
 import UpdateSocialProfileModal from "./UpdateSocialProfileModal";
 import Link from "next/link";
 
-const SocialProfile = () => {
+interface propsType {
+  data: any;
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const SocialProfile = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
@@ -15,8 +21,6 @@ const SocialProfile = () => {
               <button
                 onClick={() => setModalOpen(true)}
                 className="edit-icon"
-                data-bs-toggle="modal"
-                data-bs-target="#social__info"
               >
                 <i className="fa-solid fa-pencil"></i>
               </button>
@@ -26,31 +30,25 @@ const SocialProfile = () => {
                 <li>
                   <div className="title">LinkedIn:</div>
                   <div className="text text-link-hover">
-                    <Link href="#">Ethan Mitchell</Link>
+                    <Link href={data?.linkedin || "#"}>{data?.linkedin || "N/A"}</Link>
                   </div>
                 </li>
                 <li>
                   <div className="title">Twitter:</div>
                   <div className="text text-link-hover">
-                    <Link href="#">Ethan Mitchell</Link>
+                    <Link href={data?.twitter || "#"}>{data?.twitter || "N/A"}</Link>
                   </div>
                 </li>
                 <li>
                   <div className="title">Facebook:</div>
                   <div className="text text-link-hover">
-                    <Link href="#">Ethan Mitchell</Link>
+                    <Link href={data?.facebook || "#"}>{data?.facebook || "N/A"}</Link>
                   </div>
                 </li>
                 <li>
                   <div className="title">Instagram:</div>
                   <div className="text text-link-hover">
-                    <Link href="#">Ethan Mitchell</Link>
-                  </div>
-                </li>
-                <li>
-                  <div className="title">WhatsApp:</div>
-                  <div className="text text-link-hover">
-                    <Link href="#">123456789</Link>
+                    <Link href={data?.instagram || "#"}>{data?.instagram || "N/A"}</Link>
                   </div>
                 </li>
               </ul>
@@ -60,7 +58,7 @@ const SocialProfile = () => {
       </div>
 
       {modalOpen && (
-        <UpdateSocialProfileModal open={modalOpen} setOpen={setModalOpen} />
+        <UpdateSocialProfileModal open={modalOpen} setOpen={setModalOpen} data={data} employeeId={employeeId} refetch={refetch} />
       )}
     </>
   );

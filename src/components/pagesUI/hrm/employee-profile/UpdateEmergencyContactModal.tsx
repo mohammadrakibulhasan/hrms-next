@@ -1,7 +1,7 @@
 import React from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { useForm } from "react-hook-form";
-import { IEmergenryContact } from "@/interface";
+import { IEmergencyContact } from "@/interface";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
@@ -13,12 +13,16 @@ const UpdateEmergencyContactModal = ({
   data,
   departments,
   designations,
-  emergencyContacts
+  emergencyContacts,
+  employeeId,
+  refetch
 }: statePropsType & {
   data?: any;
   departments?: any[];
   designations?: any[];
-  emergencyContacts?: IEmergenryContact;
+  emergencyContacts?: any;
+  employeeId?: number;
+  refetch?: () => void;
 }) => {
   const {
     register,
@@ -28,11 +32,11 @@ const UpdateEmergencyContactModal = ({
     setError,
     clearErrors,
     getValues, // Added getValues
-  } = useForm<IEmergenryContact>();
+  } = useForm<any>();
   const handleToggle = () => setOpen(!open);
 
   // Handle submit
-  const onSubmit = async (formData: IEmergenryContact) => {
+  const onSubmit = async (formData: any) => {
     // Clear previous errors
     clearErrors();
 
@@ -60,10 +64,11 @@ const UpdateEmergencyContactModal = ({
       };
 
       // Make API call to update emergency contacts
-      const response = await apiService.put(`/tenant/user`, payload);
+      await apiService.put(`/tenant/users/${employeeId}`, payload);
 
       // Show success toast
       toast.success("Emergency contact updated successfully!");
+      if (refetch) refetch();
       reset();
       setTimeout(() => setOpen(false), 2000);
     } catch (error) {
@@ -180,14 +185,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     required={false}
                     register={register("fullName")}
-                    error={errors.fullName}
+                    error={errors.fullName as any}
                     defaultValue={emergencyContacts?.fullName || ""}
                   />
-                  {errors.fullName && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.fullName.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -196,14 +196,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     required={false}
                     register={register("relationship")}
-                    error={errors.relationship}
+                    error={errors.relationship as any}
                     defaultValue={emergencyContacts?.relationship || ""}
                   />
-                  {errors.relationship && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.relationship.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -212,14 +207,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     required={false}
                     register={register("phoneNumber")}
-                    error={errors.phoneNumber}
+                    error={errors.phoneNumber as any}
                     defaultValue={emergencyContacts?.phoneNumber || ""}
                   />
-                  {errors.phoneNumber && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.phoneNumber.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -228,15 +218,10 @@ const UpdateEmergencyContactModal = ({
                     type="email"
                     required={false}
                     register={register("emailAddress")}
-                    error={errors.emailAddress}
+                    error={errors.emailAddress as any}
                     defaultValue={emergencyContacts?.emailAddress || ""}
 
                   />
-                  {errors.emailAddress && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.emailAddress.message}
-                    </div>
-                  )}
                 </div>
 
                 <div className="col-span-12 md:col-span-6">
@@ -246,15 +231,10 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     required={false}
                     register={register("address")}
-                    error={errors.address}
+                    error={errors.address as any}
                     defaultValue={emergencyContacts?.address || ""}
 
                   />
-                  {errors.address && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.address.message}
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
@@ -278,14 +258,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     register={register("secondaryFullName")}
                     required={false}
-                    error={errors.secondaryFullName}
+                    error={errors.secondaryFullName as any}
                     defaultValue={emergencyContacts?.secondaryFullName || ""}
                   />
-                  {errors.secondaryFullName && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.secondaryFullName.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -294,14 +269,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     register={register("secondaryRelationship")}
                     required={false}
-                    error={errors.secondaryRelationship}
+                    error={errors.secondaryRelationship as any}
                     defaultValue={emergencyContacts?.secondaryRelationship || ""}
                   />
-                  {errors.secondaryRelationship && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.secondaryRelationship.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -310,14 +280,9 @@ const UpdateEmergencyContactModal = ({
                     type="text"
                     required={false}
                     register={register("secondaryPhoneNumber")}
-                    error={errors.secondaryPhoneNumber}
+                    error={errors.secondaryPhoneNumber as any}
                     defaultValue={emergencyContacts?.secondaryPhoneNumber || ""}
                   />
-                  {errors.secondaryPhoneNumber && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.secondaryPhoneNumber.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -325,14 +290,9 @@ const UpdateEmergencyContactModal = ({
                     id="secondaryEmailAddress"
                     type="email"
                     register={register("secondaryEmailAddress")}
-                    error={errors.secondaryEmailAddress}
+                    error={errors.secondaryEmailAddress as any}
                     defaultValue={emergencyContacts?.secondaryEmailAddress || ""}
                   />
-                  {errors.secondaryEmailAddress && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.secondaryEmailAddress.message}
-                    </div>
-                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField
@@ -340,14 +300,9 @@ const UpdateEmergencyContactModal = ({
                     id="secondaryAddress"
                     type="text"
                     register={register("secondaryAddress")}
-                    error={errors.secondaryAddress}
+                    error={errors.secondaryAddress as any}
                     defaultValue={emergencyContacts?.secondaryAddress || ""}
                   />
-                  {errors.secondaryAddress && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {errors.secondaryAddress.message}
-                    </div>
-                  )}
                 </div>
               </div>
             </div>

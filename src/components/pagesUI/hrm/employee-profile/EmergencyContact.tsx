@@ -6,9 +6,11 @@ import Link from "next/link";
 
 interface propsType {
   data: IEmployee | any;
+  employeeId?: number;
+  refetch?: () => void;
 }
 
-const EmergencyContact = ({ data }: propsType) => {
+const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
 
   // Parse emergency contacts from array
@@ -52,18 +54,18 @@ const EmergencyContact = ({ data }: propsType) => {
                   <ul className="personal-info">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{primary.name || "--"}</div>
+                      <div className="text">{typeof primary.name === 'object' ? primary.name.name : (primary.name || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{primary.relationship || "--"}</div>
+                      <div className="text">{typeof primary.relationship === 'object' ? primary.relationship.name : (primary.relationship || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
                       <div className="text text-link-hover">
                         {primary.phone ? (
-                          <Link href={`tel:${primary.phone}`}>
-                            {primary.phone}
+                          <Link href={`tel:${typeof primary.phone === 'object' ? '' : primary.phone}`}>
+                            {typeof primary.phone === 'object' ? 'Not available' : primary.phone}
                           </Link>
                         ) : (
                           "--"
@@ -74,8 +76,8 @@ const EmergencyContact = ({ data }: propsType) => {
                       <div className="title">Email:</div>
                       <div className="text text-link-hover">
                         {primary.email ? (
-                          <Link href={`mailto:${primary.email}`}>
-                            {primary.email}
+                          <Link href={`mailto:${typeof primary.email === 'object' ? '' : primary.email}`}>
+                            {typeof primary.email === 'object' ? 'Not available' : primary.email}
                           </Link>
                         ) : (
                           "--"
@@ -84,7 +86,7 @@ const EmergencyContact = ({ data }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{primary.address || "--"}</div>
+                      <div className="text">{typeof primary.address === 'object' ? 'Not available' : (primary.address || "--")}</div>
                     </li>
                   </ul>
                 </div>
@@ -95,11 +97,11 @@ const EmergencyContact = ({ data }: propsType) => {
                   <ul className="personal-info">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{secondary.name || "--"}</div>
+                      <div className="text">{typeof secondary.name === 'object' ? secondary.name.name : (secondary.name || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{secondary.relationship || "--"}</div>
+                      <div className="text">{typeof secondary.relationship === 'object' ? secondary.relationship.name : (secondary.relationship || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
@@ -127,7 +129,7 @@ const EmergencyContact = ({ data }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{secondary.address || "--"}</div>
+                      <div className="text">{typeof secondary.address === 'object' ? 'Not available' : (secondary.address || "--")}</div>
                     </li>
                   </ul>
                 </div>
@@ -145,6 +147,8 @@ const EmergencyContact = ({ data }: propsType) => {
           departments={data.departments}
           designations={data.designations}
           emergencyContacts={modalEmergencyContacts as any}
+          employeeId={employeeId}
+          refetch={refetch}
         />
       )}
     </>

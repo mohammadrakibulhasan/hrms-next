@@ -4,7 +4,13 @@ import UpdateBankAccountModal from "./UpdateBankAccountModal";
 import UpdatePassportModal from "./UpdatePassportModal";
 import Link from "next/link";
 
-const Passport = () => {
+interface propsType {
+  data: any;
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const Passport = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
@@ -16,8 +22,6 @@ const Passport = () => {
               <button
                 onClick={() => setModalOpen(true)}
                 className="edit-icon"
-                data-bs-toggle="modal"
-                data-bs-target="#passport__info"
               >
                 <i className="fa-solid fa-pencil"></i>
               </button>
@@ -26,24 +30,30 @@ const Passport = () => {
               <ul className="personal-info">
                 <li>
                   <div className="title">Passport Number:</div>
-                  <div className="text">A1234567</div>
+                  <div className="text">{data?.passport_number || "N/A"}</div>
                 </li>
                 <li>
                   <div className="title">Nationality:</div>
-                  <div className="text">American</div>
+                  <div className="text">{data?.country || "N/A"}</div>
                 </li>
                 <li>
                   <div className="title">Issue Date:</div>
-                  <div className="text">01 Jan 2010</div>
+                  <div className="text">{data?.issue_date || "N/A"}</div>
                 </li>
                 <li>
                   <div className="title">Expiry Date:</div>
-                  <div className="text">01 Jan 2025</div>
+                  <div className="text">{data?.expiry_date || "N/A"}</div>
                 </li>
                 <li>
                   <div className="title">Scan Copy:</div>
                   <div className="text">
-                    <Link href="#">passport.pdf</Link>
+                    {data?.scan_copy ? (
+                      <Link href={typeof data.scan_copy === 'string' ? data.scan_copy : "#"}>
+                        {typeof data.scan_copy === 'string' ? data.scan_copy.split('/').pop() : "passport.pdf"}
+                      </Link>
+                    ) : (
+                      "N/A"
+                    )}
                   </div>
                 </li>
               </ul>
@@ -53,7 +63,7 @@ const Passport = () => {
       </div>
 
       {modalOpen && (
-        <UpdatePassportModal open={modalOpen} setOpen={setModalOpen} />
+        <UpdatePassportModal open={modalOpen} setOpen={setModalOpen} data={data} employeeId={employeeId} refetch={refetch} />
       )}
     </>
   );

@@ -3,12 +3,12 @@ import EmployeeProfileMainArea from '@/components/pagesUI/hrm/employee-profile/E
 import MetaData from '@/hooks/useMetaData';
 import React from 'react';
 
-const EmplyeeProfileDetailsPage = () => {
+const EmplyeeProfileDetailsPage = ({ params }: { params: { slug: string } }) => {
   return (
     <>
       <MetaData pageTitle="Employee Profile">
         <Wrapper>
-          <EmployeeProfileMainArea id={1} />
+          <EmployeeProfileMainArea id={Number(params.slug)} />
         </Wrapper>
       </MetaData>
     </>

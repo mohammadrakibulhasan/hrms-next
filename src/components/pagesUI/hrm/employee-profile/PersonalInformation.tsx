@@ -7,9 +7,11 @@ import { IEmployee } from "@/interface";
 
 interface propsType {
   data: IEmployee | any;
+  employeeId?: number;
+  refetch?: () => void;
 }
 
-const PersonalInformation = ({ data }: propsType) => {
+const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
@@ -43,11 +45,17 @@ const PersonalInformation = ({ data }: propsType) => {
                   </div>
                 </div>
                 <div className="profile-info">
-                  <h3 className="user-name mb-[15px]">{data?.name || 'Not available'}</h3>
-                  <h6 className="text-muted mb-[5px]">{data?.position || 'Not available'}</h6>
-                  <span className="block text-muted">{data?.department || 'Not available'}</span>
+                  <h3 className="user-name mb-[15px]">
+                    {typeof data?.name === 'object' ? (data.name.name || data.name.label || 'Not available') : (data?.name || 'Not available')}
+                  </h3>
+                  <h6 className="text-muted mb-[5px]">
+                    {typeof data?.position === 'object' ? (data.position.name || data.position.label || 'Not available') : (data?.position || 'Not available')}
+                  </h6>
+                  <span className="block text-muted">
+                    {typeof data?.department === 'object' ? (data.department.name || data.department.label || 'Not available') : (data?.department || 'Not available')}
+                  </span>
                   <h6 className="small employee-id text-black mb-[5px] mt-[5px]">
-                    Employee ID : {data?.employeeId || 'Not available'}
+                    Employee ID : {typeof data?.employeeId === 'object' ? (data.employeeId.id || data.employeeId.name || 'Not available') : (data?.employeeId || 'Not available')}
                   </h6>
                   <span className="block text-muted">
                     Date of Join : {data?.date_of_join ? new Date(data.date_of_join).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
@@ -64,30 +72,32 @@ const PersonalInformation = ({ data }: propsType) => {
                   <li>
                     <div className="title">Phone:</div>
                     <div className="text text-link-hover">
-                      <Link href={`tel:${data?.phone || '+18006427676'}`}>{data?.phone || 'Not available'}</Link>
+                      <Link href={`tel:${typeof data?.phone === 'object' ? '' : (data?.phone || '+18006427676')}`}>
+                        {typeof data?.phone === 'object' ? 'Not available' : (data?.phone || 'Not available')}
+                      </Link>
                     </div>
                   </li>
                   <li>
                     <div className="title">Email:</div>
                     <div className="text text-link-hover">
-                      <Link href={`mailto:${data?.email || 'ethanmitchell@example.com'}`}>
-                        {data?.email || 'Not available'}
+                      <Link href={`mailto:${typeof data?.email === 'object' ? '' : (data?.email || 'ethanmitchell@example.com')}`}>
+                        {typeof data?.email === 'object' ? 'Not available' : (data?.email || 'Not available')}
                       </Link>
                     </div>
                   </li>
                   <li>
                     <div className="title">Birthday:</div>
-                    <div className="text">{data?.birthday ? new Date(data.birthday).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Not Available'}</div>
+                    <div className="text">{typeof data?.birthday === 'string' ? new Date(data.birthday).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Not Available'}</div>
                   </li>
                   <li>
                     <div className="title">Address:</div>
                     <div className="text">
-                      {data?.address || 'Not available'}
+                      {typeof data?.address === 'object' ? 'Not available' : (data?.address || 'Not available')}
                     </div>
                   </li>
                   <li>
                     <div className="title">Gender:</div>
-                    <div className="text">{data?.gender || 'Not available'}</div>
+                    <div className="text">{typeof data?.gender === 'object' ? 'Not available' : (data?.gender || 'Not available')}</div>
                   </li>
                 </ul>
               </div>
@@ -101,8 +111,9 @@ const PersonalInformation = ({ data }: propsType) => {
           open={modalOpen}
           setOpen={setModalOpen}
           data={data}
-          departments={data.departments}
           designations={data.designations}
+          employeeId={employeeId}
+          refetch={refetch}
         />
       )}
     </>

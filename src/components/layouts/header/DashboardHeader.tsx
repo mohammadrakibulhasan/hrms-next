@@ -82,7 +82,7 @@ const DashboardHeader = () => {
                 </div>
               </button>
             </div>
-            <h2 className="header__title">Hello {user?.name || 'User'} </h2>
+            <h2 className="header__title">Hello {typeof user?.name === 'object' ? ((user.name as any).name || 'User') : (user?.name || 'User')} </h2>
           </div>
           <div className="app__header-right">
             <HeaderAction />

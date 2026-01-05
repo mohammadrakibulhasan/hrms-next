@@ -3,7 +3,13 @@ import React, { useState } from "react";
 import UpdateExperienceDetailsModal from "./UpdateExperienceDetailsModal";
 import Link from "next/link";
 
-const ExperienceDetails = () => {
+interface propsType {
+  data: any[];
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const ExperienceDetails = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
@@ -18,55 +24,35 @@ const ExperienceDetails = () => {
             </div>
             <div className="education__box">
               <ul className="education__list">
-                <li>
-                  <div className="education__user">
-                    <div className="before__circle"></div>
-                  </div>
-                  <div className="education__content">
-                    <div className="timeline-content">
-                      <Link href="#" className="name">
-                        Envato Inc, Melbourne
-                      </Link>
-                      <span className="degree">Head Of Review Team</span>
-                      <span className="year">2020 - Present</span>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div className="education__user">
-                    <div className="before__circle"></div>
-                  </div>
-                  <div className="education__content">
-                    <div className="timeline-content">
-                      <Link href="#" className="name">
-                        CodeCanyon Sydney
-                      </Link>
-                      <span className="degree">Software Developer</span>
-                      <span className="year">2016 - 2018</span>
-                    </div>
-                  </div>
-                </li>
-                <li>
-                  <div className="education__user">
-                    <div className="before__circle"></div>
-                  </div>
-                  <div className="education__content">
-                    <div className="timeline-content">
-                      <Link href="#" className="name">
-                        Facebook Inc, California
-                      </Link>
-                      <span className="degree">Junior Software Developer</span>
-                      <span className="year">2011 - 2016</span>
-                    </div>
-                  </div>
-                </li>
+                {data && data.length > 0 ? (
+                  data.map((exp, index) => (
+                    <li key={index}>
+                      <div className="education__user">
+                        <div className="before__circle"></div>
+                      </div>
+                      <div className="education__content">
+                        <div className="timeline-content">
+                          <Link href="#" className="name">
+                            {exp.company_name || "Company Name Not Available"}
+                          </Link>
+                          <span className="degree">{exp.designation || "Designation Not Available"}</span>
+                          <span className="year">
+                            {exp.start_date || "Start"} - {exp.end_date || "Present"}
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  ))
+                ) : (
+                  <li>No experience records available.</li>
+                )}
               </ul>
             </div>
           </div>
         </div>
       </div>
       {modalOpen && (
-        <UpdateExperienceDetailsModal open={modalOpen} setOpen={setModalOpen} />
+        <UpdateExperienceDetailsModal open={modalOpen} setOpen={setModalOpen} data={data} employeeId={employeeId} />
       )}
     </>
   );
