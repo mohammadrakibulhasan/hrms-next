@@ -19,6 +19,7 @@ export interface IEmergencyContact {
   phone2?: string;
   email?: string;
   address?: string;
+  type?: string; // 'primary' or 'secondary'
 }
 
 export interface IEducation {

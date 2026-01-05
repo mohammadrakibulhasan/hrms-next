@@ -49,8 +49,8 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const methods = useForm<IEmployee>({
     defaultValues: {
       emergency_contacts: [
-        { name: "", relationship: "", phone: "", address: "" },
-        { name: "", relationship: "", phone: "", address: "" }
+        { name: "", relationship: "", phone: "", address: "", type: "primary" },
+        { name: "", relationship: "", phone: "", address: "", type: "secondary" }
       ],
       educations: [],
       experiences: [],
@@ -95,8 +95,8 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       if (!editId) {
         reset({
           emergency_contacts: [
-            { name: "", relationship: "", phone: "", address: "" },
-            { name: "", relationship: "", phone: "", address: "" }
+            { name: "", relationship: "", phone: "", address: "", type: "primary" },
+            { name: "", relationship: "", phone: "", address: "", type: "secondary" }
           ],
           educations: [],
           experiences: [],
@@ -125,11 +125,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
           let eContacts = userData.emergency_contacts || [];
           if (eContacts.length === 0) {
             eContacts = [
-              { name: "", relationship: "", phone: "", address: "" },
-              { name: "", relationship: "", phone: "", address: "" }
+              { name: "", relationship: "", phone: "", address: "", type: "primary" },
+              { name: "", relationship: "", phone: "", address: "", type: "secondary" }
             ];
           } else if (eContacts.length === 1) {
-            eContacts.push({ name: "", relationship: "", phone: "", address: "" });
+            eContacts.push({ name: "", relationship: "", phone: "", address: "", type: "secondary" });
           }
 
           // Handle image preview
@@ -251,7 +251,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
         formData.append(`emergency_contacts[0][name]`, contact.name);
         formData.append(`emergency_contacts[0][relationship]`, contact.relationship);
         formData.append(`emergency_contacts[0][phone]`, contact.phone);
-        // formData.append(`emergency_contacts[0][is_primary]`, "1"); // Optional: if backend needs flag
+        formData.append(`emergency_contacts[0][type]`, contact.type || "primary");
         if (contact.email) formData.append(`emergency_contacts[0][email]`, contact.email);
         if (contact.address) formData.append(`emergency_contacts[0][address]`, contact.address);
       }
@@ -264,7 +264,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
           formData.append(`emergency_contacts[1][name]`, contact.name);
           formData.append(`emergency_contacts[1][relationship]`, contact.relationship);
           formData.append(`emergency_contacts[1][phone]`, contact.phone);
-          //  formData.append(`emergency_contacts[1][is_primary]`, "0");
+          formData.append(`emergency_contacts[1][type]`, contact.type || "secondary");
           if (contact.email) formData.append(`emergency_contacts[1][email]`, contact.email);
           if (contact.address) formData.append(`emergency_contacts[1][address]`, contact.address);
         }
@@ -293,15 +293,15 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       });
 
       // Passport
-      if (data.passport) {
-        formData.append('passport[passport_number]', data.passport.passport_number);
-        formData.append('passport[issue_date]', data.passport.issue_date);
-        formData.append('passport[expiry_date]', data.passport.expiry_date);
-        formData.append('passport[country]', data.passport.country);
-        if (data.passport.scan_copy instanceof File) {
-          formData.append('passport[scan_copy]', data.passport.scan_copy);
-        }
-      }
+      // if (data.passport) {
+      //   formData.append('passport[passport_number]', data.passport.passport_number);
+      //   formData.append('passport[issue_date]', data.passport.issue_date);
+      //   formData.append('passport[expiry_date]', data.passport.expiry_date);
+      //   formData.append('passport[country]', data.passport.country);
+      //   if (data.passport.scan_copy instanceof File) {
+      //     formData.append('passport[scan_copy]', data.passport.scan_copy);
+      //   }
+      // }
 
       // Social Profile
       if (data.social_links) {
@@ -438,6 +438,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     {errors?.emergency_contacts?.[0]?.phone && <span className="text-red-500 text-sm">{errors.emergency_contacts[0].phone.message}</span>}
                   </div>
                   <div className="col-span-12 md:col-span-6">
+                    <SelectBox id="emergency_contacts.0.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
                     <InputField label="Email (Optional)" id={`emergency_contacts.0.email`} type="email" register={register(`emergency_contacts.0.email` as any)} />
                   </div>
                   <div className="col-span-12">
@@ -458,6 +461,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField label="Phone" id={`emergency_contacts.1.phone`} type="text" register={register(`emergency_contacts.1.phone` as any)} />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
+                    <SelectBox id="emergency_contacts.1.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField label="Email (Optional)" id={`emergency_contacts.1.email`} type="email" register={register(`emergency_contacts.1.email` as any)} />
