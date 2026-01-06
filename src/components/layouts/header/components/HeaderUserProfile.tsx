@@ -44,7 +44,7 @@ const HeaderUserProfile = ({
               }`}
           >
             <ul>
-              <li>
+              {/* <li>
                 <Link href="/hrm/employee-profile">
                   <UserIcon />
                   Profile
@@ -55,7 +55,7 @@ const HeaderUserProfile = ({
                   <AddAccountIcon />
                   add acount
                 </Link>
-              </li>
+              </li> */}
               <li>
                 <button onClick={handleLogout} className="flex items-center w-full">
                   <LogOut />
