@@ -60,10 +60,10 @@ const CalendarMainArea = () => {
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Calendar" subTitle="Home" />
         <div className="grid grid-cols-12">
-          <div className="col-span-12 flex mb-5 justify-end text-end">
+          {/* <div className="col-span-12 flex mb-5 justify-end text-end">
             <button type="button" onClick={() => setModalOpen(true)} className="btn btn-primary">Add
               New Event</button>
-          </div>
+          </div> */}
           <div className="col-span-12">
             <div className="card__wrapper">
               <FullCalendar

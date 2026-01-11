@@ -87,10 +87,10 @@ const HeaderAction = () => {
               </div>
             </button>
           </li>
-          <Notification
+          {/* <Notification
             handleShowNotification={handleShowNotification}
             isOpenNotification={isOpenNotification}
-          />
+          /> */}
         </ul>
       </div>
       <HeaderUserProfile

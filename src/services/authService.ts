@@ -83,18 +83,18 @@ export const authService = {
       console.log('Fetched user info:', response);
       return response;
     } catch (error: any) {
-      if (error.message === 'API_BLOCKED') {
-        console.log('Failed to fetch user info, using mock user info:', error);
-        // Return mock user info
-        return {
-          id: '1',
-          name: 'Admin User1',
-          email: 'admin@example.com',
-          role: 'Administrator',
-          department: 'IT',
-          avatar: '/assets/images/avatar/avatar.png'
-        };
-      }
+      // if (error.message === 'API_BLOCKED') {
+      //   console.log('Failed to fetch user info, using mock user info:', error);
+      //   // Return mock user info
+      //   return {
+      //     id: '1',
+      //     name: 'Admin User1',
+      //     email: 'admin@example.com',
+      //     role: 'Administrator',
+      //     department: 'IT',
+      //     avatar: '/assets/images/avatar/avatar.png'
+      //   };
+      // }
       console.error('Failed to fetch user info:', error);
       throw error;
     }

@@ -246,6 +246,46 @@ export const officeLoanHeadCells: IHeadCell[] = [
   },
 ];
 
+
+export const employeeLeaveHeadCells: IHeadCell[] = [
+  {
+    id: "leaveType",
+    numeric: false,
+    disablePadding: false,
+    label: "Leave Type",
+  },
+  {
+    id: "startDate",
+    numeric: false,
+    disablePadding: false,
+    label: "Start Date",
+  },
+  {
+    id: "endDate",
+    numeric: false,
+    disablePadding: false,
+    label: "End Date",
+  },
+  {
+    id: "days",
+    numeric: false,
+    disablePadding: false,
+    label: "Days",
+  },
+  {
+    id: "reason",
+    numeric: false,
+    disablePadding: false,
+    label: "Reason",
+  },
+  {
+    id: "status",
+    numeric: false,
+    disablePadding: false,
+    label: "Status",
+  },
+];
+
 export const personalLoanHeadCells: IHeadCell[] = [
   {
     id: "employeeName",

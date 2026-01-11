@@ -1,12 +1,32 @@
 "use client";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import LeavesSummary from "./LeavesSummary";
 import LeavesTable from "./LeavesTable";
 import AddLeavesModal from "./AddLeavesModal";
+import { apiService } from "@/services/apiService";
 
 const LeavesEmployeeMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [summaryData, setSummaryData] = useState<any>(null);
+  const [tableData, setTableData] = useState<any[]>([]);
+
+  const fetchData = async () => {
+    try {
+      const result = await apiService.get("/user/leave-data");
+      if (result.success) {
+        setSummaryData(result.data.count);
+        setTableData(result.data.leave_requests.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch leave data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -32,11 +52,15 @@ const LeavesEmployeeMainArea = () => {
           </div>
         </div>
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
-          <LeavesSummary />
-          <LeavesTable />
+          <LeavesSummary data={summaryData} />
+          <LeavesTable data={tableData} refetch={fetchData} />
         </div>
         {modalOpen && (
-          <AddLeavesModal open={modalOpen} setOpen={setModalOpen} />
+          <AddLeavesModal
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={fetchData}
+          />
         )}
       </div>
     </>

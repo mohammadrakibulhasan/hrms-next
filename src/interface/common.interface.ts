@@ -142,6 +142,7 @@ export interface leaveEmployeeStatePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   editData: IEmployeeLeave;
+  refetch?: () => void;
 }
 // Define an interface for the expence update modal state props
 export interface expenseStatePropsType {

@@ -17,7 +17,7 @@ import TextField from "@mui/material/TextField";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IEmployeeLeave } from "@/interface/table.interface";
-import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
+import { employeeLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import LeavesEditModal from "./LeavesEditModal";
 import { employeeLeaveData } from "@/data/hrm/employee-leave";
@@ -25,8 +25,15 @@ import Link from "next/link";
 import Image from "next/image";
 import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
 
-const LeavesTable = () => {
+interface LeavesTableProps {
+  data: IEmployeeLeave[];
+  refetch: () => void;
+}
+
+const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState<IEmployeeLeave | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
@@ -46,7 +53,21 @@ const LeavesTable = () => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IEmployeeLeave | any>(employeeLeaveData, 10);
+  } = useMaterialTableHook<IEmployeeLeave | any>(data || [], 10);
+
+  const handleDeleteLeave = async (id: number) => {
+    try {
+      const result = await apiService.delete(`/user/leave-requests/${id}`);
+      if (result.success) {
+        toast.success("Leave deleted successfully");
+        refetch();
+        setModalDeleteOpen(false);
+      }
+    } catch (error: any) {
+      console.error("Delete failed:", error);
+      toast.error(error?.message || "Failed to delete leave request");
+    }
+  };
 
   return (
     <>
@@ -68,7 +89,7 @@ const LeavesTable = () => {
                   >
                     <TableHead>
                       <TableRow className="table__title">
-                        {adminLeaveHeadCells.map((headCell) => (
+                        {employeeLeaveHeadCells.map((headCell) => (
                           <TableCell
                             className="table__title"
                             key={headCell.id}
@@ -106,38 +127,17 @@ const LeavesTable = () => {
                             selected={selected.includes(index)}
                             onClick={() => handleClick(index)}
                           >
-                            <TableCell className="sorting_1">
-                              <span className="table-avatar flex justify-start items-center">
-                                <Link
-                                  className="avatar-img me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
-                                >
-                                  <Image
-                                    className="img-48 border-circle"
-                                    src={row?.adminImg}
-                                    alt="User Image"
-                                  />
-                                </Link>
-                                <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
-                                >
-                                  {row?.employeeName}
-                                </Link>
-                              </span>
-                            </TableCell>
-
                             <TableCell className="table__loan-amount">
-                              {row?.designation}
+                              {row?.leave_category?.name || "N/A"}
                             </TableCell>
-                            <TableCell className="table__loan-amount">
-                              {row?.leaveType}
-                            </TableCell>
-
                             <TableCell className="table__loan-date">
-                              {row?.leaveDuration}
+                              {row?.start_date ? new Date(row.start_date).toLocaleDateString() : ""}
+                            </TableCell>
+                            <TableCell className="table__loan-date">
+                              {row?.end_date ? new Date(row.end_date).toLocaleDateString() : ""}
                             </TableCell>
                             <TableCell className="table__loan-created">
-                              {row?.days}
+                              {row?.total_days}
                             </TableCell>
                             <TableCell className="table__loan-created">
                               {row?.reason}
@@ -165,7 +165,7 @@ const LeavesTable = () => {
                                   className="removeBtn table__icon delete"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setDeleteId(index);
+                                    setDeleteId(row.id);
                                     setModalDeleteOpen(true);
                                   }}
                                 >
@@ -201,11 +201,12 @@ const LeavesTable = () => {
         </div>
       </div>
 
-      {modalOpen && editData?.leaveType && (
+      {modalOpen && editData && (
         <LeavesEditModal
           open={modalOpen}
           setOpen={setModalOpen}
           editData={editData}
+          refetch={refetch}
         />
       )}
 
@@ -213,7 +214,7 @@ const LeavesTable = () => {
         <DeleteModal
           open={modalDeleteOpen}
           setOpen={setModalDeleteOpen}
-          handleDeleteFunc={handleDelete}
+          handleDeleteFunc={handleDeleteLeave}
           deleteId={deleteId}
         />
       )}

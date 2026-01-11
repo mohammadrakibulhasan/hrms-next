@@ -13,14 +13,14 @@ const AttendanceTypeIcons = () => {
                 <span className="attachment__info-arrow">
                   <i className="fa fa-arrow-right text-lightest"></i>
                 </span>
-                <h6 className="text-dark small">Holiday</h6>
+                <h6 className="text-dark small">Day Off</h6>
               </div>
               <div className="attendant__info-icon">
                 <i className="fa fa-calendar-week text-secondary"></i>
                 <span className="attachment__info-arrow">
                   <i className="fa fa-arrow-right text-lightest"></i>
                 </span>
-                <h6 className="text-dark small">Day Off</h6>
+                <h6 className="text-dark small">Holiday</h6>
               </div>
               <div className="attendant__info-icon">
                 <i className="fa fa-check text-success"></i>
@@ -56,6 +56,13 @@ const AttendanceTypeIcons = () => {
                   <i className="fa fa-arrow-right text-lightest"></i>
                 </span>
                 <h6 className="text-dark small">On Leave</h6>
+              </div>
+              <div className="attendant__info-icon">
+                <i className="fa fa-clock text-muted"></i>
+                <span className="attachment__info-arrow">
+                  <i className="fa fa-arrow-right text-lightest"></i>
+                </span>
+                <h6 className="text-dark small">Upcoming</h6>
               </div>
             </div>
           </div>

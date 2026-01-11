@@ -14,6 +14,8 @@ export const useAttendanceHook = (tag: any) => {
       return "fa fa-times text-danger";
     case "On Leave":
       return "fa fa-plane-departure text-link";
+    case "Upcoming":
+      return "fa fa-clock text-muted";
     default:
       return "";
   }

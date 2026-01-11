@@ -52,7 +52,24 @@ class ApiService {
           }
         }
         const errorText = await response.text();
-        throw new Error(`HTTP ${response.status}: ${errorText}`);
+        let errorData;
+        try {
+          errorData = JSON.parse(errorText);
+        } catch (e) {
+          errorData = errorText;
+        }
+
+        const customError: any = new Error(
+          typeof errorData === "object" && errorData.message
+            ? errorData.message
+            : `HTTP ${response.status}: ${errorText}`
+        );
+        customError.response = {
+          data: errorData,
+          status: response.status,
+          statusText: response.statusText,
+        };
+        throw customError;
       }
 
       const data = await response.json();

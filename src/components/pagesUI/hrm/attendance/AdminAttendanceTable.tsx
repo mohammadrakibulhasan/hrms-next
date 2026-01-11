@@ -16,15 +16,17 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import AttendanceTypeIcons from "./AttendanceTypeIcons";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  adminAttendanceData,
-  dateKeys,
-} from "@/data/hrm/admin-attendance-data";
 import { IAdminAttendance } from "@/interface/table.interface";
 import { useAttendanceHook } from "@/hooks/use-condition-class";
 import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
-import TableControls from "@/components/elements/SharedInputs/TableControls";
-const AdminAttendanceTable = () => {
+import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
+import { dateKeys } from "@/data/hrm/admin-attendance-data";
+
+interface AdminAttendanceTableProps {
+  data: IAdminAttendance[];
+}
+
+const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
   const {
     order,
     orderBy,
@@ -39,7 +41,7 @@ const AdminAttendanceTable = () => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminAttendance | any>(adminAttendanceData, 10);
+  } = useMaterialTableHook<IAdminAttendance | any>(data || [], 10);
 
   return (
     <>
@@ -113,6 +115,8 @@ const AdminAttendanceTable = () => {
                                     className=" border-circle"
                                     src={row?.employeeImg}
                                     alt="User Image"
+                                    width={40}
+                                    height={40}
                                   />
                                 </Link>
                                 <Link
