@@ -88,16 +88,18 @@ export interface IEmployeeLeave {
 }
 // Define an interface for the admin leave
 export interface IAdminLeave {
+  id: number;
   employeeName: string;
   designation: string;
   leaveType: string;
+  leaveCategory: string;
   leaveDuration: string;
   days: number;
   reason: string;
   status: "Approved" | "Pending";
   adminImg?: StaticImageData;
-  startDate?: string;
-  endDate?: string;
+  start_date?: string;
+  end_date?: string;
 }
 // Define an interface for the holiday
 export interface IHoliday {

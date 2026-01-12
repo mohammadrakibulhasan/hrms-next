@@ -33,7 +33,7 @@ const AttendanceMainArea = () => {
         : "/tenant/attendance-dashboard";
 
       const result = await apiService.get(endpoint);
-      console.log(result);
+      // console.log(result);
       if (result.success) {
         setSummaryData(result.data.counts);
 

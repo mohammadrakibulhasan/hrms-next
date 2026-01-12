@@ -21,16 +21,38 @@ import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import Link from "next/link";
 import Image from "next/image";
-import { adminLeaveData } from "@/data/hrm/admin-leave-data";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
 
-const AdminLeaveTable = () => {
+interface AdminLeaveTableProps {
+  data: any[];
+  refetch: () => void;
+}
+
+const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editData, setEditData] = useState<IAdminLeave | null>(null);
+  const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number>(0);
+
+  const memoizedData = React.useMemo(() => {
+    return (data || []).map((item: any) => ({
+      ...item,
+      employeeName: item.employee?.first_name
+        ? `${item.employee.first_name} ${item.employee.last_name || ""}`
+        : (item.employeeName || "N/A"),
+      designation: item.employee?.designation?.name || item.designation || "N/A",
+      leaveType: item.leave_category?.name || item.leaveType || "N/A",
+      leaveDuration: `${item.start_date ? new Date(item.start_date).toLocaleDateString() : ""} - ${item.end_date ? new Date(item.end_date).toLocaleDateString() : ""}`,
+      days: item.total_days || item.days || 0,
+      adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
+      status: item.status
+    }));
+  }, [data]);
+
   const {
     order,
     orderBy,
@@ -40,13 +62,29 @@ const AdminLeaveTable = () => {
     searchQuery,
     paginatedRows,
     filteredRows,
-    handleDelete,
+    handleDelete: tableHandleDelete,
     handleRequestSort,
     handleClick,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminLeave | any>(adminLeaveData, 10);
+  } = useMaterialTableHook<IAdminLeave | any>(memoizedData, 10);
+
+  const handleStatusChange = async (id: number, newStatus: string) => {
+    try {
+      let payload = {
+        status: newStatus
+      };
+      const res = await apiService.put(`/tenant/leaves/${id}`, payload);
+      if (res.success) {
+        toast.success(`Leave request ${newStatus.toLowerCase()} successfully`);
+        refetch();
+      }
+    } catch (err: any) {
+      console.error("Status update failed:", err);
+      toast.error(err?.message || "Failed to update status");
+    }
+  };
 
   return (
     <>
@@ -99,7 +137,8 @@ const AdminLeaveTable = () => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableStatusHook(row?.status);
+                        const statusKey = row?.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "";
+                        const stausClass = useTableStatusHook(statusKey);
                         return (
                           <TableRow
                             key={index}
@@ -114,6 +153,8 @@ const AdminLeaveTable = () => {
                                 >
                                   <Image
                                     className="img-48 border-circle"
+                                    width={48}
+                                    height={48}
                                     src={row?.adminImg}
                                     alt="User Image"
                                   />
@@ -121,14 +162,14 @@ const AdminLeaveTable = () => {
                                 <Link
                                   href={`/hrm/employee-profile/${index + 1}`}
                                 >
-                                  {row?.employeeName}
+                                  {row?.user.name}
                                 </Link>
                               </span>
                             </TableCell>
 
-                            <TableCell className="table__loan-amount">
+                            {/* <TableCell className="table__loan-amount">
                               {row?.designation}
-                            </TableCell>
+                            </TableCell> */}
                             <TableCell className="table__loan-amount">
                               {row?.leaveType}
                             </TableCell>
@@ -144,9 +185,33 @@ const AdminLeaveTable = () => {
                             </TableCell>
 
                             <TableCell className="table__delivery">
-                              <span className={`bd-badge ${stausClass}`}>
-                                {row?.status}
-                              </span>
+                              <Select
+                                value={row?.status}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  handleStatusChange(row.item_id || row.id, e.target.value as string);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
+                                size="small"
+                                className={`bd-badge ${stausClass} !text-white border-none h-[30px]`}
+                                sx={{
+                                  "& .MuiSelect-select": {
+                                    paddingRight: "24px !important",
+                                    paddingLeft: "10px !important",
+                                    color: "white !important",
+                                  },
+                                  "& .MuiOutlinedInput-notchedOutline": {
+                                    border: "none",
+                                  },
+                                  "& .MuiSvgIcon-root": {
+                                    color: "white",
+                                  }
+                                }}
+                              >
+                                <MenuItem value="pending">Pending</MenuItem>
+                                <MenuItem value="approved">Approved</MenuItem>
+                                <MenuItem value="rejected">Rejected</MenuItem>
+                              </Select>
                             </TableCell>
                             <TableCell className="table__icon-box">
                               <div className="flex items-center justify-start gap-[10px]">
@@ -165,7 +230,7 @@ const AdminLeaveTable = () => {
                                   className="removeBtn table__icon delete"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setDeleteId(index);
+                                    setDeleteId(row.id);
                                     setModalDeleteOpen(true);
                                   }}
                                 >
@@ -206,6 +271,7 @@ const AdminLeaveTable = () => {
           open={modalOpen}
           setOpen={setModalOpen}
           editData={editData}
+          refetch={refetch}
         />
       )}
 
@@ -213,7 +279,18 @@ const AdminLeaveTable = () => {
         <DeleteModal
           open={modalDeleteOpen}
           setOpen={setModalDeleteOpen}
-          handleDeleteFunc={handleDelete}
+          handleDeleteFunc={async (id: number) => {
+            try {
+              const res = await apiService.delete(`/tenant/leaves/${id}`);
+              if (res.success) {
+                toast.success("Leave request deleted successfully");
+                refetch();
+              }
+            } catch (err: any) {
+              console.error("Delete failed:", err);
+              toast.error(err?.message || "Failed to delete leave request");
+            }
+          }}
           deleteId={deleteId}
         />
       )}

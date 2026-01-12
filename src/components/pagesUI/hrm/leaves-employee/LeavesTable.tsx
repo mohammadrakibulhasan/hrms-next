@@ -38,6 +38,8 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
   const [editData, setEditData] = useState<IEmployeeLeave | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number>(0);
+  const memoizedData = React.useMemo(() => data || [], [data]);
+
   const {
     order,
     orderBy,
@@ -53,7 +55,7 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IEmployeeLeave | any>(data || [], 10);
+  } = useMaterialTableHook<IEmployeeLeave | any>(memoizedData, 10);
 
   const handleDeleteLeave = async (id: number) => {
     try {

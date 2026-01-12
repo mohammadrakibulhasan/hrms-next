@@ -3,14 +3,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { authService, LoginResponse, UserInfo } from '@/services/authService';
 import { toast } from 'sonner';
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role?: string;
-  department?: string;
-  avatar?: string;
-}
+// Re-export UserInfo as User for internal consistency if desired, or just use UserInfo
+type User = UserInfo;
 
 interface AuthContextType {
   user: User | null;
@@ -18,6 +12,7 @@ interface AuthContextType {
   logout: () => void;
   isLoading: boolean;
   refreshUserInfo: () => Promise<void>;
+  checkPermission: (permissionName: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -54,12 +49,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     const storedUser = localStorage.getItem('user');
     const storedToken = localStorage.getItem('token');
-    
+
     if (storedUser && storedToken) {
       try {
         const userData = JSON.parse(storedUser);
         setUser(userData);
-        // fetchUserInfo(); // Temporarily disabled to prevent duplicate calls
+        fetchUserInfo();
       } catch (error) {
         console.error('Failed to parse stored user data:', error);
         localStorage.removeItem('user');
@@ -72,17 +67,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (email: string, password: string): Promise<boolean> => {
     try {
       const response: LoginResponse = await authService.login({ email, password });
-      
-      const userData = {
-        id: response.user.id,
-        name: response.user.name,
-        email: response.user.email
-      };
-      
-      setUser(userData);
-      localStorage.setItem('user', JSON.stringify(userData));
+
       localStorage.setItem('token', response.token);
-      
+      await fetchUserInfo();
+
       toast.success('Login successful!');
       return true;
     } catch (error: any) {
@@ -109,12 +97,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await fetchUserInfo();
   };
 
+  const checkPermission = (permissionName: string): boolean => {
+    if (!user || !user.roles) return false;
+
+    // Check if any of the user's roles has the permission
+    return user.roles.some(role =>
+      role.permissions && role.permissions.some(permission => permission.name === permissionName)
+    );
+  };
+
   const value: AuthContextType = {
     user,
     login,
     logout,
     isLoading,
-    refreshUserInfo
+    refreshUserInfo,
+    checkPermission
   };
 
   return (

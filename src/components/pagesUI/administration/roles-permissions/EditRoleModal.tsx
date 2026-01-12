@@ -81,7 +81,7 @@ const EditRoleModal = ({ open, setOpen, editData, refreshData }: EditRoleModalPr
     const onSubmit = async (data: { name: string }) => {
         setLoading(true);
         try {
-            await apiService.put(`/tenant/roles/${editData.id}`, {
+            await apiService.put(`/tenant/roles/${editData.id}/permissions`, {
                 name: data.name,
                 permissions: selectedPermissions
             });

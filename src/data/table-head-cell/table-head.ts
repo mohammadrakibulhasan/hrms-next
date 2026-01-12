@@ -810,14 +810,14 @@ export const adminLeaveHeadCells: IHeadCell[] = [
     id: "employeeName",
     numeric: false,
     disablePadding: false,
-    label: "Admin Name",
+    label: "Employee Name",
   },
-  {
-    id: "designation",
-    numeric: false,
-    disablePadding: false,
-    label: "Designation",
-  },
+  // {
+  //   id: "designation",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "Designation",
+  // },
   {
     id: "leaveType",
     numeric: false,

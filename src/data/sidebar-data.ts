@@ -22,6 +22,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Announcement',
         icon: 'icon-announcement',
         link: '/announcement',
+        permissions: ['view announcements'],
       },
     ],
   },
@@ -34,24 +35,28 @@ const sidebarData: SidebarCategory[] = [
         label: 'My Attandance',
         icon: 'icon-table-list',
         link: '/my-attandance',
+        permissions: ['view own attendance'],
       },
       {
         id: 5,
         label: 'Admin Attandance',
         icon: 'icon-table-list',
         link: '/admin-attandance',
+        permissions: ['view attendance'],
       },
       {
         id: 6,
         label: 'My Leaves',
         icon: 'icon-house-person-leave',
         link: '/my-leaves',
+        permissions: ['view own leave'],
       },
       {
         id: 7,
         label: 'Admin Leaves',
         icon: 'icon-house-person-leave',
         link: '/admin-leaves',
+        permissions: ['view leave'],
       },
     ],
   },
@@ -64,6 +69,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Holidays',
         icon: 'icon-umbrella-beach',
         link: '/holidays',
+        permissions: ['view holidays'],
       },
       // {
       //   id: 9,
@@ -97,10 +103,12 @@ const sidebarData: SidebarCategory[] = [
           {
             label: 'Departments',
             link: '/company/departments',
+            permissions: ['view departments'],
           },
           {
             label: 'Designations',
             link: '/company/designations',
+            permissions: ['view designations'],
           },
           // {
           //   label: 'Privacy and Policy',
@@ -113,6 +121,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Employees',
         icon: 'icon-users',
         link: '/employees',
+        permissions: ['view users'],
       },
     ],
   },
@@ -125,6 +134,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Roles & Permissions',
         icon: 'icon-security-user', // Assuming this icon exists or use a generic one like 'icon-settings'
         link: '/administration/roles-permissions',
+        permissions: ['view roles', 'manage permissions'],
       },
     ],
   },

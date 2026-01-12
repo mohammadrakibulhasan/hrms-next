@@ -1,35 +1,94 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { IAdminLeave } from "@/interface/table.interface";
+import { IEmployeeLeave } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import FormLabel from "@/components/elements/SharedInputs/FormLabel";
 import DatePicker from "react-datepicker";
 import { adminLeaveStatePropsType } from "@/interface/common.interface";
+import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 
-const AdminLeaveEditModal = ({ open, setOpen, editData }: adminLeaveStatePropsType) => {
+interface AdminLeaveEditModalProps extends adminLeaveStatePropsType {
+  refetch: () => void;
+}
+
+const AdminLeaveEditModal = ({
+  open,
+  setOpen,
+  editData,
+  refetch,
+}: AdminLeaveEditModalProps) => {
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
   );
   const [selectEndDate, setSelectEndDate] = useState<Date | null>(new Date());
-  const { register, handleSubmit, formState: { errors } } = useForm<IAdminLeave>();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setError,
+    clearErrors,
+  } = useForm<IEmployeeLeave>();
+
   const handleToggle = () => setOpen(!open);
 
-  //handle submit
-  const onSubmit = async (data: IAdminLeave) => {
-    try {
-      // Simulate API call or processing
-      toast.success("Admin Leave updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
-    } catch (error: any) {
-      // Show error toast message
-      toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+  // Sync editData with state
+  useEffect(() => {
+    if (editData) {
+      if (editData.start_date) setSelectStartDate(new Date(editData.start_date));
+      if (editData.end_date) setSelectEndDate(new Date(editData.end_date));
     }
-   };
+  }, [editData]);
+
+  // Handle submit
+  const onSubmit = async (data: IEmployeeLeave) => {
+    clearErrors();
+    try {
+      const payload = {
+        // leave_category_id: editData?.leave_category_id,
+        start_date: selectStartDate
+          ? selectStartDate.toLocaleDateString("en-CA")
+          : "",
+        end_date: selectEndDate
+          ? selectEndDate.toLocaleDateString("en-CA")
+          : "",
+        reason: data.reason,
+      };
+
+      const result = await apiService.put(
+        `/tenant/leave-requests/${editData.id}`,
+        payload
+      );
+
+      if (result.success) {
+        toast.success("Admin Leave updated successfully!");
+        if (refetch) refetch();
+        setOpen(false);
+      }
+    } catch (error: any) {
+      console.error(error);
+      let errorMessage = error?.message ? error?.message : "Update Failed";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(
+          ([field, messages]: [string, any]) => {
+            setError(field as any, {
+              type: "server",
+              message: Array.isArray(messages)
+                ? messages.join(", ")
+                : String(messages),
+            });
+          }
+        );
+        errorMessage = "Validation errors occurred.";
+      }
+
+      toast.error(errorMessage);
+    }
+  };
 
   return (
     <>
@@ -53,30 +112,11 @@ const AdminLeaveEditModal = ({ open, setOpen, editData }: adminLeaveStatePropsTy
                 <div className="card__wrapper mb-20">
                   <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 gap-y-5">
                     <div className="col-span-12 md:col-span-6">
-                      <InputField
-                        label="Leave Type"
-                        id="leaveType"
-                        type="text"
-                        defaultValue={editData?.leaveType}
-                        required={false}
-                        register={register("leaveType")}
-                        error={errors.leaveType}
+                      <FormLabel
+                        label="Start Date"
+                        id="selectStartDate"
+                        optional
                       />
-                    </div>
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField
-                        label="Leave Duration"
-                        id="leaveDuration"
-                        type="text"
-                        required={false}
-                        defaultValue={editData?.leaveDuration}
-                        register={register("leaveDuration")}
-                        error={errors.leaveDuration}
-                      />
-                    </div>
-
-                    <div className="col-span-12 md:col-span-6">
-                      <FormLabel label="Start Date" id="selectStartDate" optional/>
                       <div className="datepicker-style">
                         <DatePicker
                           id="selectStartDate"
@@ -96,10 +136,10 @@ const AdminLeaveEditModal = ({ open, setOpen, editData }: adminLeaveStatePropsTy
                       </div>
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <FormLabel label="Deadline" id="deadline" optional/>
+                      <FormLabel label="End Date" id="selectEndDate" optional />
                       <div className="datepicker-style">
                         <DatePicker
-                          id="deadline"
+                          id="selectEndDate"
                           selected={selectEndDate}
                           onChange={(date) => setSelectEndDate(date)}
                           showYearDropdown
@@ -110,7 +150,7 @@ const AdminLeaveEditModal = ({ open, setOpen, editData }: adminLeaveStatePropsTy
                           dropdownMode="select"
                           isClearable
                           dateFormat="dd/MM/yyyy"
-                          placeholderText="Deadline"
+                          placeholderText="End date"
                           className="w-full"
                         />
                       </div>

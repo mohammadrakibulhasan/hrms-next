@@ -16,7 +16,7 @@ const LeavesEmployeeMainArea = () => {
       const result = await apiService.get("/user/leave-data");
       if (result.success) {
         setSummaryData(result.data.count);
-        setTableData(result.data.leave_requests.data);
+        setTableData(result.data.leave_requests);
       }
     } catch (error) {
       console.error("Failed to fetch leave data:", error);

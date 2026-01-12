@@ -15,13 +15,38 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface Permission {
+  id: number;
+  name: string;
+}
+
+export interface Role {
+  id: number;
+  name: string;
+  permissions: Permission[];
+}
+
+export interface Department {
+  id: number;
+  name: string;
+}
+
 export interface UserInfo {
-  id: string;
+  id: number;
   name: string;
   email: string;
-  role?: string;
-  department?: string;
-  avatar?: string;
+  employee_id?: string;
+  first_name?: string;
+  last_name?: string;
+  full_name?: string;
+  type?: string;
+  phone?: string;
+  avatar_url?: string | null;
+  status: 'active' | 'inactive';
+  department?: Department;
+  roles: Role[];
+  role?: string; // keeping for backward compatibility if needed, though 'roles' is the new standard
+  email_verified_at?: string;
 }
 
 export const authService = {
