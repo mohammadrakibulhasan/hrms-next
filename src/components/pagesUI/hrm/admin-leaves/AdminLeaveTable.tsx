@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
+import { usePermission } from "@/hooks/usePermission";
 
 interface AdminLeaveTableProps {
   data: any[];
@@ -37,6 +38,11 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
   const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number>(0);
+  const { checkPermission } = usePermission();
+
+  const canApproveLeave = checkPermission('approve leave');
+  const canRejectLeave = checkPermission('reject leave');
+  const canManageLeave = checkPermission('manage leave');
 
   const memoizedData = React.useMemo(() => {
     return (data || []).map((item: any) => ({
@@ -185,57 +191,67 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
                             </TableCell>
 
                             <TableCell className="table__delivery">
-                              <Select
-                                value={row?.status}
-                                onChange={(e) => {
-                                  e.stopPropagation();
-                                  handleStatusChange(row.item_id || row.id, e.target.value as string);
-                                }}
-                                onClick={(e) => e.stopPropagation()}
-                                size="small"
-                                className={`bd-badge ${stausClass} !text-white border-none h-[30px]`}
-                                sx={{
-                                  "& .MuiSelect-select": {
-                                    paddingRight: "24px !important",
-                                    paddingLeft: "10px !important",
-                                    color: "white !important",
-                                  },
-                                  "& .MuiOutlinedInput-notchedOutline": {
-                                    border: "none",
-                                  },
-                                  "& .MuiSvgIcon-root": {
-                                    color: "white",
-                                  }
-                                }}
-                              >
-                                <MenuItem value="pending">Pending</MenuItem>
-                                <MenuItem value="approved">Approved</MenuItem>
-                                <MenuItem value="rejected">Rejected</MenuItem>
-                              </Select>
+                              {(canApproveLeave || canRejectLeave) ? (
+                                <Select
+                                  value={row?.status}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleStatusChange(row.item_id || row.id, e.target.value as string);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  size="small"
+                                  className={`bd-badge ${stausClass} !text-white border-none h-[30px]`}
+                                  sx={{
+                                    "& .MuiSelect-select": {
+                                      paddingRight: "24px !important",
+                                      paddingLeft: "10px !important",
+                                      color: "white !important",
+                                    },
+                                    "& .MuiOutlinedInput-notchedOutline": {
+                                      border: "none",
+                                    },
+                                    "& .MuiSvgIcon-root": {
+                                      color: "white",
+                                    }
+                                  }}
+                                >
+                                  <MenuItem value="pending">Pending</MenuItem>
+                                  <MenuItem value="approved">Approved</MenuItem>
+                                  <MenuItem value="rejected">Rejected</MenuItem>
+                                </Select>
+                              ) : (
+                                <span className={`bd-badge ${stausClass} !text-white`}>
+                                  {row?.status}
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell className="table__icon-box">
                               <div className="flex items-center justify-start gap-[10px]">
-                                <button
-                                  type="button"
-                                  className="table__icon edit"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setEditData(row);
-                                    setModalOpen(true);
-                                  }}
-                                >
-                                  <i className="fa-sharp fa-light fa-pen"></i>
-                                </button>
-                                <button
-                                  className="removeBtn table__icon delete"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setDeleteId(row.id);
-                                    setModalDeleteOpen(true);
-                                  }}
-                                >
-                                  <i className="fa-regular fa-trash"></i>
-                                </button>
+                                {canManageLeave && (
+                                  <button
+                                    type="button"
+                                    className="table__icon edit"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditData(row);
+                                      setModalOpen(true);
+                                    }}
+                                  >
+                                    <i className="fa-sharp fa-light fa-pen"></i>
+                                  </button>
+                                )}
+                                {canManageLeave && (
+                                  <button
+                                    className="removeBtn table__icon delete"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setDeleteId(row.id);
+                                      setModalDeleteOpen(true);
+                                    }}
+                                  >
+                                    <i className="fa-regular fa-trash"></i>
+                                  </button>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>

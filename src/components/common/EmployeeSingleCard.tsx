@@ -3,6 +3,7 @@ import { IEmployee } from "@/interface";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { usePermission } from "@/hooks/usePermission";
 
 interface propsType {
   employee: IEmployee;
@@ -10,6 +11,8 @@ interface propsType {
 }
 
 const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
+  const { checkPermission } = usePermission();
+  const canEditEmployee = checkPermission('edit users');
   return (
     <>
       <div className="col-span-12 md:col-span-6 xl:col-span-4 xxl:col-span-3">
@@ -55,12 +58,14 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
               </div> */}
               <div className="employee__btn">
                 <div className="flex items-center justify-center gap-[15px]">
-                  <button
-                    className="btn btn-outline-primary"
-                    onClick={() => onEdit && onEdit(employee.id)}
-                  >
-                    <i className="fa-solid fa-pen mr-1"></i> Edit
-                  </button>
+                  {canEditEmployee && (
+                    <button
+                      className="btn btn-outline-primary"
+                      onClick={() => onEdit && onEdit(employee.id)}
+                    >
+                      <i className="fa-solid fa-pen mr-1"></i> Edit
+                    </button>
+                  )}
                   <Link
                     className="btn btn-outline-primary"
                     href={`/hrm/employee-profile/${employee.id}`}

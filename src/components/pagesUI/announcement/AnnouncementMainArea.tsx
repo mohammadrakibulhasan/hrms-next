@@ -3,14 +3,18 @@ import Link from "next/link";
 import React, { useState } from "react";
 import AnnouncementTable from "./AnnouncementTable";
 import AddNewAnnouncementModal from "./AddNewAnnouncementModal";
+import { usePermission } from "@/hooks/usePermission";
 
 const AnnouncementMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const { checkPermission } = usePermission();
 
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1);
   };
+
+  const canCreateAnnouncement = checkPermission('create announcements');
 
   return (
     <>
@@ -27,13 +31,15 @@ const AnnouncementMainArea = () => {
             </ol>
           </nav>
           <div className="breadcrumb__btn">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Add Announcement
-            </button>
+            {canCreateAnnouncement && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setModalOpen(true)}
+              >
+                Add Announcement
+              </button>
+            )}
           </div>
         </div>
         {/* table */}

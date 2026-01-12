@@ -18,6 +18,7 @@ import DeleteModal from "@/components/common/DeleteModal";
 import { IDepartment } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { usePermission } from "@/hooks/usePermission";
 
 const headCells = [
     {
@@ -41,6 +42,10 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
     const [deleteId, setDeleteId] = useState<number>(0);
     const [apiData, setApiData] = useState<IDepartment[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
+    const { checkPermission } = usePermission();
+
+    const canEditDepartment = checkPermission('edit departments');
+    const canDeleteDepartment = checkPermission('delete departments');
 
     const fetchData = useCallback(async () => {
         try {
@@ -164,27 +169,31 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
                                                     </TableCell>
                                                     <TableCell className="table__icon-box">
                                                         <div className="flex items-center justify-start gap-[10px]">
-                                                            <button
-                                                                type="button"
-                                                                className="table__icon edit"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setModalOpen(true);
-                                                                    setEditData(row);
-                                                                }}
-                                                            >
-                                                                <i className="fa-sharp fa-light fa-pen"></i>
-                                                            </button>
-                                                            <button
-                                                                className="removeBtn table__icon delete"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    setDeleteId(Number(row.id));
-                                                                    setModalDeleteOpen(true);
-                                                                }}
-                                                            >
-                                                                <i className="fa-regular fa-trash"></i>
-                                                            </button>
+                                                            {canEditDepartment && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="table__icon edit"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setModalOpen(true);
+                                                                        setEditData(row);
+                                                                    }}
+                                                                >
+                                                                    <i className="fa-sharp fa-light fa-pen"></i>
+                                                                </button>
+                                                            )}
+                                                            {canDeleteDepartment && (
+                                                                <button
+                                                                    className="removeBtn table__icon delete"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setDeleteId(Number(row.id));
+                                                                        setModalDeleteOpen(true);
+                                                                    }}
+                                                                >
+                                                                    <i className="fa-regular fa-trash"></i>
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     </TableCell>
                                                 </TableRow>

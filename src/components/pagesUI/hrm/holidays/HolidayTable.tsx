@@ -22,6 +22,7 @@ import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { usePermission } from "@/hooks/usePermission";
 
 const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -30,6 +31,10 @@ const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
   const [deleteId, setDeleteId] = useState<number | string>(0);
   const [apiData, setApiData] = useState<IHoliday[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const { checkPermission } = usePermission();
+
+  const canEditHoliday = checkPermission('edit holidays');
+  const canDeleteHoliday = checkPermission('delete holidays');
 
   const fetchData = useCallback(async () => {
     try {
@@ -168,27 +173,31 @@ const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
                           </TableCell>
                           <TableCell className="table__icon-box">
                             <div className="flex items-center justify-start gap-[10px]">
-                              <button
-                                type="button"
-                                className="table__icon edit"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setModalOpen(true);
-                                  setEditData(row);
-                                }}
-                              >
-                                <i className="fa-sharp fa-light fa-pen"></i>
-                              </button>
-                              <button
-                                className="removeBtn table__icon delete"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setDeleteId(row.id || 0);
-                                  setModalDeleteOpen(true);
-                                }}
-                              >
-                                <i className="fa-regular fa-trash"></i>
-                              </button>
+                              {canEditHoliday && (
+                                <button
+                                  type="button"
+                                  className="table__icon edit"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setModalOpen(true);
+                                    setEditData(row);
+                                  }}
+                                >
+                                  <i className="fa-sharp fa-light fa-pen"></i>
+                                </button>
+                              )}
+                              {canDeleteHoliday && (
+                                <button
+                                  className="removeBtn table__icon delete"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDeleteId(row.id || 0);
+                                    setModalDeleteOpen(true);
+                                  }}
+                                >
+                                  <i className="fa-regular fa-trash"></i>
+                                </button>
+                              )}
                             </div>
                           </TableCell>
                         </TableRow>

@@ -7,6 +7,7 @@ import EmployeeSingleCard from "@/components/common/EmployeeSingleCard";
 import { apiService } from "@/services/apiService";
 import { IEmployee } from "@/interface";
 import AddNewEmployeeModal from "./AddNewEmployeeModal";
+import { usePermission } from "@/hooks/usePermission";
 
 const EmployeeMainArea = () => {
   const [employees, setEmployees] = useState<IEmployee[]>([]);
@@ -21,6 +22,9 @@ const EmployeeMainArea = () => {
     department: "",
     status: ""
   });
+  const { checkPermission } = usePermission();
+
+  const canCreateEmployee = checkPermission('create users');
 
   // Debounce logic for automatic reloading
   useEffect(() => {
@@ -86,9 +90,11 @@ const EmployeeMainArea = () => {
             <EmployeeFilter onFilterChange={handleFilterChange} />
           </div>
           <div className="col-span-12 lg:col-span-12 text-right">
-            <button className="btn btn-primary" onClick={() => setAddModalOpen(true)}>
-              <i className="fa-regular fa-plus mr-2"></i> Add Employee
-            </button>
+            {canCreateEmployee && (
+              <button className="btn btn-primary" onClick={() => setAddModalOpen(true)}>
+                <i className="fa-regular fa-plus mr-2"></i> Add Employee
+              </button>
+            )}
           </div>
         </div>
 

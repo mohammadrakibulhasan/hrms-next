@@ -5,14 +5,18 @@ import DesignationsTable from "../designations/DesignationsTable";
 import AddNewDesignationModal from "../designations/AddNewDesignationModal";
 import HolidayTable from "./HolidayTable";
 import AddNewHoliday from "./AddNewHoliday";
+import { usePermission } from "@/hooks/usePermission";
 
 const HolidaysMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const { checkPermission } = usePermission();
 
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1);
   };
+
+  const canCreateHoliday = checkPermission('create holidays');
 
   return (
     <>
@@ -29,13 +33,15 @@ const HolidaysMainArea = () => {
             </ol>
           </nav>
           <div className="breadcrumb__btn">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Add Holidays
-            </button>
+            {canCreateHoliday && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setModalOpen(true)}
+              >
+                Add Holidays
+              </button>
+            )}
           </div>
         </div>
         {/* table */}
