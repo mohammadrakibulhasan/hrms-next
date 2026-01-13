@@ -13,6 +13,7 @@ interface AuthContextType {
   isLoading: boolean;
   refreshUserInfo: () => Promise<void>;
   checkPermission: (permissionName: string) => boolean;
+  checkRole: (roleName: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,6 +42,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     } catch (error) {
       console.error('Failed to fetch user info:', error);
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      // window.location.href = "/auth/sign-in";
     } finally {
       setIsLoading(false);
     }
@@ -59,6 +62,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         console.error('Failed to parse stored user data:', error);
         localStorage.removeItem('user');
         localStorage.removeItem('token');
+        // window.location.href = "/auth/sign-in";
       }
     }
     setIsLoading(false);
@@ -90,6 +94,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       localStorage.removeItem('user');
       localStorage.removeItem('token');
       toast.success('Logged out successfully');
+      window.location.href = "/auth/sign-in";
     }
   };
 
@@ -106,13 +111,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     );
   };
 
+  const checkRole = (roleName: string): boolean => {
+    if (!user) return false;
+
+    // Check primary role if exists (for backward compatibility)
+    if (user.role === roleName) return true;
+
+    // Check roles array
+    if (user.roles && user.roles.length > 0) {
+      return user.roles.some(role => role.name === roleName);
+    }
+
+    return false;
+  };
+
   const value: AuthContextType = {
     user,
     login,
     logout,
     isLoading,
     refreshUserInfo,
-    checkPermission
+    checkPermission,
+    checkRole
   };
 
   return (

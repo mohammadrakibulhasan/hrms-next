@@ -8,13 +8,14 @@ import { usePermission } from "@/hooks/usePermission";
 const AnnouncementMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { checkPermission } = usePermission();
+  const { checkPermission, hasRole } = usePermission();
 
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1);
   };
 
   const canCreateAnnouncement = checkPermission('create announcements');
+  const User = hasRole('Employee');
 
   return (
     <>

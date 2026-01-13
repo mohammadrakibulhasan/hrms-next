@@ -24,17 +24,13 @@ import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { usePermission } from "@/hooks/usePermission";
 
-const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
+const HolidayTable = ({ refreshKey, canEditHoliday, canDeleteHoliday }: { refreshKey: number, canEditHoliday: boolean, canDeleteHoliday: boolean }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [editData, setEditData] = useState<IHoliday | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number | string>(0);
   const [apiData, setApiData] = useState<IHoliday[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const { checkPermission } = usePermission();
-
-  const canEditHoliday = checkPermission('edit holidays');
-  const canDeleteHoliday = checkPermission('delete holidays');
 
   const fetchData = useCallback(async () => {
     try {
@@ -139,7 +135,9 @@ const HolidayTable = ({ refreshKey }: { refreshKey: number }) => {
                           </TableSortLabel>
                         </TableCell>
                       ))}
-                      <TableCell>Action</TableCell>
+                      {canEditHoliday || canDeleteHoliday && (
+                        <TableCell>Action</TableCell>
+                      )}
                     </TableRow>
                   </TableHead>
                   <TableBody className="table__body">

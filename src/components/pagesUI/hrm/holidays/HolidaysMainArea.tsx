@@ -17,6 +17,8 @@ const HolidaysMainArea = () => {
   };
 
   const canCreateHoliday = checkPermission('create holidays');
+  const canEditHoliday = checkPermission('edit holidays');
+  const canDeleteHoliday = checkPermission('delete holidays');
 
   return (
     <>
@@ -45,7 +47,7 @@ const HolidaysMainArea = () => {
           </div>
         </div>
         {/* table */}
-        <HolidayTable refreshKey={refreshKey} />
+        <HolidayTable refreshKey={refreshKey} canEditHoliday={canEditHoliday} canDeleteHoliday={canDeleteHoliday} />
 
         {modalOpen && (
           <AddNewHoliday

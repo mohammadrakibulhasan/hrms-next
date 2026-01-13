@@ -19,6 +19,7 @@ import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { usePermission } from "@/hooks/usePermission";
 
 const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -27,6 +28,11 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const [deleteId, setDeleteId] = useState<number | string>(0);
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  const { checkPermission } = usePermission();
+
+  const canEditAnnouncement = checkPermission("edit announcements");
+  const canDeleteAnnouncement = checkPermission("delete announcements");
 
   const fetchData = useCallback(async () => {
     try {
@@ -129,7 +135,9 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             </TableSortLabel>
                           </TableCell>
                         ))}
-                        <TableCell>Action</TableCell>
+                        {canEditAnnouncement || canDeleteAnnouncement && (
+                          <TableCell>Action</TableCell>
+                        )}
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
@@ -159,11 +167,12 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                                 : row?.content}
                             </TableCell>
                             <TableCell className="table__icon-box">
-                              <div className="flex items-center justify-start gap-[10px]">
-                                <button
-                                  type="button"
-                                  className="table__icon edit"
-                                  onClick={(e) => {
+                                <div className="flex items-center justify-start gap-[10px]">
+                              {canEditAnnouncement && (
+                                  <button
+                                    type="button"
+                                    className="table__icon edit"
+                                    onClick={(e) => {
                                     e.stopPropagation();
                                     setModalOpen(true);
                                     setEditData(row);
@@ -171,6 +180,8 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                                 >
                                   <i className="fa-sharp fa-light fa-pen"></i>
                                 </button>
+                              )}
+                              {canDeleteAnnouncement && (
                                 <button
                                   className="removeBtn table__icon delete"
                                   onClick={(e) => {
@@ -181,6 +192,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                                 >
                                   <i className="fa-regular fa-trash"></i>
                                 </button>
+                              )}
                               </div>
                             </TableCell>
                           </TableRow>

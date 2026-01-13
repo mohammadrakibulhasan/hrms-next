@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
  * @returns Object with checkPermission function and hasAnyPermission helper
  */
 export const usePermission = () => {
-    const { checkPermission } = useAuth();
+    const { checkPermission, checkRole } = useAuth();
 
     /**
      * Check if user has ANY of the provided permissions
@@ -27,9 +27,42 @@ export const usePermission = () => {
         return permissions.every(permission => checkPermission(permission));
     };
 
+    /**
+     * Check if user has a specific role
+     * @param role - Role name to check
+     * @returns true if user has the role
+     */
+    const hasRole = (role: string): boolean => {
+        return checkRole(role);
+    };
+
+    /**
+     * Check if user has ANY of the provided roles
+     * @param roles - Array of role names to check
+     * @returns true if user has at least one of the roles
+     */
+    const hasAnyRole = (roles: string[]): boolean => {
+        if (!roles || roles.length === 0) return true;
+        return roles.some(role => checkRole(role));
+    };
+
+    /**
+     * Check if user has ALL of the provided roles
+     * @param roles - Array of role names to check
+     * @returns true if user has all of the roles
+     */
+    const hasAllRoles = (roles: string[]): boolean => {
+        if (!roles || roles.length === 0) return true;
+        return roles.every(role => checkRole(role));
+    };
+
     return {
         checkPermission,
         hasAnyPermission,
         hasAllPermissions,
+        checkRole,
+        hasRole,
+        hasAnyRole,
+        hasAllRoles,
     };
 };
