@@ -34,6 +34,8 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const canEditAnnouncement = checkPermission("edit announcements");
   const canDeleteAnnouncement = checkPermission("delete announcements");
 
+  // console.log(canEditAnnouncement, canDeleteAnnouncement);
+
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
@@ -135,8 +137,8 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             </TableSortLabel>
                           </TableCell>
                         ))}
-                        {canEditAnnouncement || canDeleteAnnouncement && (
-                          <TableCell>Action</TableCell>
+                        {(canEditAnnouncement || canDeleteAnnouncement) && (
+                          <TableCell className="table__title">Action</TableCell>
                         )}
                       </TableRow>
                     </TableHead>

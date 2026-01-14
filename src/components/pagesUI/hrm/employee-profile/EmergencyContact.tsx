@@ -54,18 +54,18 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                   <ul className="personal-info">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{typeof primary.name === 'object' ? primary.name.name : (primary.name || "--")}</div>
+                      <div className="text">{primary.name && typeof primary.name === 'object' ? primary.name.name : (primary.name || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{typeof primary.relationship === 'object' ? primary.relationship.name : (primary.relationship || "--")}</div>
+                      <div className="text">{primary.relationship && typeof primary.relationship === 'object' ? primary.relationship.name : (primary.relationship || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
                       <div className="text text-link-hover">
                         {primary.phone ? (
-                          <Link href={`tel:${typeof primary.phone === 'object' ? '' : primary.phone}`}>
-                            {typeof primary.phone === 'object' ? 'Not available' : primary.phone}
+                          <Link href={`tel:${primary.phone && typeof primary.phone !== 'object' ? primary.phone : ''}`}>
+                            {primary.phone && typeof primary.phone !== 'object' ? primary.phone : 'Not available'}
                           </Link>
                         ) : (
                           "--"
@@ -76,8 +76,8 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                       <div className="title">Email:</div>
                       <div className="text text-link-hover">
                         {primary.email ? (
-                          <Link href={`mailto:${typeof primary.email === 'object' ? '' : primary.email}`}>
-                            {typeof primary.email === 'object' ? 'Not available' : primary.email}
+                          <Link href={`mailto:${primary.email && typeof primary.email !== 'object' ? primary.email : ''}`}>
+                            {primary.email && typeof primary.email !== 'object' ? primary.email : 'Not available'}
                           </Link>
                         ) : (
                           "--"
@@ -86,7 +86,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{typeof primary.address === 'object' ? 'Not available' : (primary.address || "--")}</div>
+                      <div className="text">{primary.address && typeof primary.address === 'object' ? 'Not available' : (primary.address || "--")}</div>
                     </li>
                   </ul>
                 </div>
@@ -97,11 +97,11 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                   <ul className="personal-info">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{typeof secondary.name === 'object' ? secondary.name.name : (secondary.name || "--")}</div>
+                      <div className="text">{secondary.name && typeof secondary.name === 'object' ? secondary.name.name : (secondary.name || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{typeof secondary.relationship === 'object' ? secondary.relationship.name : (secondary.relationship || "--")}</div>
+                      <div className="text">{secondary.relationship && typeof secondary.relationship === 'object' ? secondary.relationship.name : (secondary.relationship || "--")}</div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
@@ -129,7 +129,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{typeof secondary.address === 'object' ? 'Not available' : (secondary.address || "--")}</div>
+                      <div className="text">{secondary.address && typeof secondary.address === 'object' ? 'Not available' : (secondary.address || "--")}</div>
                     </li>
                   </ul>
                 </div>

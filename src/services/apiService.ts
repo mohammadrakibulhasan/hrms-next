@@ -45,12 +45,17 @@ class ApiService {
       const response = await fetch(url, config);
 
       if (!response.ok) {
+        console.warn(`API Error: ${response.status} ${response.statusText} at ${endpoint}`);
+
         if (response.status === 401) {
           if (typeof window !== "undefined") {
+            console.log('401 Unauthorized detected. Clearing token and redirecting to login...');
             localStorage.removeItem("token");
+            localStorage.removeItem("user");
             window.location.href = "/auth/sign-in";
           }
         }
+
         const errorText = await response.text();
         let errorData;
         try {
@@ -59,11 +64,17 @@ class ApiService {
           errorData = errorText;
         }
 
-        const customError: any = new Error(
-          typeof errorData === "object" && errorData.message
-            ? errorData.message
-            : `HTTP ${response.status}: ${errorText}`
-        );
+        const message = typeof errorData === "object" && errorData.message
+          ? errorData.message
+          : `HTTP ${response.status}: ${errorText}`;
+
+        if (response.status === 403 && typeof window !== 'undefined') {
+          // Import toast dynamically to avoid circular dependency if any
+          const { toast } = require('sonner');
+          toast.error(message || "You do not have permission to perform this action.");
+        }
+
+        const customError: any = new Error(message);
         customError.response = {
           data: errorData,
           status: response.status,

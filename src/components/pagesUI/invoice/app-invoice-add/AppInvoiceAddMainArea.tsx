@@ -2,8 +2,10 @@
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import Image from "next/image";
 import React from "react";
-import lightLogo from "../../../../../public/assets/images/logo/logo.svg";
-import whiteLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+// import lightLogo from "../../../../../public/assets/images/logo/logo.svg";
+// import whiteLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import InvoiceCardInfo from "./InvoiceCardInfo";
 import InvoiceAddBillingShippingForm from "./InvoiceAddBillingShippingForm";
 import Link from "next/link";
@@ -23,8 +25,8 @@ const AppInvoiceAddMainArea = () => {
               <div className="grid grid-cols-12 gap-5 maxXs:gap-x-0">
                 <div className="col-span-12 md:col-span-7">
                   <div className="invoice__logo mb-5">
-                    <Image className="light-logo" src={lightLogo} priority alt="payslip logo" />
-                    <Image className="dark-logo" src={whiteLogo} priority alt="payslip logo" />
+                    <Image className="light-logo" src={sidebarMainLogo} priority alt="payslip logo" />
+                    <Image className="dark-logo" src={sidebarDarkLogo} priority alt="payslip logo" />
                   </div>
                   <p className="mb-[5px]">100 Terminal, Fort Lauderdale,</p>
                   <p className="mb-[5px]">Miami 33315, United States</p>

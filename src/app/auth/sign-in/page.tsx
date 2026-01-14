@@ -1,13 +1,23 @@
+"use client";
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
 import signInImg from '/public/assets/images/sign/sign-in.png';
-import logoSvg from '/public/assets/images/logo/logo.svg';
-import logoWhite from '/public/assets/images/logo/logo-white.svg';
+// import logoSvg from '/public/assets/images/logo/logo.svg';
+// import logoWhite from '/public/assets/images/logo/logo-white.svg';
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import SignInCoverForm from '@/form/auth/SignIn/cover-form';
 import SocialLinks from '@/components/SocialLinks/SocialLinks';
+import { useAuth } from '@/contexts/AuthContext';
 
 const SignInCoverPage = () => {
+  const { user } = useAuth();
+
+  if (user) {
+    window.location.href = "/";
+  }
+
   return (
     <>
       {/* -- SignIn area start-- */}

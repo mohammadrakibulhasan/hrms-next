@@ -10,12 +10,14 @@ const sidebarData: SidebarCategory[] = [
         label: 'Dashboards',
         icon: 'icon-house',
         link: '/',
+        permissions: ['view dashboards'],
       },
       {
         id: 2,
         label: 'My Profile',
         icon: 'icon-user',
         link: '/my-profile',
+        permissions: ['view my profile'],
       },
       {
         id: 3,
@@ -88,6 +90,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Calendar',
         icon: 'icon-calendar',
         link: '/calendar',
+        permissions: ['view dashboard'],
       },
     ],
   },

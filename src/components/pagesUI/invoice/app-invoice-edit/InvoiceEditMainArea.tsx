@@ -1,8 +1,10 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import React from "react";
-import lightLogo from "../../../../../public/assets/images/logo/logo.svg";
-import whiteLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+// import lightLogo from "../../../../../public/assets/images/logo/logo.svg";
+// import whiteLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import Image from "next/image";
 import InvoiceEditTable from "./InvoiceEditTable";
 import InvoiceEditCardInfo from "./InvoiceEditCardInfo";
@@ -25,11 +27,11 @@ const InvoiceEditMainArea = () => {
               <div className="invoice__logo mb-5">
                 <Image
                   className="light-logo"
-                  src={lightLogo}
+                  src={sidebarMainLogo}
                   priority
                   alt="payslip logo"
                 />
-                <Image className="dark-logo" src={whiteLogo} priority alt="payslip logo" />
+                <Image className="dark-logo" src={sidebarDarkLogo} priority alt="payslip logo" />
               </div>
               <p className="mb-[5px]">100 Terminal, Fort Lauderdale,</p>
               <p className="mb-[5px]">Miami 33315, United States</p>

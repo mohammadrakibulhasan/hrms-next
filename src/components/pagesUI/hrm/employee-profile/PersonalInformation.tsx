@@ -46,20 +46,39 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                 </div>
                 <div className="profile-info">
                   <h3 className="user-name mb-[15px]">
-                    {typeof data?.name === 'object' ? (data.name.name || data.name.label || 'Not available') : (data?.name || 'Not available')}
+                    {data?.name && typeof data.name === 'object' ? (data.name.name || data.name.label || 'Not available') : (data?.name || 'Not available')}
                   </h3>
                   <h6 className="text-muted mb-[5px]">
-                    {typeof data?.position === 'object' ? (data.position.name || data.position.label || 'Not available') : (data?.position || 'Not available')}
+                    {data?.position && typeof data.position === 'object' ? (data.position.name || data.position.label || 'Not available') : (data?.position || 'Not available')}
                   </h6>
                   <span className="block text-muted">
-                    {typeof data?.department === 'object' ? (data.department.name || data.department.label || 'Not available') : (data?.department || 'Not available')}
+                    {data?.department && typeof data.department === 'object' ? (data.department.name || data.department.label || 'Not available') : (data?.department || 'Not available')}
                   </span>
                   <h6 className="small employee-id text-black mb-[5px] mt-[5px]">
-                    Employee ID : {typeof data?.employeeId === 'object' ? (data.employeeId.id || data.employeeId.name || 'Not available') : (data?.employeeId || 'Not available')}
+                    Employee ID : {data?.employeeId && typeof data.employeeId === 'object' ? (data.employeeId.id || data.employeeId.name || 'Not available') : (data?.employeeId || 'Not available')}
                   </h6>
                   <span className="block text-muted">
-                    Date of Join : {data?.date_of_join ? new Date(data.date_of_join).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
+                    Date of Join : {data?.joining_date ? new Date(data.joining_date).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
                   </span>
+                  <span className="block text-muted mt-1">
+                    Work Anniversary: {data?.work_anniversary ? new Date(data.work_anniversary).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
+                  </span>
+                  <h6 className="small text-primary mt-2">
+                    Length of Service: {(() => {
+                      if (!data?.joining_date) return 'Not Available';
+                      const start = new Date(data.joining_date);
+                      const now = new Date();
+                      let years = now.getFullYear() - start.getFullYear();
+                      let months = now.getMonth() - start.getMonth();
+                      if (months < 0) { years--; months += 12; }
+                      return `${years} Years, ${months} Months`;
+                    })()}
+                  </h6>
+                  <div className="mt-3">
+                    <span className="badge bg-info-light text-info rounded-pill">
+                      Personality: {data?.personality_type ? data.personality_type : "No Result"}
+                    </span>
+                  </div>
                   {/* <div className="employee-msg mt-[20px]">
                     <button className="btn btn-primary">
                       Send Message
@@ -72,18 +91,30 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                   <li>
                     <div className="title">Phone:</div>
                     <div className="text text-link-hover">
-                      <Link href={`tel:${typeof data?.phone === 'object' ? '' : (data?.phone || '+18006427676')}`}>
-                        {typeof data?.phone === 'object' ? 'Not available' : (data?.phone || 'Not available')}
+                      <Link href={`tel:${data?.phone && typeof data.phone !== 'object' ? data.phone : ''}`}>
+                        {data?.phone && typeof data.phone !== 'object' ? data.phone : 'Not available'}
                       </Link>
                     </div>
                   </li>
                   <li>
-                    <div className="title">Email:</div>
+                    <div className="title">Official Email:</div>
                     <div className="text text-link-hover">
-                      <Link href={`mailto:${typeof data?.email === 'object' ? '' : (data?.email || 'ethanmitchell@example.com')}`}>
-                        {typeof data?.email === 'object' ? 'Not available' : (data?.email || 'Not available')}
+                      <Link href={`mailto:${data?.official_email || ''}`}>
+                        {data?.official_email || 'Not available'}
                       </Link>
                     </div>
+                  </li>
+                  <li>
+                    <div className="title">Personal Email:</div>
+                    <div className="text text-link-hover">
+                      <Link href={`mailto:${data?.personal_email || ''}`}>
+                        {data?.personal_email || 'Not available'}
+                      </Link>
+                    </div>
+                  </li>
+                  <li>
+                    <div className="title">Alternate No:</div>
+                    <div className="text">{data?.phone_alternate || 'Not available'}</div>
                   </li>
                   <li>
                     <div className="title">Birthday:</div>
@@ -97,7 +128,19 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                   </li>
                   <li>
                     <div className="title">Gender:</div>
-                    <div className="text">{typeof data?.gender === 'object' ? 'Not available' : (data?.gender || 'Not available')}</div>
+                    <div className="text" style={{ textTransform: 'capitalize' }}>{data?.gender || 'Not available'}</div>
+                  </li>
+                  <li>
+                    <div className="title">Blood Group:</div>
+                    <div className="text">{data?.blood_group || 'Not available'}</div>
+                  </li>
+                  <li>
+                    <div className="title">Marital Status:</div>
+                    <div className="text" style={{ textTransform: 'capitalize' }}>{data?.marital_status || 'Not available'}</div>
+                  </li>
+                  <li>
+                    <div className="title">Marriage Date:</div>
+                    <div className="text">{data?.marriage_anniversary ? new Date(data.marriage_anniversary).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Not Available'}</div>
                   </li>
                 </ul>
               </div>

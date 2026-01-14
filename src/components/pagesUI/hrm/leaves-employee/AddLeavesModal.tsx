@@ -115,9 +115,7 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
                   <div className="grid grid-cols-12 gap-x-5 gap-y-5 maxXs:gap-x-0">
                     <div className="col-span-12 md:col-span-6">
                       <div className="input__group mb-25">
-                        <label className="text-white font-medium mb-2 text-[14px]">
-                          Leave Category <span className="text-red-500">*</span>
-                        </label>
+                        <FormLabel label="Leave Category" id="leaveCategory" />
                         <div className="input-group-prepend">
                           <select
                             className="form-control"

@@ -37,26 +37,30 @@ const SelectBox: React.FC<SelectBoxProps> = ({
             name={id}
             control={control}
             defaultValue={defaultValue}
-            render={({ field }) => (
-              <Select
-                {...field}
-                displayEmpty
-                className={`${className} ${error ? "is-invalid" : ""}`}
-                MenuProps={{
-                  disableScrollLock: true,
-                }}
-                renderValue={(selected) => {
-                  const selectedOption = options.find(option => option.value === selected);
-                  return selected === "" ? `Select ${label}` : selectedOption?.label || selected;
-                }}
-              >
-                {options.map((option, index) => (
-                  <MenuItem key={index} value={option.value} className="menu-item" >
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
+            render={({ field }) => {
+              const value = (field.value === null || field.value === undefined) ? "" : field.value;
+              return (
+                <Select
+                  {...field}
+                  value={value}
+                  displayEmpty
+                  className={`${className} ${error ? "is-invalid" : ""}`}
+                  MenuProps={{
+                    disableScrollLock: true,
+                  }}
+                  renderValue={(selected) => {
+                    const selectedOption = options.find(option => option.value === selected);
+                    return selected === "" ? `Select ${label}` : selectedOption?.label || selected;
+                  }}
+                >
+                  {options.map((option, index) => (
+                    <MenuItem key={index} value={option.value} className="menu-item" >
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              );
+            }}
           />
           {error && <FormHelperText>{error.message}</FormHelperText>}
         </FormControl>

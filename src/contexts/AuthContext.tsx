@@ -36,36 +36,56 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const fetchUserInfo = async () => {
     try {
+      console.log('Fetching fresh user info...');
       const userInfo = await authService.getUserInfo();
       const userData = (userInfo as any).user || userInfo;
+      console.log('Successfully fetched fresh user info');
       setUser(userData);
-    } catch (error) {
+      localStorage.setItem('user', JSON.stringify(userData));
+    } catch (error: any) {
       console.error('Failed to fetch user info:', error);
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      // window.location.href = "/auth/sign-in";
+      // Only clear roles/token if it's explicitly an unauthorized error (401)
+      // 403 (Forbidden) means you are logged in but just don't have permission for this specific endpoint
+      if (error.response?.status === 401) {
+        console.warn('Unauthorized (401) detected in fetchUserInfo. Clearing session...');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setUser(null);
+      } else {
+        console.log('Non-401 error in fetchUserInfo. Keeping existing session state.');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    const storedToken = localStorage.getItem('token');
+    const initAuth = async () => {
+      console.log('Initializing Auth Context...');
+      const storedUser = localStorage.getItem('user');
+      const storedToken = localStorage.getItem('token');
 
-    if (storedUser && storedToken) {
-      try {
-        const userData = JSON.parse(storedUser);
-        setUser(userData);
-        fetchUserInfo();
-      } catch (error) {
-        console.error('Failed to parse stored user data:', error);
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        // window.location.href = "/auth/sign-in";
+      if (storedUser && storedToken) {
+        try {
+          console.log('Found stored credentials, restoring session...');
+          const userData = JSON.parse(storedUser);
+          setUser(userData);
+          // We don't set isLoading(false) here yet, because we want to wait for fetchUserInfo
+          // to confirm the token is still valid.
+          await fetchUserInfo();
+        } catch (error) {
+          console.error('Failed to parse stored user data:', error);
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          setIsLoading(false);
+        }
+      } else {
+        console.log('No stored credentials found.');
+        setIsLoading(false);
       }
-    }
-    setIsLoading(false);
+    };
+
+    initAuth();
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {

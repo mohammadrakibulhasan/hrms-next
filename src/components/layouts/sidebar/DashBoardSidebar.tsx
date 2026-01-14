@@ -4,7 +4,7 @@ import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 // import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
 // import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
-import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
 import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';

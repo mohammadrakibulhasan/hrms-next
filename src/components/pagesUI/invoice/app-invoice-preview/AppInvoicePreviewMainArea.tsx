@@ -1,7 +1,9 @@
 import Image from "next/image";
 import React from "react";
-import logoLight from "../../../../../public/assets/images/logo/logo.svg";
-import darkLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+// import logoLight from "../../../../../public/assets/images/logo/logo.svg";
+// import darkLogo from "../../../../../public/assets/images/logo/logo-white.svg";
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import Link from "next/link";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import InvoicePreviewTable from "./InvoicePreviewTable";
@@ -18,8 +20,8 @@ const AppInvoicePreviewMainArea = () => {
             <div className="flex justify-between xl:flex-row sm:flex-row flex-col">
                 <div className="mb-[5px]">
                   <div className="invoice__logo mb-5">
-                    <Image className="light-logo" src={logoLight} priority alt="payslip logo" />
-                    <Image className="dark-logo" src={darkLogo} priority alt="payslip logo" />
+                    <Image className="light-logo" src={sidebarMainLogo} priority alt="payslip logo" />
+                    <Image className="dark-logo" src={sidebarDarkLogo} priority alt="payslip logo" />
                   </div>
                   <p className="mb-[5px]">100 Terminal, Fort Lauderdale,</p>
                   <p className="mb-[5px]">Miami 33315, United States</p>

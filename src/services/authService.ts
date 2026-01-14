@@ -1,5 +1,4 @@
 import { apiService } from './apiService';
-import { mockAuthService } from './mockAuthService';
 
 export interface LoginResponse {
   user: {
@@ -55,9 +54,6 @@ export const authService = {
       const response = await apiService.post('/tenant/auth/login', credentials);
       return response;
     } catch (error: any) {
-      if (error.message === 'API_BLOCKED') {
-        return await mockAuthService.login(credentials);
-      }
       console.error('Login failed:', error);
       throw error;
     }
@@ -67,10 +63,6 @@ export const authService = {
     try {
       await apiService.post('/tenant/auth/logout', {});
     } catch (error: any) {
-      if (error.message === 'API_BLOCKED') {
-        await mockAuthService.logout();
-        return;
-      }
       console.error('Logout failed:', error);
       // Still continue with local logout even if API call fails
     }
@@ -81,9 +73,6 @@ export const authService = {
       const response = await apiService.post('/tenant/auth/refresh', {});
       return response;
     } catch (error: any) {
-      if (error.message === 'API_BLOCKED') {
-        return await mockAuthService.login({ email: 'mock@example.com', password: 'mock' });
-      }
       console.error('Token refresh failed:', error);
       throw error;
     }
@@ -94,9 +83,6 @@ export const authService = {
       await apiService.get('/tenant/auth/validate');
       return true;
     } catch (error: any) {
-      if (error.message === 'API_BLOCKED') {
-        return true; // Mock validation
-      }
       console.error('Token validation failed:', error);
       return false;
     }
@@ -108,18 +94,6 @@ export const authService = {
       console.log('Fetched user info:', response);
       return response;
     } catch (error: any) {
-      // if (error.message === 'API_BLOCKED') {
-      //   console.log('Failed to fetch user info, using mock user info:', error);
-      //   // Return mock user info
-      //   return {
-      //     id: '1',
-      //     name: 'Admin User1',
-      //     email: 'admin@example.com',
-      //     role: 'Administrator',
-      //     department: 'IT',
-      //     avatar: '/assets/images/avatar/avatar.png'
-      //   };
-      // }
       console.error('Failed to fetch user info:', error);
       throw error;
     }

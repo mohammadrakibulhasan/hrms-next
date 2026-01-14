@@ -48,6 +48,32 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
 
   const methods = useForm<IEmployee>({
     defaultValues: {
+      first_name: "",
+      last_name: "",
+      official_email: "",
+      personal_email: "",
+      phone: "",
+      phone_alternate: "",
+      username: "",
+      employee_id: "",
+      gender: "",
+      blood_group: "",
+      address: "",
+      designation_id: "",
+      department_id: "",
+      status: "active",
+      manager_id: "",
+      team_lead_id: "",
+      joining_date: "",
+      work_anniversary: "",
+      dob: "",
+      marital_status: "",
+      marriage_anniversary: "",
+      personality_type: "",
+      salary: "",
+      separation_date: "",
+      separation_reason: "",
+      separation_destination: "",
       emergency_contacts: [
         { name: "", relationship: "", phone: "", address: "", type: "primary" },
         { name: "", relationship: "", phone: "", address: "", type: "secondary" }
@@ -55,7 +81,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       educations: [],
       experiences: [],
       bank_accounts: [],
-      social_links: {},
+      social_links: {
+        facebook: "",
+        twitter: "",
+        linkedin: "",
+        instagram: ""
+      },
+      increments: [],
     }
   });
 
@@ -102,6 +134,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
           experiences: [],
           bank_accounts: [],
           social_links: {},
+          increments: [],
         });
         setAvatarPreview(null);
         setTabValue(0);
@@ -139,17 +172,24 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             setAvatarPreview(null);
           }
 
+          // Normalize data to avoid null values in form fields (prevents React/MUI warnings)
+          const normalizedData = Object.keys(userData).reduce((acc: any, key) => {
+            acc[key] = userData[key] === null ? "" : userData[key];
+            return acc;
+          }, {});
+
           reset({
-            ...userData,
-            designation_id: userData.designation_id,
-            department_id: userData.department_id,
-            manager_id: userData.manager_id,
-            team_lead_id: userData.team_lead_id,
+            ...normalizedData,
+            designation_id: userData.designation_id || "",
+            department_id: userData.department_id || "",
+            manager_id: userData.manager_id || "",
+            team_lead_id: userData.team_lead_id || "",
             emergency_contacts: eContacts,
             // Make sure nested arrays are at least empty arrays if null
             educations: userData.educations || [],
             experiences: userData.experiences || [],
             bank_accounts: userData.bank_accounts || [],
+            increments: userData.increments || [],
             social_links: userData.social_links || {},
             passport: userData.passport || {}
           });
@@ -185,6 +225,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const { fields: bankFields, append: appendBank, remove: removeBank } = useFieldArray({
     control,
     name: "bank_accounts"
+  });
+
+  const { fields: incrementFields, append: appendIncrement, remove: removeIncrement } = useFieldArray({
+    control,
+    name: "increments"
   });
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -223,10 +268,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       }
 
       // Basic Info
-      formData.append('first_name', data.first_name);
-      formData.append('last_name', data.last_name);
-      formData.append('email', data.email);
-      formData.append('phone', data.phone);
+      formData.append('first_name', data.first_name || "");
+      formData.append('last_name', data.last_name || "");
+      formData.append('email', data.email || "");
+      formData.append('phone', data.phone || "");
       if (data.username) formData.append('username', data.username);
       if (data.employee_id) formData.append('employee_id', data.employee_id);
       if (data.joining_date) formData.append('joining_date', data.joining_date);
@@ -236,8 +281,22 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       if (data.status) formData.append('status', data.status);
       if (data.manager_id) formData.append('manager_id', String(data.manager_id));
       if (data.team_lead_id) formData.append('team_lead_id', String(data.team_lead_id));
-      if (data.gender) formData.append('gender', data.gender);
-      if (data.dob) formData.append('dob', data.dob);
+      if (data.gender) formData.append('gender', data.gender || "");
+      if (data.dob) formData.append('dob', data.dob || "");
+
+      // New Fields
+      if (data.official_email) formData.append('official_email', data.official_email || "");
+      if (data.personal_email) formData.append('personal_email', data.personal_email || "");
+      if (data.phone_alternate) formData.append('phone_alternate', data.phone_alternate || "");
+      if (data.marital_status) formData.append('marital_status', data.marital_status || "");
+      if (data.marriage_anniversary) formData.append('marriage_anniversary', data.marriage_anniversary || "");
+      if (data.blood_group) formData.append('blood_group', data.blood_group || "");
+      if (data.personality_type) formData.append('personality_type', data.personality_type || "");
+      if (data.work_anniversary) formData.append('work_anniversary', data.work_anniversary || "");
+      if (data.salary) formData.append('salary', String(data.salary || ""));
+      if (data.separation_date) formData.append('separation_date', data.separation_date || "");
+      if (data.separation_reason) formData.append('separation_reason', data.separation_reason || "");
+      if (data.separation_destination) formData.append('separation_destination', data.separation_destination || "");
 
       // Handle Avatar
       if (data.image instanceof File) {
@@ -248,12 +307,12 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       // Primary Contact (Index 0)
       if (data.emergency_contacts && data.emergency_contacts[0]) {
         const contact = data.emergency_contacts[0];
-        formData.append(`emergency_contacts[0][name]`, contact.name);
-        formData.append(`emergency_contacts[0][relationship]`, contact.relationship);
-        formData.append(`emergency_contacts[0][phone]`, contact.phone);
+        formData.append(`emergency_contacts[0][name]`, contact.name || "");
+        formData.append(`emergency_contacts[0][relationship]`, contact.relationship || "");
+        formData.append(`emergency_contacts[0][phone]`, contact.phone || "");
         formData.append(`emergency_contacts[0][type]`, contact.type || "primary");
-        if (contact.email) formData.append(`emergency_contacts[0][email]`, contact.email);
-        if (contact.address) formData.append(`emergency_contacts[0][address]`, contact.address);
+        if (contact.email) formData.append(`emergency_contacts[0][email]`, contact.email || "");
+        if (contact.address) formData.append(`emergency_contacts[0][address]`, contact.address || "");
       }
 
       // Secondary Contact (Index 1)
@@ -261,43 +320,51 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
         const contact = data.emergency_contacts[1];
         // Only send if at least name or phone is present to avoid sending empty secondary contact
         if (contact.name || contact.phone) {
-          formData.append(`emergency_contacts[1][name]`, contact.name);
-          formData.append(`emergency_contacts[1][relationship]`, contact.relationship);
-          formData.append(`emergency_contacts[1][phone]`, contact.phone);
+          formData.append(`emergency_contacts[1][name]`, contact.name || "");
+          formData.append(`emergency_contacts[1][relationship]`, contact.relationship || "");
+          formData.append(`emergency_contacts[1][phone]`, contact.phone || "");
           formData.append(`emergency_contacts[1][type]`, contact.type || "secondary");
-          if (contact.email) formData.append(`emergency_contacts[1][email]`, contact.email);
-          if (contact.address) formData.append(`emergency_contacts[1][address]`, contact.address);
+          if (contact.email) formData.append(`emergency_contacts[1][email]`, contact.email || "");
+          if (contact.address) formData.append(`emergency_contacts[1][address]`, contact.address || "");
         }
       }
 
       data.educations?.forEach((edu, index) => {
-        formData.append(`educations[${index}][institution]`, edu.institution);
-        formData.append(`educations[${index}][degree]`, edu.degree);
-        formData.append(`educations[${index}][start_date]`, edu.start_date);
-        formData.append(`educations[${index}][end_date]`, edu.end_date);
+        formData.append(`educations[${index}][institution]`, edu.institution || "");
+        formData.append(`educations[${index}][degree]`, edu.degree || "");
+        formData.append(`educations[${index}][start_date]`, edu.start_date || "");
+        formData.append(`educations[${index}][end_date]`, edu.end_date || "");
       });
 
       data.experiences?.forEach((exp, index) => {
-        formData.append(`experiences[${index}][company_name]`, exp.company_name);
-        formData.append(`experiences[${index}][designation]`, exp.designation);
-        formData.append(`experiences[${index}][start_date]`, exp.start_date);
-        formData.append(`experiences[${index}][end_date]`, exp.end_date);
+        formData.append(`experiences[${index}][company_name]`, exp.company_name || "");
+        formData.append(`experiences[${index}][designation]`, exp.designation || "");
+        formData.append(`experiences[${index}][start_date]`, exp.start_date || "");
+        formData.append(`experiences[${index}][end_date]`, exp.end_date || "");
       });
 
       data.bank_accounts?.forEach((bank, index) => {
-        formData.append(`bank_accounts[${index}][account_holder_name]`, bank.account_holder_name);
-        formData.append(`bank_accounts[${index}][account_number]`, bank.account_number);
-        formData.append(`bank_accounts[${index}][bank_name]`, bank.bank_name);
-        formData.append(`bank_accounts[${index}][branch_name]`, bank.branch_name);
-        if (bank.swift_code) formData.append(`bank_accounts[${index}][swift_code]`, bank.swift_code);
+        formData.append(`bank_accounts[${index}][account_holder_name]`, bank.account_holder_name || "");
+        formData.append(`bank_accounts[${index}][account_number]`, bank.account_number || "");
+        formData.append(`bank_accounts[${index}][bank_name]`, bank.bank_name || "");
+        formData.append(`bank_accounts[${index}][branch_name]`, bank.branch_name || "");
+        if (bank.swift_code) formData.append(`bank_accounts[${index}][swift_code]`, bank.swift_code || "");
+      });
+
+      data.increments?.forEach((inc, index) => {
+        formData.append(`increments[${index}][date]`, inc.date || "");
+        formData.append(`increments[${index}][new_role]`, inc.new_role || "");
+        formData.append(`increments[${index}][new_salary]`, String(inc.new_salary || ""));
+        formData.append(`increments[${index}][increment_type]`, inc.increment_type || "");
+        formData.append(`increments[${index}][tenure_months]`, String(inc.tenure_months || 0));
       });
 
       // Passport
       // if (data.passport) {
-      //   formData.append('passport[passport_number]', data.passport.passport_number);
-      //   formData.append('passport[issue_date]', data.passport.issue_date);
-      //   formData.append('passport[expiry_date]', data.passport.expiry_date);
-      //   formData.append('passport[country]', data.passport.country);
+      //   formData.append('passport[passport_number]', data.passport.passport_number || "");
+      //   formData.append('passport[issue_date]', data.passport.issue_date || "");
+      //   formData.append('passport[expiry_date]', data.passport.expiry_date || "");
+      //   formData.append('passport[country]', data.passport.country || "");
       //   if (data.passport.scan_copy instanceof File) {
       //     formData.append('passport[scan_copy]', data.passport.scan_copy);
       //   }
@@ -305,10 +372,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
 
       // Social Profile
       if (data.social_links) {
-        if (data.social_links.facebook) formData.append('social_profile[facebook]', data.social_links.facebook);
-        if (data.social_links.twitter) formData.append('social_profile[twitter]', data.social_links.twitter);
-        if (data.social_links.linkedin) formData.append('social_profile[linkedin]', data.social_links.linkedin);
-        if (data.social_links.instagram) formData.append('social_profile[instagram]', data.social_links.instagram);
+        if (data.social_links.facebook) formData.append('social_profile[facebook]', data.social_links.facebook || "");
+        if (data.social_links.twitter) formData.append('social_profile[twitter]', data.social_links.twitter || "");
+        if (data.social_links.linkedin) formData.append('social_profile[linkedin]', data.social_links.linkedin || "");
+        if (data.social_links.instagram) formData.append('social_profile[instagram]', data.social_links.instagram || "");
       }
 
       let response;
@@ -347,12 +414,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs value={tabValue} onChange={handleTabChange} aria-label="employee tabs" variant="scrollable" scrollButtons="auto">
                 <Tab label="Basic Info" />
+                <Tab label="Work Details" />
+                <Tab label="Personal Info" />
                 <Tab label="Emergency Contacts" />
-                <Tab label="Education" />
-                <Tab label="Experience" />
-                {/* <Tab label="Bank Accounts" />
-                <Tab label="Passport" />
-                <Tab label="Social Profile" /> */}
+                <Tab label="Education & Exp" />
+                <Tab label="Salary & Increments" />
+                <Tab label="Separation" />
+                <Tab label="Other (Bank/Social)" />
               </Tabs>
             </Box>
 
@@ -366,10 +434,16 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Last Name" id="last_name" type="text" register={register("last_name", { required: "Last Name is required" })} error={errors.last_name} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Email" id="email" type="email" register={register("email", { required: "Email is required" })} error={errors.email} />
+                  <InputField label="Official Email" id="official_email" type="email" register={register("official_email", { required: "Official Email is required" })} error={errors.official_email} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField label="Personal Email" id="personal_email" type="email" register={register("personal_email")} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Phone" id="phone" type="text" register={register("phone", { required: "Phone is required" })} error={errors.phone} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField label="Alternate Contact No." id="phone_alternate" type="text" register={register("phone_alternate")} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Username (Optional)" id="username" type="text" register={register("username")} />
@@ -377,6 +451,21 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Employee ID" id="employee_id" type="text" register={register("employee_id")} />
                 </div>
+                <div className="col-span-12 md:col-span-6">
+                  <SelectBox id="gender" label="Gender" options={[{ value: "male", label: "Male" }, { value: "female", label: "Female" }, { value: "other", label: "Other" }]} control={control} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField label="Blood Group" id="blood_group" type="text" register={register("blood_group")} />
+                </div>
+                <div className="col-span-12">
+                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} />
+                </div>
+              </div>
+            </CustomTabPanel>
+
+            {/* Work Details Tab */}
+            <CustomTabPanel value={tabValue} index={1}>
+              <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="designation_id" label="Designation" options={designations} control={control} />
                 </div>
@@ -396,12 +485,32 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <label className="block text-sm font-medium mb-1">Joining Date</label>
                   <input type="date" className="form-control w-full p-2 border rounded" {...register("joining_date")} />
                 </div>
-                <div className="col-span-12">
-                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} />
-                </div>
+                {/* <div className="col-span-12 md:col-span-6">
+                  <label className="block text-sm font-medium mb-1">Work Anniversary</label>
+                  <input type="date" className="form-control w-full p-2 border rounded" {...register("work_anniversary")} />
+                </div> */}
+              </div>
+            </CustomTabPanel>
 
-                {/* Avatar Upload */}
+            {/* Personal Info Tab */}
+            <CustomTabPanel value={tabValue} index={2}>
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 md:col-span-6">
+                  <label className="block text-sm font-medium mb-1">Date of Birth</label>
+                  <input type="date" className="form-control w-full p-2 border rounded" {...register("dob")} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <label className="block text-sm font-medium mb-1">Marriage Date</label>
+                  <input type="date" className="form-control w-full p-2 border rounded" {...register("marriage_anniversary")} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField label="Personality Type" id="personality_type" type="text" register={register("personality_type")} />
+                </div>
                 <div className="col-span-12">
+                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
                   <div className="flex items-center gap-4">
                     <div className="w-20 h-20 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center">
                       {avatarPreview ? (
@@ -410,17 +519,14 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                         <i className="fa-solid fa-user text-3xl text-gray-400"></i>
                       )}
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-1">Profile Picture</label>
-                      <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-dark" />
-                    </div>
+                    <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-dark" />
                   </div>
                 </div>
               </div>
             </CustomTabPanel>
 
             {/* Emergency Contacts Tab */}
-            <CustomTabPanel value={tabValue} index={1}>
+            <CustomTabPanel value={tabValue} index={3}>
               {/* Primary Contact */}
               <div className="border p-4 rounded mb-4">
                 <h6 className="mb-3 font-bold text-primary">Primary Contact</h6>
@@ -475,68 +581,132 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
               </div>
             </CustomTabPanel>
 
-            {/* Education Tab */}
-            <CustomTabPanel value={tabValue} index={2}>
-              {educationFields.map((field, index) => (
-                <div key={field.id} className="border p-4 rounded mb-4 relative">
-                  <button type="button" onClick={() => removeEducation(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
-                    <i className="fa-solid fa-trash"></i>
-                  </button>
-                  <div className="grid grid-cols-12 gap-4">
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} />
-                    </div>
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} />
-                    </div>
-                    <div className="col-span-6">
-                      <label className="block text-sm font-medium mb-1">Start Date</label>
-                      <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} />
-                    </div>
-                    <div className="col-span-6">
-                      <label className="block text-sm font-medium mb-1">End Date</label>
-                      <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <button type="button" className="btn btn-outline-primary mt-2" onClick={() => appendEducation({ institution: "", degree: "", start_date: "", end_date: "" })}>
-                + Add Education
-              </button>
-            </CustomTabPanel>
-
-            {/* Experience Tab */}
-            <CustomTabPanel value={tabValue} index={3}>
-              {experienceFields.map((field, index) => (
-                <div key={field.id} className="border p-4 rounded mb-4 relative">
-                  <button type="button" onClick={() => removeExperience(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
-                    <i className="fa-solid fa-trash"></i>
-                  </button>
-                  <div className="grid grid-cols-12 gap-4">
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} />
-                    </div>
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} />
-                    </div>
-                    <div className="col-span-6">
-                      <label className="block text-sm font-medium mb-1">Start Date</label>
-                      <input type="date" className="form-control w-full" {...register(`experiences.${index}.start_date` as any)} />
-                    </div>
-                    <div className="col-span-6">
-                      <label className="block text-sm font-medium mb-1">End Date</label>
-                      <input type="date" className="form-control w-full" {...register(`experiences.${index}.end_date` as any)} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <button type="button" className="btn btn-outline-primary mt-2" onClick={() => appendExperience({ company_name: "", designation: "", start_date: "", end_date: "" })}>
-                + Add Experience
-              </button>
-            </CustomTabPanel>
-
-            {/* Bank Accounts Tab */}
+            {/* Education & Experience Tab */}
             <CustomTabPanel value={tabValue} index={4}>
+              <div className="mb-8">
+                <h5 className="mb-4 text-lg font-bold">Education</h5>
+                {educationFields.map((field, index) => (
+                  <div key={field.id} className="border p-4 rounded mb-4 relative bg-gray-50">
+                    <button type="button" onClick={() => removeEducation(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                    <div className="grid grid-cols-12 gap-4">
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} />
+                      </div>
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} />
+                      </div>
+                      <div className="col-span-6">
+                        <label className="block text-sm font-medium mb-1">Start Date</label>
+                        <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} />
+                      </div>
+                      <div className="col-span-6">
+                        <label className="block text-sm font-medium mb-1">End Date</label>
+                        <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-outline-primary" onClick={() => appendEducation({ institution: "", degree: "", start_date: "", end_date: "" })}>
+                  + Add Education
+                </button>
+              </div>
+
+              <hr className="my-6" />
+
+              <div>
+                <h5 className="mb-4 text-lg font-bold">Experience</h5>
+                {experienceFields.map((field, index) => (
+                  <div key={field.id} className="border p-4 rounded mb-4 relative bg-gray-50">
+                    <button type="button" onClick={() => removeExperience(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                    <div className="grid grid-cols-12 gap-4">
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} />
+                      </div>
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} />
+                      </div>
+                      <div className="col-span-6">
+                        <label className="block text-sm font-medium mb-1">Start Date</label>
+                        <input type="date" className="form-control w-full" {...register(`experiences.${index}.start_date` as any)} />
+                      </div>
+                      <div className="col-span-6">
+                        <label className="block text-sm font-medium mb-1">End Date</label>
+                        <input type="date" className="form-control w-full" {...register(`experiences.${index}.end_date` as any)} />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-outline-primary" onClick={() => appendExperience({ company_name: "", designation: "", start_date: "", end_date: "" })}>
+                  + Add Experience
+                </button>
+              </div>
+            </CustomTabPanel>
+
+            {/* Salary & Increments Tab */}
+            <CustomTabPanel value={tabValue} index={5}>
+              <div className="mb-8 p-4 bg-primary-light rounded border border-primary-dark">
+                <h5 className="mb-4 text-lg font-bold">Current Salary</h5>
+                <div className="grid grid-cols-12 gap-4">
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField label="Current Salary" id="salary" type="text" register={register("salary")} />
+                  </div>
+                </div>
+              </div>
+
+              <h5 className="mb-4 text-lg font-bold">Salary History (Increments)</h5>
+              {incrementFields.map((field, index) => (
+                <div key={field.id} className="border p-4 rounded mb-4 relative bg-gray-50">
+                  <button type="button" onClick={() => removeIncrement(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
+                  <div className="grid grid-cols-12 gap-4">
+                    <div className="col-span-12 md:col-span-4">
+                      <label className="block text-sm font-medium mb-1">Date</label>
+                      <input type="date" className="form-control w-full" {...register(`increments.${index}.date` as any)} />
+                    </div>
+                    <div className="col-span-12 md:col-span-4">
+                      <InputField label="New Role/Designation" id={`increments.${index}.new_role`} type="text" register={register(`increments.${index}.new_role` as any)} />
+                    </div>
+                    <div className="col-span-12 md:col-span-4">
+                      <InputField label="New Salary" id={`increments.${index}.new_salary`} type="text" register={register(`increments.${index}.new_salary` as any)} />
+                    </div>
+                    <div className="col-span-12 md:col-span-6">
+                      <InputField label="Increment Type (Annual, Performance, etc.)" id={`increments.${index}.increment_type`} type="text" register={register(`increments.${index}.increment_type` as any)} />
+                    </div>
+                    <div className="col-span-12 md:col-span-6">
+                      <InputField label="Tenure in Months" id={`increments.${index}.tenure_months`} type="number" register={register(`increments.${index}.tenure_months` as any)} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <button type="button" className="btn btn-outline-primary" onClick={() => appendIncrement({ date: "", new_role: "", new_salary: "", increment_type: "", tenure_months: 0 })}>
+                + Add Salary Increment
+              </button>
+            </CustomTabPanel>
+
+            {/* Separation Tab */}
+            <CustomTabPanel value={tabValue} index={6}>
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 md:col-span-4">
+                  <label className="block text-sm font-medium mb-1">Separation Date</label>
+                  <input type="date" className="form-control w-full p-2 border rounded" {...register("separation_date")} />
+                </div>
+                <div className="col-span-12 md:col-span-8">
+                  <InputField label="Reason for Separation" id="separation_reason" isTextArea={true} register={register("separation_reason")} />
+                </div>
+                <div className="col-span-12">
+                  <InputField label="Destination Details (Company/Role/Salary)" id="separation_destination" isTextArea={true} register={register("separation_destination")} />
+                </div>
+              </div>
+            </CustomTabPanel>
+
+            {/* Other Tab */}
+            <CustomTabPanel value={tabValue} index={7}>
+              <h5 className="mb-4 text-lg font-bold">Bank Accounts</h5>
               {bankFields.map((field, index) => (
                 <div key={field.id} className="border p-4 rounded mb-4 relative">
                   <button type="button" onClick={() => removeBank(index)} className="absolute top-2 right-2 text-red-500 hover:text-red-700">
@@ -544,66 +714,45 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   </button>
                   <div className="grid grid-cols-12 gap-4">
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Account Holder Name" id={`bank_accounts.${index}.account_holder_name`} type="text" register={register(`bank_accounts.${index}.account_holder_name` as any, { required: "Required" })} />
+                      <InputField label="Account Holder Name" id={`bank_accounts.${index}.account_holder_name`} type="text" register={register(`bank_accounts.${index}.account_holder_name` as any)} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Account Number" id={`bank_accounts.${index}.account_number`} type="text" register={register(`bank_accounts.${index}.account_number` as any, { required: "Required" })} />
+                      <InputField label="Account Number" id={`bank_accounts.${index}.account_number`} type="text" register={register(`bank_accounts.${index}.account_number` as any)} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Bank Name" id={`bank_accounts.${index}.bank_name`} type="text" register={register(`bank_accounts.${index}.bank_name` as any, { required: "Required" })} />
+                      <InputField label="Bank Name" id={`bank_accounts.${index}.bank_name`} type="text" register={register(`bank_accounts.${index}.bank_name` as any)} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Branch Name" id={`bank_accounts.${index}.branch_name`} type="text" register={register(`bank_accounts.${index}.branch_name` as any, { required: "Required" })} />
-                    </div>
-                    <div className="col-span-12 md:col-span-6">
-                      <InputField label="Swift Code" id={`bank_accounts.${index}.swift_code`} type="text" register={register(`bank_accounts.${index}.swift_code` as any)} />
+                      <InputField label="Branch Name" id={`bank_accounts.${index}.branch_name`} type="text" register={register(`bank_accounts.${index}.branch_name` as any)} />
                     </div>
                   </div>
                 </div>
               ))}
-              <button type="button" className="btn btn-outline-primary mt-2" onClick={() => appendBank({ account_holder_name: "", account_number: "", bank_name: "", branch_name: "" })}>
+              <button type="button" className="btn btn-outline-primary mb-8" onClick={() => appendBank({ account_holder_name: "", account_number: "", bank_name: "", branch_name: "" })}>
                 + Add Bank Account
               </button>
-            </CustomTabPanel>
 
-            {/* Passport Tab */}
-            <CustomTabPanel value={tabValue} index={5}>
-              <div className="grid grid-cols-12 gap-5">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField label="Passport Number" id="passport.passport_number" type="text" register={register("passport.passport_number")} />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField label="Country" id="passport.country" type="text" register={register("passport.country")} />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <label className="block text-sm font-medium mb-1">Issue Date</label>
-                  <input type="date" className="form-control w-full" {...register("passport.issue_date")} />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <label className="block text-sm font-medium mb-1">Expiry Date</label>
-                  <input type="date" className="form-control w-full" {...register("passport.expiry_date")} />
-                </div>
-                <div className="col-span-12">
-                  <label className="block text-sm font-medium mb-1">Scan Copy</label>
-                  <input type="file" onChange={(e) => handleFileChange(e, 'passport.scan_copy')} className="form-control w-full" />
-                </div>
-              </div>
-            </CustomTabPanel>
+              <hr className="my-6" />
 
-            {/* Social Profile Tab */}
-            <CustomTabPanel value={tabValue} index={6}>
-              <div className="grid grid-cols-12 gap-5">
+              <h5 className="mb-4 text-lg font-bold">Social Profiles</h5>
+              <div className="grid grid-cols-12 gap-5 mb-8">
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Facebook" id="social_links.facebook" type="text" register={register("social_links.facebook")} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Twitter/X" id="social_links.twitter" type="text" register={register("social_links.twitter")} />
-                </div>
-                <div className="col-span-12 md:col-span-6">
                   <InputField label="LinkedIn" id="social_links.linkedin" type="text" register={register("social_links.linkedin")} />
                 </div>
+              </div>
+
+              <hr className="my-6" />
+
+              <h5 className="mb-4 text-lg font-bold">Passport Details</h5>
+              <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Instagram" id="social_links.instagram" type="text" register={register("social_links.instagram")} />
+                  <InputField label="Passport Number" id="passport.passport_number" type="text" register={register("passport.passport_number" as any)} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField label="Country" id="passport.country" type="text" register={register("passport.country" as any)} />
                 </div>
               </div>
             </CustomTabPanel>

@@ -27,7 +27,7 @@ const headCells = [
     { id: "action", numeric: false, disablePadding: false, label: "Action" },
 ];
 
-const PermissionsTable = ({ key }: { key?: number }) => {
+const PermissionsTable = () => {
     const [permissions, setPermissions] = useState<IPermission[]>([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [editData, setEditData] = useState<IPermission | null>(null);
@@ -49,7 +49,7 @@ const PermissionsTable = ({ key }: { key?: number }) => {
 
     useEffect(() => {
         fetchPermissions();
-    }, [key]);
+    }, []);
 
     const {
         order,

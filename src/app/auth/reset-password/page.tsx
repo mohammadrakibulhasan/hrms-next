@@ -2,8 +2,12 @@ import ResetPasswordCoverForm from '@/form/auth/reset-password-basic/cover-form'
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
-import logoSvg from '../../../../../public/assets/images/logo/logo.svg';
-import logoWhite from '../../../../../public/assets/images/logo/logo-white.svg';
+// import logoSvg from '../../../../../public/assets/images/logo/logo.svg';
+// import logoWhite from '../../../../../public/assets/images/logo/logo-white.svg';
+
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
+
 import passwordimg from '../../../../../public/assets/images/sign/my-passward.png';
 
 const ResetPasswordCoverPage = () => {
@@ -31,14 +35,14 @@ const ResetPasswordCoverPage = () => {
                 <Link href="#" className="authentication-logo logo-black">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src={logoSvg}
+                    src={sidebarMainLogo}
                     alt="logo"
                   />
                 </Link>
                 <Link href="#" className="authentication-logo logo-white">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src={logoWhite}
+                    src={sidebarDarkLogo}
                     alt="logo"
                   />
                 </Link>

@@ -28,6 +28,8 @@ const UpdateEmployeeProfileModal = ({
   const [selectDateOfBirth, setSelectDateOfBirth] = useState<Date | null>(
     new Date()
   );
+  const [selectAnniversaryDate, setSelectAnniversaryDate] = useState<Date | null>(null);
+  const [selectWorkAnniversary, setSelectWorkAnniversary] = useState<Date | null>(null);
 
   // Transform API data to SelectBox format
   const departmentOptions = departments?.map(dept => ({
@@ -52,6 +54,12 @@ const UpdateEmployeeProfileModal = ({
         gender: data?.gender || '',
         department: data?.department_id || data?.department || '',
         designation: data?.designation_id || data?.designation || '',
+        official_email: data?.official_email || '',
+        personal_email: data?.personal_email || '',
+        phone_alternate: data?.phone_alternate || '',
+        marital_status: data?.marital_status || '',
+        personality_type: data?.personality_type || '',
+        blood_group: data?.blood_group || '',
       }
     });
 
@@ -67,6 +75,12 @@ const UpdateEmployeeProfileModal = ({
     }
     if (data?.avatar_url || data?.image) {
       setUploadedImage(data.avatar_url || data.image);
+    }
+    if (data?.marriage_anniversary) {
+      setSelectAnniversaryDate(new Date(data.marriage_anniversary));
+    }
+    if (data?.work_anniversary) {
+      setSelectWorkAnniversary(new Date(data.work_anniversary));
     }
   }, [data]);
 
@@ -91,6 +105,8 @@ const UpdateEmployeeProfileModal = ({
         ...formData,
         dob: selectDateOfBirth ? selectDateOfBirth.toISOString().split('T')[0] : null,
         joining_date: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
+        marriage_anniversary: selectAnniversaryDate ? selectAnniversaryDate.toISOString().split('T')[0] : null,
+        work_anniversary: selectWorkAnniversary ? selectWorkAnniversary.toISOString().split('T')[0] : null,
         // avatar_url: uploadedImage || data?.avatar_url || null, // Handle image separately if needed
       };
 
@@ -274,12 +290,92 @@ const UpdateEmployeeProfileModal = ({
               </div>
               <div className="col-span-12 md:col-span-6">
                 <InputField
-                  label="Email"
-                  id="email"
+                  label="Official Email"
+                  id="official_email"
                   type="text"
-                  register={register("email")}
+                  register={register("official_email")}
                   required={false}
-                  error={errors.email as any}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <InputField
+                  label="Personal Email"
+                  id="personal_email"
+                  type="text"
+                  register={register("personal_email")}
+                  required={false}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <InputField
+                  label="Alternate Contact Number"
+                  id="phone_alternate"
+                  type="text"
+                  register={register("phone_alternate")}
+                  required={false}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <InputField
+                  label="Blood Group"
+                  id="blood_group"
+                  type="text"
+                  register={register("blood_group" as any)}
+                  required={false}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <SelectBox
+                  id="marital_status"
+                  label="Marital Status"
+                  options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]}
+                  control={control}
+                  isRequired={false}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <FormLabel label="Marriage Anniversary" id="marriage_anniversary" optional />
+                <div className="datepicker-style">
+                  <DatePicker
+                    id="marriage_anniversary"
+                    selected={selectAnniversaryDate}
+                    onChange={(date) => setSelectAnniversaryDate(date)}
+                    showYearDropdown
+                    showMonthDropdown
+                    peekNextMonth
+                    dropdownMode="select"
+                    isClearable
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="Anniversary"
+                    className="w-full"
+                  />
+                </div>
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <FormLabel label="Work Anniversary" id="work_anniversary" optional />
+                <div className="datepicker-style">
+                  <DatePicker
+                    id="work_anniversary"
+                    selected={selectWorkAnniversary}
+                    onChange={(date) => setSelectWorkAnniversary(date)}
+                    showYearDropdown
+                    showMonthDropdown
+                    peekNextMonth
+                    dropdownMode="select"
+                    isClearable
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="Work Anniversary"
+                    className="w-full"
+                  />
+                </div>
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <InputField
+                  label="Personality (16Personalities Link)"
+                  id="personality_type"
+                  type="text"
+                  register={register("personality_type")}
+                  required={false}
                 />
               </div>
               <div className="col-span-12 text-center">

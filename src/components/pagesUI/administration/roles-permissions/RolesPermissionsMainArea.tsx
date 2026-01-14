@@ -7,7 +7,6 @@ import AddPermissionModal from "./AddPermissionModal";
 
 const RolesPermissionsMainArea = () => {
     const [activeTab, setActiveTab] = useState("roles");
-    const [refreshKey, setRefreshKey] = useState(0);
 
     return (
         <>
@@ -34,7 +33,7 @@ const RolesPermissionsMainArea = () => {
                         {activeTab === "roles" ? (
                             <RolesTable />
                         ) : (
-                            <PermissionsTable key={refreshKey} />
+                            <PermissionsTable />
                         )}
                     </div>
                 </div>

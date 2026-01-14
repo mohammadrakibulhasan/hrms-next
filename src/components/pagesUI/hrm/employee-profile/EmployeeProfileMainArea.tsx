@@ -9,44 +9,60 @@ import ExperienceDetails from "./ExperienceDetails";
 import BankAccount from "./BankAccount";
 import SocialProfile from "./SocialProfile";
 import Passport from "./Passport";
+import SalaryHistory from "./SalaryHistory";
+import SeparationDetails from "./SeparationDetails";
 import { authService } from "@/services/authService";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 
 const EmployeeProfileMainArea = ({ id }: idType) => {
-  // Temporarily bypass the useAuth hook due to module bundling issues
   const [user, setUser] = React.useState<any>(null);
   const [departments, setDepartments] = React.useState<any[]>([]);
   const [designations, setDesignations] = React.useState<any[]>([]);
   const [emergencyContacts, setEmergencyContacts] = React.useState<any[]>([]);
 
   const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
   const fetchCount = React.useRef(0);
 
   const fetchData = React.useCallback(async () => {
     if (!id) return;
     setIsLoading(true);
+    setError(null);
 
     try {
+      const fetchItem = async (endpoint: string) => {
+        try {
+          return await apiService.get(endpoint);
+        } catch (err: any) {
+          console.error(`Failed to fetch ${endpoint}:`, err);
+          return null;
+        }
+      };
+
       const [empRes, depRes, desRes] = await Promise.all([
-        apiService.get(`/tenant/users/${id}`),
-        apiService.get("/tenant/departments"),
-        apiService.get("/tenant/designations")
+        fetchItem(`/tenant/users/${id}`),
+        fetchItem("/tenant/departments"),
+        fetchItem("/tenant/designations")
       ]);
 
       if (empRes) {
-        console.log('User Data:', empRes.data || empRes); // Debugging
+        console.log('User Data:', empRes.data || empRes);
         setUser(empRes.data || empRes);
+      } else {
+        setError("Failed to load employee details. You might not have permission.");
       }
+
       if (depRes) {
         setDepartments(Array.isArray(depRes) ? depRes : (depRes.data || []));
       }
       if (desRes) {
         setDesignations(Array.isArray(desRes) ? desRes : (desRes.data || []));
       }
-    } catch (error) {
-      console.error('Failed to fetch employee details:', error);
-      toast.error("Failed to load employee details");
+    } catch (err: any) {
+      console.error('Failed to fetch profile data:', err);
+      setError("An unexpected error occurred while loading profile data.");
+      toast.error("Failed to load profile details");
     } finally {
       setIsLoading(false);
     }
@@ -59,7 +75,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
     }
   }, [fetchData]);
 
-  // Show loading state while authentication is being checked
+  // Show loading state
   if (isLoading) {
     return (
       <div className="app__slide-wrapper">
@@ -70,12 +86,37 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
     );
   }
 
-  // Show error if user is not authenticated
+  // Show error if data fetching failed but user is supposedly authenticated
+  if (error && !user) {
+    return (
+      <div className="app__slide-wrapper">
+        <div className="flex flex-col items-center justify-center min-h-[60vh] px-4">
+          <div className="bg-white p-10 rounded-2xl shadow-lg border border-red-100 max-w-md w-full text-center">
+            <div className="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <i className="fa-solid fa-shield-halved text-4xl"></i>
+            </div>
+            <h3 className="text-2xl font-bold text-slate-800 mb-3">Permission Denied</h3>
+            <p className="text-slate-500 mb-8 leading-relaxed">
+              {error || "You do not have the required permissions to view this employee profile. Please contact your administrator if you believe this is an error."}
+            </p>
+            <button
+              onClick={() => window.location.href = "/"}
+              className="w-full py-3 px-6 bg-slate-900 text-white rounded-xl font-semibold hover:bg-slate-800 transition-colors"
+            >
+              Return to Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Show unauthenticated if no user data and no error (shouldn't really happen with above logic)
   if (!user) {
     return (
       <div className="app__slide-wrapper">
         <div className="text-center p-8">
-          <p>Please log in to view your profile.</p>
+          <p>User profile not found or permission denied.</p>
         </div>
       </div>
     );
@@ -93,11 +134,13 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={fetchData} />
           <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={fetchData} />
-          {/* <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={fetchData} />
+          <SalaryHistory salary={user?.salary} increments={user?.increments || []} />
+          <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={fetchData} />
           <ExperienceDetails data={user?.experiences || []} employeeId={Number(id)} refetch={fetchData} />
           <BankAccount data={user?.bank_accounts || []} employeeId={Number(id)} refetch={fetchData} />
-          <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={fetchData} />
+          {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={fetchData} />
           <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={fetchData} /> */}
+          <SeparationDetails data={user} />
         </div>
       </div>
     </>

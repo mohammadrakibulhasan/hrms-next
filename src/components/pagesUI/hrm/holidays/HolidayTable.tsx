@@ -135,7 +135,7 @@ const HolidayTable = ({ refreshKey, canEditHoliday, canDeleteHoliday }: { refres
                           </TableSortLabel>
                         </TableCell>
                       ))}
-                      {canEditHoliday || canDeleteHoliday && (
+                      {(canEditHoliday || canDeleteHoliday) && (
                         <TableCell>Action</TableCell>
                       )}
                     </TableRow>

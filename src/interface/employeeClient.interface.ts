@@ -47,6 +47,15 @@ export interface IBankAccount {
   swift_code?: string;
 }
 
+export interface IIncrement {
+  id?: number;
+  date: string;
+  new_role: string;
+  new_salary: string | number;
+  increment_type: string;
+  tenure_months: number;
+}
+
 export interface IPassport {
   id?: number;
   passport_number: string;
@@ -59,22 +68,36 @@ export interface IPassport {
 export interface IEmployee {
   id?: number;
   image?: StaticImageData | string | null;
-  name: string; // Concat of first and last name usually, but API might return full name
-  first_name: string;
-  last_name: string;
-  email: string;
-  phone: string;
+  name?: string; // Concat of first and last name usually, but API might return full name
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone?: string;
   username?: string; // API uses 'name' often for username/full name or separate fields
   employee_id?: string;
   joining_date?: string;
   address?: string;
-  designation_id?: number; // Backend usually uses IDs
-  department_id?: number;
+  designation_id?: number | string; // Backend usually uses IDs
+  department_id?: number | string;
   gender?: string;
   dob?: string;
   status?: string;
   manager_id?: number | string;
   team_lead_id?: number | string;
+
+  // New Fields
+  official_email?: string;
+  personal_email?: string;
+  phone_alternate?: string;
+  marital_status?: string;
+  marriage_anniversary?: string;
+  blood_group?: string;
+  personality_type?: string;
+  work_anniversary?: string;
+  salary?: string | number;
+  separation_date?: string;
+  separation_reason?: string;
+  separation_destination?: string;
 
   // Relations
   social_links?: ISocialLinks;
@@ -94,6 +117,7 @@ export interface IEmployee {
   branchName?: string;
   position?: string;
   socialLinks?: ISocialLinks;
+  increments?: IIncrement[];
 }
 
 export interface IEmployeeProfileDetails {
@@ -108,6 +132,14 @@ export interface IEmployeeProfileDetails {
   address: string;
   department?: string;
   designation?: string;
+  official_email?: string;
+  personal_email?: string;
+  phone_alternate?: string;
+  marital_status?: string;
+  marriage_anniversary?: string;
+  blood_group?: string;
+  personality_type?: string;
+  work_anniversary?: string;
 }
 
 // Client interface remains mostly distinct

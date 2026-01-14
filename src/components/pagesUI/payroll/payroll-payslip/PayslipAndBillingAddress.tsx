@@ -1,6 +1,8 @@
 import React from "react";
-import logo from "../../../../../public/assets/images/logo/logo.svg";
-import logoWhite from "../../../../../public/assets/images/logo/logo-white.svg";
+// import logo from "../../../../../public/assets/images/logo/logo.svg";
+// import logoWhite from "../../../../../public/assets/images/logo/logo-white.svg";
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import Image from "next/image";
 const PayslipAndBillingAddress = () => {
   return (
@@ -11,8 +13,8 @@ const PayslipAndBillingAddress = () => {
       <div className="flex flex-col sm:flex-row xl:flex-row justify-between">
         <div className="payslip__office-address">
           <div className="payslip__logo mb-[20px]">
-            <Image className="light-logo" src={logo} alt="payslip logo" />
-            <Image className="dark-logo" src={logoWhite} alt="payslip logo" />
+            <Image className="light-logo" src={sidebarMainLogo} alt="payslip logo" />
+            <Image className="dark-logo" src={sidebarDarkLogo} alt="payslip logo" />
           </div>
           <p>100 Terminal, Fort Lauderdale,</p>
           <p>Miami 33315, United States</p>
