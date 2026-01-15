@@ -18,6 +18,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<{ experiences: any[] }>({
     defaultValues: {
@@ -47,7 +48,20 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
       if (refetch) refetch();
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred while updating experience.");
+      console.error('Error updating experience:', error);
+      let errorMessage = error?.message || "An error occurred while updating experience.";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          setError(field as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     }
   };
 

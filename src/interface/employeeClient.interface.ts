@@ -40,7 +40,7 @@ export interface IWorkExperience {
 
 export interface IBankAccount {
   id?: number;
-  account_holder_name: string;
+  account_holder: string;
   account_number: string;
   bank_name: string;
   branch_name: string;
@@ -113,7 +113,7 @@ export interface IEmployee {
   joiningDate?: string;
   accountNumber?: string;
   bankName?: string;
-  accountHolderName?: string;
+  accountHolder?: string;
   branchName?: string;
   position?: string;
   socialLinks?: ISocialLinks;
@@ -130,8 +130,8 @@ export interface IEmployeeProfileDetails {
   phone: string;
   email: string;
   address: string;
-  department?: string;
-  designation?: string;
+  department_id?: string | number;
+  designation_id?: string | number;
   official_email?: string;
   personal_email?: string;
   phone_alternate?: string;

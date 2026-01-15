@@ -11,7 +11,7 @@ const EmployeeCalendar = () => {
 
     <div className="card__wrapper">
       <div className="card__title-wrap flex items-center justify-between mb-[20px]">
-        <h5 className="card__heading-title">Calender</h5>
+        <h5 className="card__heading-title">Calenaer</h5>
         <CustomDropdown items={dropdownItems} />
       </div>
       <div className="calendar-wrapper">

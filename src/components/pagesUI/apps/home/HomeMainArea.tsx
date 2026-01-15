@@ -8,26 +8,58 @@ import UserActivity from "./UserActivity";
 import DashboardDetailsCards from "./DashboardDetailsCards";
 import AnnouncementTable from "./AnnouncementTable";
 import { usePermission } from "@/hooks/usePermission";
+import DailyStatusHeader from "./DailyStatusHeader";
+import EmployeeQuickStats from "./EmployeeQuickStats";
+import QuickTeamAccess from "./QuickTeamAccess";
+import AdminStats from "./AdminStats";
+import AdminCharts from "./AdminCharts";
+import HRReminders from "./HRReminders";
 
 const HomeMainArea = () => {
   const { checkPermission, hasAnyRole } = usePermission();
 
-  const isRestrictedUser = hasAnyRole(['Employee', 'Line Manager']);
+  const isRestrictedUser = hasAnyRole(['Employee', 'Line Manager','HR']);
 
   return (
     <>
       {/* -- App side area start -- */}
       <div className="app__slide-wrapper">
         <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0">
-          {!isRestrictedUser && (
-            <DashboardDetailsCards />
+          {!isRestrictedUser ? (
+            <>
+              {/* Admin / HR Dashboard */}
+              <AdminStats />
+              <div className="col-span-12">
+                {/* Add more charts here like Attendance Trends if available */}
+                <CalanderSection />
+              </div>
+              <div className="col-span-6">
+                <AdminCharts />
+              </div>
+              <div className="col-span-6">
+                <HRReminders />
+              </div>
+              <div className="col-span-12">
+                <AnnouncementTable />
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Employee Dashboard */}
+              <DailyStatusHeader />
+              <div className="col-span-12 xl:col-span-8">
+                <EmployeeQuickStats />
+              </div>
+              <div className="col-span-12 xl:col-span-4">
+                <QuickTeamAccess />
+              </div>
+              <div className="col-span-12">
+                <CalanderSection />
+                <AnnouncementTable />
+              </div>
+            </>
           )}
-          {/* <MettingSchedule /> */}
-          <CalanderSection />
-          {/* <OrderOverview /> */}
-          {/* <CustomerSatisfaction /> */}
-          {/* <UserActivity /> */}
-          <AnnouncementTable />
+
         </div>
       </div>
       {/* -- App side area end -- */}

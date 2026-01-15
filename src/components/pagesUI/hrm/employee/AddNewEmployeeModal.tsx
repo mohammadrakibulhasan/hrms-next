@@ -9,6 +9,7 @@ import { apiService } from "@/services/apiService";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import DatePicker from "react-datepicker";
+import ErrorMessage from "@/components/error-message/ErrorMessage";
 import { employeeDesignationData } from "@/data/dropdown-data"; // We might need dynamic designation data later
 
 // Tab Panel Component
@@ -91,7 +92,16 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
     }
   });
 
-  const { register, handleSubmit, control, formState: { errors }, reset, setValue, watch } = methods;
+  const { register, handleSubmit, control, formState: { errors },
+    reset,
+    setValue,
+    watch,
+    setError,
+  } = methods;
+
+  const joining_date = watch("joining_date");
+  const dob = watch("dob");
+  const marriage_anniversary = watch("marriage_anniversary");
 
   // Fetch dynamic data
   React.useEffect(() => {
@@ -274,7 +284,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       formData.append('phone', data.phone || "");
       if (data.username) formData.append('username', data.username);
       if (data.employee_id) formData.append('employee_id', data.employee_id);
-      if (data.joining_date) formData.append('joining_date', data.joining_date);
+      if (data.joining_date) {
+        formData.append('joining_date', data.joining_date);
+        formData.append('date_of_join', data.joining_date);
+      }
       if (data.address) formData.append('address', data.address);
       if (data.designation_id) formData.append('designation_id', String(data.designation_id));
       if (data.department_id) formData.append('department_id', String(data.department_id));
@@ -344,7 +357,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       });
 
       data.bank_accounts?.forEach((bank, index) => {
-        formData.append(`bank_accounts[${index}][account_holder_name]`, bank.account_holder_name || "");
+        formData.append(`bank_accounts[${index}][account_holder]`, bank.account_holder || "");
         formData.append(`bank_accounts[${index}][account_number]`, bank.account_number || "");
         formData.append(`bank_accounts[${index}][bank_name]`, bank.bank_name || "");
         formData.append(`bank_accounts[${index}][branch_name]`, bank.branch_name || "");
@@ -392,7 +405,25 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       if (!editId) reset();
     } catch (error: any) {
       console.error(editId ? "Failed to update employee:" : "Failed to add employee:", error);
-      toast.error(error.response?.data?.message || (editId ? "Failed to update employee" : "Failed to add employee"));
+      let errorMessage = error.response?.data?.message || (editId ? "Failed to update employee" : "Failed to add employee");
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Map backend field names to frontend if they differ
+          let formField = field;
+          if (field === 'date_of_join') formField = 'joining_date';
+
+          // If the field is nested (e.g., bank_accounts.0.account_holder)
+          // it should match the react-hook-form path registered in AddNewEmployeeModal
+          setError(formField as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -458,7 +489,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Blood Group" id="blood_group" type="text" register={register("blood_group")} />
                 </div>
                 <div className="col-span-12">
-                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} />
+                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} error={errors.address} />
                 </div>
               </div>
             </CustomTabPanel>
@@ -467,23 +498,31 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             <CustomTabPanel value={tabValue} index={1}>
               <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="designation_id" label="Designation" options={designations} control={control} />
+                  <SelectBox id="designation_id" label="Designation" options={designations} control={control} error={errors.designation_id} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="department_id" label="Department" options={departments} control={control} />
+                  <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} />
+                  <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} error={errors.status} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="manager_id" label="Line Manager" options={managers} control={control} />
+                  <SelectBox id="manager_id" label="Line Manager" options={managers} control={control} error={errors.manager_id} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="team_lead_id" label="Team Lead" options={managers} control={control} />
+                  <SelectBox id="team_lead_id" label="Team Lead" options={managers} control={control} error={errors.team_lead_id} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Joining Date</label>
-                  <input type="date" className="form-control w-full p-2 border rounded" {...register("joining_date")} />
+                  <DatePicker
+                    id="joining_date"
+                    selected={joining_date ? new Date(joining_date) : null}
+                    onChange={(date) => setValue("joining_date", date?.toISOString().split('T')[0] || "")}
+                    dateFormat="yyyy-MM-dd"
+                    className="form-control"
+                    placeholderText="Select Joining Date"
+                  />
+                  <ErrorMessage error={errors.joining_date} />
                 </div>
                 {/* <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Work Anniversary</label>
@@ -497,17 +536,33 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
               <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Date of Birth</label>
-                  <input type="date" className="form-control w-full p-2 border rounded" {...register("dob")} />
+                  <DatePicker
+                    id="dob"
+                    selected={dob ? new Date(dob) : null}
+                    onChange={(date) => setValue("dob", date?.toISOString().split('T')[0] || "")}
+                    dateFormat="yyyy-MM-dd"
+                    className="form-control"
+                    placeholderText="Select DOB"
+                  />
+                  <ErrorMessage error={errors.dob} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} />
+                  <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} error={errors.marital_status} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Marriage Date</label>
-                  <input type="date" className="form-control w-full p-2 border rounded" {...register("marriage_anniversary")} />
+                  <DatePicker
+                    id="marriage_anniversary"
+                    selected={marriage_anniversary ? new Date(marriage_anniversary) : null}
+                    onChange={(date) => setValue("marriage_anniversary", date?.toISOString().split('T')[0] || "")}
+                    dateFormat="yyyy-MM-dd"
+                    className="form-control"
+                    placeholderText="Select Anniversary"
+                  />
+                  <ErrorMessage error={errors.marriage_anniversary} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Personality Type" id="personality_type" type="text" register={register("personality_type")} />
+                  <InputField label="Personality Type" id="personality_type" type="text" register={register("personality_type")} error={errors.personality_type} />
                 </div>
                 <div className="col-span-12">
                   <label className="block text-sm font-medium mb-1">Profile Picture</label>
@@ -533,24 +588,24 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6">
                     <InputField label="Name" id={`emergency_contacts.0.name`} type="text" register={register(`emergency_contacts.0.name` as any, { required: "Primary Contact Name is required" })} />
-                    {errors?.emergency_contacts?.[0]?.name && <span className="text-red-500 text-sm">{errors.emergency_contacts[0].name.message}</span>}
+                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.name} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField label="Relationship" id={`emergency_contacts.0.relationship`} type="text" register={register(`emergency_contacts.0.relationship` as any, { required: "Primary Contact Relationship is required" })} />
-                    {errors?.emergency_contacts?.[0]?.relationship && <span className="text-red-500 text-sm">{errors.emergency_contacts[0].relationship.message}</span>}
+                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.relationship} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField label="Phone" id={`emergency_contacts.0.phone`} type="text" register={register(`emergency_contacts.0.phone` as any, { required: "Primary Contact Phone is required" })} />
-                    {errors?.emergency_contacts?.[0]?.phone && <span className="text-red-500 text-sm">{errors.emergency_contacts[0].phone.message}</span>}
+                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.phone} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <SelectBox id="emergency_contacts.0.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Email (Optional)" id={`emergency_contacts.0.email`} type="email" register={register(`emergency_contacts.0.email` as any)} />
+                    <InputField label="Email (Optional)" id={`emergency_contacts.0.email`} type="email" register={register(`emergency_contacts.0.email` as any)} error={errors?.emergency_contacts?.[0]?.email as any} />
                   </div>
                   <div className="col-span-12">
-                    <InputField label="Address (Optional)" id={`emergency_contacts.0.address`} isTextArea={true} register={register(`emergency_contacts.0.address` as any)} />
+                    <InputField label="Address (Optional)" id={`emergency_contacts.0.address`} isTextArea={true} register={register(`emergency_contacts.0.address` as any)} error={errors?.emergency_contacts?.[0]?.address as any} />
                   </div>
                 </div>
               </div>
@@ -560,22 +615,22 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <h6 className="mb-3 font-bold text-gray-600">Secondary Contact (Optional)</h6>
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Name" id={`emergency_contacts.1.name`} type="text" register={register(`emergency_contacts.1.name` as any)} />
+                    <InputField label="Name" id={`emergency_contacts.1.name`} type="text" register={register(`emergency_contacts.1.name` as any)} error={errors?.emergency_contacts?.[1]?.name as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Relationship" id={`emergency_contacts.1.relationship`} type="text" register={register(`emergency_contacts.1.relationship` as any)} />
+                    <InputField label="Relationship" id={`emergency_contacts.1.relationship`} type="text" register={register(`emergency_contacts.1.relationship` as any)} error={errors?.emergency_contacts?.[1]?.relationship as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Phone" id={`emergency_contacts.1.phone`} type="text" register={register(`emergency_contacts.1.phone` as any)} />
+                    <InputField label="Phone" id={`emergency_contacts.1.phone`} type="text" register={register(`emergency_contacts.1.phone` as any)} error={errors?.emergency_contacts?.[1]?.phone as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <SelectBox id="emergency_contacts.1.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} />
+                    <SelectBox id="emergency_contacts.1.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} error={errors?.emergency_contacts?.[1]?.type as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Email (Optional)" id={`emergency_contacts.1.email`} type="email" register={register(`emergency_contacts.1.email` as any)} />
+                    <InputField label="Email (Optional)" id={`emergency_contacts.1.email`} type="email" register={register(`emergency_contacts.1.email` as any)} error={errors?.emergency_contacts?.[1]?.email as any} />
                   </div>
                   <div className="col-span-12">
-                    <InputField label="Address (Optional)" id={`emergency_contacts.1.address`} isTextArea={true} register={register(`emergency_contacts.1.address` as any)} />
+                    <InputField label="Address (Optional)" id={`emergency_contacts.1.address`} isTextArea={true} register={register(`emergency_contacts.1.address` as any)} error={errors?.emergency_contacts?.[1]?.address as any} />
                   </div>
                 </div>
               </div>
@@ -592,18 +647,20 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     </button>
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} />
+                        <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} error={errors?.educations?.[index]?.institution as any} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} />
+                        <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} error={errors?.educations?.[index]?.degree as any} />
                       </div>
-                      <div className="col-span-6">
+                      <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">Start Date</label>
                         <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} />
+                        <ErrorMessage error={errors?.educations?.[index]?.start_date} />
                       </div>
-                      <div className="col-span-6">
+                      <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">End Date</label>
                         <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} />
+                        <ErrorMessage error={errors?.educations?.[index]?.end_date} />
                       </div>
                     </div>
                   </div>
@@ -624,18 +681,20 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     </button>
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} />
+                        <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} error={errors?.experiences?.[index]?.company_name as any} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} />
+                        <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} error={errors?.experiences?.[index]?.designation as any} />
                       </div>
-                      <div className="col-span-6">
+                      <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">Start Date</label>
                         <input type="date" className="form-control w-full" {...register(`experiences.${index}.start_date` as any)} />
+                        <ErrorMessage error={errors?.experiences?.[index]?.start_date} />
                       </div>
-                      <div className="col-span-6">
+                      <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">End Date</label>
                         <input type="date" className="form-control w-full" {...register(`experiences.${index}.end_date` as any)} />
+                        <ErrorMessage error={errors?.experiences?.[index]?.end_date} />
                       </div>
                     </div>
                   </div>
@@ -652,7 +711,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <h5 className="mb-4 text-lg font-bold">Current Salary</h5>
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Current Salary" id="salary" type="text" register={register("salary")} />
+                    <InputField label="Current Salary" id="salary" type="text" register={register("salary")} error={errors.salary} />
                   </div>
                 </div>
               </div>
@@ -667,18 +726,19 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     <div className="col-span-12 md:col-span-4">
                       <label className="block text-sm font-medium mb-1">Date</label>
                       <input type="date" className="form-control w-full" {...register(`increments.${index}.date` as any)} />
+                      <ErrorMessage error={errors?.increments?.[index]?.date} />
                     </div>
                     <div className="col-span-12 md:col-span-4">
-                      <InputField label="New Role/Designation" id={`increments.${index}.new_role`} type="text" register={register(`increments.${index}.new_role` as any)} />
+                      <InputField label="New Role/Designation" id={`increments.${index}.new_role`} type="text" register={register(`increments.${index}.new_role` as any)} error={errors?.increments?.[index]?.new_role as any} />
                     </div>
                     <div className="col-span-12 md:col-span-4">
-                      <InputField label="New Salary" id={`increments.${index}.new_salary`} type="text" register={register(`increments.${index}.new_salary` as any)} />
+                      <InputField label="New Salary" id={`increments.${index}.new_salary`} type="text" register={register(`increments.${index}.new_salary` as any)} error={errors?.increments?.[index]?.new_salary as any} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Increment Type (Annual, Performance, etc.)" id={`increments.${index}.increment_type`} type="text" register={register(`increments.${index}.increment_type` as any)} />
+                      <InputField label="Increment Type (Annual, Performance, etc.)" id={`increments.${index}.increment_type`} type="text" register={register(`increments.${index}.increment_type` as any)} error={errors?.increments?.[index]?.increment_type as any} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Tenure in Months" id={`increments.${index}.tenure_months`} type="number" register={register(`increments.${index}.tenure_months` as any)} />
+                      <InputField label="Tenure in Months" id={`increments.${index}.tenure_months`} type="number" register={register(`increments.${index}.tenure_months` as any)} error={errors?.increments?.[index]?.tenure_months as any} />
                     </div>
                   </div>
                 </div>
@@ -694,12 +754,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <div className="col-span-12 md:col-span-4">
                   <label className="block text-sm font-medium mb-1">Separation Date</label>
                   <input type="date" className="form-control w-full p-2 border rounded" {...register("separation_date")} />
+                  <ErrorMessage error={errors.separation_date} />
                 </div>
                 <div className="col-span-12 md:col-span-8">
-                  <InputField label="Reason for Separation" id="separation_reason" isTextArea={true} register={register("separation_reason")} />
+                  <InputField label="Reason for Separation" id="separation_reason" isTextArea={true} register={register("separation_reason")} error={errors.separation_reason} />
                 </div>
                 <div className="col-span-12">
-                  <InputField label="Destination Details (Company/Role/Salary)" id="separation_destination" isTextArea={true} register={register("separation_destination")} />
+                  <InputField label="Destination Details (Company/Role/Salary)" id="separation_destination" isTextArea={true} register={register("separation_destination")} error={errors.separation_destination} />
                 </div>
               </div>
             </CustomTabPanel>
@@ -714,21 +775,21 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   </button>
                   <div className="grid grid-cols-12 gap-4">
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Account Holder Name" id={`bank_accounts.${index}.account_holder_name`} type="text" register={register(`bank_accounts.${index}.account_holder_name` as any)} />
+                      <InputField label="Account Holder Name" id={`bank_accounts[${index}][account_holder]`} type="text" register={register(`bank_accounts.${index}.account_holder` as any)} error={errors.bank_accounts?.[index]?.account_holder as any} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Account Number" id={`bank_accounts.${index}.account_number`} type="text" register={register(`bank_accounts.${index}.account_number` as any)} />
+                      <InputField label="Account Number" id={`bank_accounts.${index}.account_number`} type="text" register={register(`bank_accounts.${index}.account_number` as any)} error={errors.bank_accounts?.[index]?.account_number as any} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Bank Name" id={`bank_accounts.${index}.bank_name`} type="text" register={register(`bank_accounts.${index}.bank_name` as any)} />
+                      <InputField label="Bank Name" id={`bank_accounts.${index}.bank_name`} type="text" register={register(`bank_accounts.${index}.bank_name` as any)} error={errors.bank_accounts?.[index]?.bank_name as any} />
                     </div>
                     <div className="col-span-12 md:col-span-6">
-                      <InputField label="Branch Name" id={`bank_accounts.${index}.branch_name`} type="text" register={register(`bank_accounts.${index}.branch_name` as any)} />
+                      <InputField label="Branch Name" id={`bank_accounts.${index}.branch_name`} type="text" register={register(`bank_accounts.${index}.branch_name` as any)} error={errors.bank_accounts?.[index]?.branch_name as any} />
                     </div>
                   </div>
                 </div>
               ))}
-              <button type="button" className="btn btn-outline-primary mb-8" onClick={() => appendBank({ account_holder_name: "", account_number: "", bank_name: "", branch_name: "" })}>
+              <button type="button" className="btn btn-outline-primary mb-8" onClick={() => appendBank({ account_holder: "", account_number: "", bank_name: "", branch_name: "" })}>
                 + Add Bank Account
               </button>
 
@@ -737,10 +798,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
               <h5 className="mb-4 text-lg font-bold">Social Profiles</h5>
               <div className="grid grid-cols-12 gap-5 mb-8">
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Facebook" id="social_links.facebook" type="text" register={register("social_links.facebook")} />
+                  <InputField label="Facebook" id="social_links.facebook" type="text" register={register("social_links.facebook")} error={errors.social_links?.facebook as any} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="LinkedIn" id="social_links.linkedin" type="text" register={register("social_links.linkedin")} />
+                  <InputField label="LinkedIn" id="social_links.linkedin" type="text" register={register("social_links.linkedin")} error={errors.social_links?.linkedin as any} />
                 </div>
               </div>
 

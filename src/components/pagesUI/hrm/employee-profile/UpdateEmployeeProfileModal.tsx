@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import FormLabel from "@/components/elements/SharedInputs/FormLabel";
 import DatePicker from "react-datepicker";
+import ErrorMessage from "@/components/error-message/ErrorMessage";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { toast } from "sonner";
 import { employeestatePropsType } from "@/interface/common.interface";
@@ -52,8 +53,8 @@ const UpdateEmployeeProfileModal = ({
         email: data?.email || '',
         address: data?.address || '',
         gender: data?.gender || '',
-        department: data?.department_id || data?.department || '',
-        designation: data?.designation_id || data?.designation || '',
+        department_id: data?.department_id || '',
+        designation_id: data?.designation_id || '',
         official_email: data?.official_email || '',
         personal_email: data?.personal_email || '',
         phone_alternate: data?.phone_alternate || '',
@@ -97,20 +98,20 @@ const UpdateEmployeeProfileModal = ({
     }
   };
 
-  const onSubmit = async (formData: IEmployeeProfileDetails) => {
+  const onSubmit = async (formData: any) => {
     clearErrors();
 
     try {
-      const payload = {
+      const payloadPath = {
         ...formData,
         dob: selectDateOfBirth ? selectDateOfBirth.toISOString().split('T')[0] : null,
         joining_date: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
+        date_of_join: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
         marriage_anniversary: selectAnniversaryDate ? selectAnniversaryDate.toISOString().split('T')[0] : null,
         work_anniversary: selectWorkAnniversary ? selectWorkAnniversary.toISOString().split('T')[0] : null,
-        // avatar_url: uploadedImage || data?.avatar_url || null, // Handle image separately if needed
       };
 
-      await apiService.put(`/tenant/users/${employeeId}`, payload);
+      await apiService.put(`/tenant/users/${employeeId}`, payloadPath);
 
       toast.success("Profile updated successfully!");
       if (refetch) refetch();
@@ -122,7 +123,14 @@ const UpdateEmployeeProfileModal = ({
       if (error?.response?.data?.errors) {
         // Handle validation errors
         Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
-          setError(field as any, {
+          // Map backend field names to frontend if they differ
+          let formField = field;
+          if (field === 'date_of_join') formField = 'joining_date';
+
+          // Even if the field isn't in this specific form, we call setError
+          // This ensures that if the field IS added later, it will work.
+          // For now, it also helps us track that we are processing them.
+          setError(formField as any, {
             type: 'server',
             message: Array.isArray(messages) ? messages.join(', ') : String(messages)
           });
@@ -220,11 +228,7 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                     required={false}
                   />
-                  {errors.dob && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {String(errors.dob.message)}
-                    </div>
-                  )}
+                  <ErrorMessage error={errors.dob} />
                 </div>
               </div>
 
@@ -271,11 +275,7 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                     required={false}
                   />
-                  {errors.joining_date && (
-                    <div className="text-red-500 text-sm mt-1">
-                      {String(errors.joining_date.message)}
-                    </div>
-                  )}
+                  <ErrorMessage error={errors.joining_date} />
                 </div>
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -304,6 +304,17 @@ const UpdateEmployeeProfileModal = ({
                   type="text"
                   register={register("personal_email")}
                   required={false}
+                  error={errors.personal_email as any}
+                />
+              </div>
+              <div className="col-span-12 md:col-span-6">
+                <InputField
+                  label="Email (Login)"
+                  id="email"
+                  type="email"
+                  register={register("email")}
+                  required={true}
+                  error={errors.email as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -390,22 +401,22 @@ const UpdateEmployeeProfileModal = ({
               </div>
               <div className="col-span-12 md:col-span-6">
                 <SelectBox
-                  id="department"
+                  id="department_id"
                   label="Department"
                   options={departmentOptions}
                   control={control}
                   isRequired={false}
-                  error={errors.department as any}
+                  error={errors.department_id as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
                 <SelectBox
-                  id="designation"
+                  id="designation_id"
                   label="Designation"
                   options={designationOptions}
                   control={control}
                   isRequired={false}
-                  error={errors.designation as any}
+                  error={errors.designation_id as any}
                 />
               </div>
             </div>

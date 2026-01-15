@@ -15,7 +15,7 @@ interface UpdateSocialProfileModalProps extends statePropsType {
 }
 
 const UpdateSocialProfileModal = ({ open, setOpen, data, employeeId, refetch }: UpdateSocialProfileModalProps) => {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<any>({
+  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<any>({
     defaultValues: {
       linkedin: data?.linkedin || "",
       twitter: data?.twitter || "",
@@ -39,7 +39,26 @@ const UpdateSocialProfileModal = ({ open, setOpen, data, employeeId, refetch }: 
       if (refetch) refetch();
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred while updating social profile.");
+      console.error('Error updating social profile:', error);
+      let errorMessage = error?.message || "An error occurred while updating social profile.";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Map backend error keys to frontend form fields
+          let formField = field;
+          if (field.startsWith('social_links.')) {
+            formField = field.replace('social_links.', '');
+          }
+
+          setError(formField as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     }
   };
 

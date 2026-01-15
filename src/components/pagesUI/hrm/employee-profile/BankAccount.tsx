@@ -31,7 +31,7 @@ const BankAccount = ({ data, employeeId, refetch }: propsType) => {
                   <ul className="personal-info border-b last:border-0 mb-4 pb-4" key={index}>
                     <li>
                       <div className="title">Account Holder Name:</div>
-                      <div className="text">{bank.account_holder_name || "N/A"}</div>
+                      <div className="text">{bank.account_holder || bank.account_holder_name || "N/A"}</div>
                     </li>
                     <li>
                       <div className="title">Account Number:</div>

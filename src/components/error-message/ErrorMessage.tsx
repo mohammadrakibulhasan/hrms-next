@@ -5,14 +5,15 @@ type ErrorMessageProps = {
 };
 
 const ErrorMessage: React.FC<ErrorMessageProps> = ({ error }) => {
-    const getErrorMessage = (error: any): string | null => {
-        if (error && typeof error.message === "string") {
-            return error.message;
-        }
+    const getErrorMessage = (err: any): string | null => {
+        if (!err) return null;
+        if (typeof err === "string") return err;
+        if (typeof err.message === "string") return err.message;
         return null;
     };
 
-    return error ? <p className="error-message">{getErrorMessage(error)}</p> : null;
+    const message = getErrorMessage(error);
+    return message ? <p className="error-message" style={{ color: 'red', fontSize: '13px', marginTop: '4px' }}>{message}</p> : null;
 };
 
 export default ErrorMessage;

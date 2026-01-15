@@ -19,10 +19,11 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<IBankAccount>({
     defaultValues: {
-      account_holder_name: bankAccount.account_holder_name || "",
+      account_holder: bankAccount.account_holder || bankAccount.account_holder_name || "",
       account_number: bankAccount.account_number || "",
       bank_name: bankAccount.bank_name || "",
       branch_name: bankAccount.branch_name || "",
@@ -42,7 +43,27 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
       if (refetch) refetch();
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred while updating bank account.");
+      console.error('Error updating bank account:', error);
+      let errorMessage = error?.message || "An error occurred while updating bank account.";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Map backend field names to frontend if they differ
+          // In this modal, bank_accounts.0.account_holder should map to account_holder
+          let formField = field;
+          if (field.startsWith('bank_accounts.0.')) {
+            formField = field.replace('bank_accounts.0.', '');
+          }
+
+          setError(formField as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     }
   };
 
@@ -68,11 +89,11 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
                 <div className="col-span-12">
                   <InputField
                     label="Account Holder Name"
-                    id="account_holder_name"
+                    id="account_holder"
                     type="text"
                     required={false}
-                    register={register("account_holder_name")}
-                    error={errors.account_holder_name as any}
+                    register={register("account_holder")}
+                    error={errors.account_holder as any}
                   />
                 </div>
                 <div className="col-span-12">

@@ -19,6 +19,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<{ educations: any[] }>({
     defaultValues: {
@@ -48,7 +49,20 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
       if (refetch) refetch();
       setOpen(false);
     } catch (error: any) {
-      toast.error(error?.message || "An error occurred while updating education.");
+      console.error('Error updating education:', error);
+      let errorMessage = error?.message || "An error occurred while updating education.";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          setError(field as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     }
   };
 

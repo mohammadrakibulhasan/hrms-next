@@ -76,106 +76,104 @@ const AnnouncementTable = () => {
 
   return (
     <>
-      <div className="col-span-12 xxl:col-span-6">
-        <div className="card__wrapper">
-          <h5 className="card__heading-title mb-[20px]">Announcement</h5>
-          <div className="manaz-common-mat-list w-full table__wrapper table-responsive">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
-            <Box sx={{ width: "100%" }} className="table-responsive">
-              <Paper sx={{ width: "100%", mb: 2 }}>
-                <TableContainer className="table mb-[20px] hover multiple_tables w-full">
-                  <Table
-                    aria-labelledby="tableTitle"
-                    className="whitespace-nowrap"
-                  >
-                    <TableHead>
-                      <TableRow className="table__title">
-                        {headCells.map((headCell) => (
-                          <TableCell
-                            className="table__title"
-                            key={headCell.id}
-                            sortDirection={
-                              orderBy === headCell.id ? order : false
+      <div className="card__wrapper">
+        <h5 className="card__heading-title mb-[20px]">Announcement</h5>
+        <div className="manaz-common-mat-list w-full table__wrapper table-responsive">
+          <TableControls
+            rowsPerPage={rowsPerPage}
+            searchQuery={searchQuery}
+            handleChangeRowsPerPage={handleChangeRowsPerPage}
+            handleSearchChange={handleSearchChange}
+          />
+          <Box sx={{ width: "100%" }} className="table-responsive">
+            <Paper sx={{ width: "100%", mb: 2 }}>
+              <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+                <Table
+                  aria-labelledby="tableTitle"
+                  className="whitespace-nowrap"
+                >
+                  <TableHead>
+                    <TableRow className="table__title">
+                      {headCells.map((headCell) => (
+                        <TableCell
+                          className="table__title"
+                          key={headCell.id}
+                          sortDirection={
+                            orderBy === headCell.id ? order : false
+                          }
+                        >
+                          <TableSortLabel
+                            active={orderBy === headCell.id}
+                            direction={
+                              orderBy === headCell.id ? order : "asc"
                             }
+                            onClick={() => handleRequestSort(headCell.id)}
                           >
-                            <TableSortLabel
-                              active={orderBy === headCell.id}
-                              direction={
-                                orderBy === headCell.id ? order : "asc"
-                              }
-                              onClick={() => handleRequestSort(headCell.id)}
-                            >
-                              {headCell.label}
-                              {orderBy === headCell.id ? (
-                                <Box component="span" sx={visuallyHidden}>
-                                  {order === "desc"
-                                    ? "sorted descending"
-                                    : "sorted ascending"}
-                                </Box>
-                              ) : null}
-                            </TableSortLabel>
-                          </TableCell>
-                        ))}
+                            {headCell.label}
+                            {orderBy === headCell.id ? (
+                              <Box component="span" sx={visuallyHidden}>
+                                {order === "desc"
+                                  ? "sorted descending"
+                                  : "sorted ascending"}
+                              </Box>
+                            ) : null}
+                          </TableSortLabel>
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  </TableHead>
+                  <TableBody className="table__body">
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={headCells.length} className="text-center">
+                          Loading...
+                        </TableCell>
                       </TableRow>
-                    </TableHead>
-                    <TableBody className="table__body">
-                      {loading ? (
-                        <TableRow>
-                          <TableCell colSpan={headCells.length} className="text-center">
-                            Loading...
+                    ) : paginatedRows.length > 0 ? (
+                      paginatedRows.map((row, index) => (
+                        <TableRow
+                          key={index}
+                          selected={selected.includes(index)}
+                          onClick={() => handleClick(index)}
+                        >
+                          <TableCell className="table__designation">
+                            {row?.title}
+                          </TableCell>
+                          <TableCell className="table__department">
+                            {row?.content}
                           </TableCell>
                         </TableRow>
-                      ) : paginatedRows.length > 0 ? (
-                        paginatedRows.map((row, index) => (
-                          <TableRow
-                            key={index}
-                            selected={selected.includes(index)}
-                            onClick={() => handleClick(index)}
-                          >
-                            <TableCell className="table__designation">
-                              {row?.title}
-                            </TableCell>
-                            <TableCell className="table__department">
-                              {row?.content}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      ) : (
-                        <TableRow>
-                          <TableCell colSpan={headCells.length} className="text-center">
-                            No data found
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              </Paper>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={headCells.length} className="text-center">
+                          No data found
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+          </Box>
+          <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
+            <Box>
+              {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
+                page * rowsPerPage,
+                filteredRows.length
+              )} of ${filteredRows.length} entries`}
             </Box>
-            <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
-              <Box>
-                {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
-                  page * rowsPerPage,
-                  filteredRows.length
-                )} of ${filteredRows.length} entries`}
-              </Box>
-              <Pagination
-                count={
-                  Math.ceil(filteredRows.length / rowsPerPage) || 1
-                }
-                page={page}
-                onChange={(e, value) => handleChangePage(value)}
-                variant="outlined"
-                shape="rounded"
-                className="manaz-pagination-button"
-              />
-            </Box>
-          </div>
+            <Pagination
+              count={
+                Math.ceil(filteredRows.length / rowsPerPage) || 1
+              }
+              page={page}
+              onChange={(e, value) => handleChangePage(value)}
+              variant="outlined"
+              shape="rounded"
+              className="manaz-pagination-button"
+            />
+          </Box>
         </div>
       </div>
     </>

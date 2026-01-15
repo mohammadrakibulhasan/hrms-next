@@ -206,7 +206,7 @@
   }
 
   &__wrapper {
-    @apply relative min-h-[calc(100%_-_20px)] mb-5 p-[15px] xs:p-[25px] rounded-[10px] shadow-[0_6px_30px_rgba(182,186,203,0.3)];
+    @apply relative mb-5 p-[15px] xs:p-[25px] rounded-[10px] shadow-[0_6px_30px_rgba(182,186,203,0.3)];
     @apply bg-card dark:bg-card-dark dark:shadow-none;
 
 

@@ -71,73 +71,31 @@ const UpdateEmergencyContactModal = ({
       if (refetch) refetch();
       reset();
       setTimeout(() => setOpen(false), 2000);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating emergency contact:', error);
-      let errorMessage = 'Failed to update emergency contact';
+      let errorMessage = error?.message || 'Failed to update emergency contact';
 
-      // Handle Error object from apiService
-      if (error instanceof Error && error.message.includes('HTTP 422:')) {
-        try {
-          const errorData = JSON.parse(error.message.split('HTTP 422: ')[1]);
-          if (errorData.errors) {
-            console.log('Setting errors for fields:', errorData.errors);
-            // Set field-level errors for react-hook-form
-            Object.entries(errorData.errors).forEach(([field, messages]) => {
-              // Map backend error keys to frontend form fields
-              // Backend Returns array: emergency_contacts[0] is primary, emergency_contacts[1] is secondary
-              const fieldName =
-                // Primary Contact Mappings (index 0)
-                field === 'emergency_contacts.0.name' ? 'fullName' :
-                  field === 'emergency_contacts.0.relationship' ? 'relationship' :
-                    field === 'emergency_contacts.0.phone' ? 'phoneNumber' :
-                      field === 'emergency_contacts.0.email' ? 'emailAddress' :
-                        field === 'emergency_contacts.0.address' ? 'address' :
-                          // Secondary Contact Mappings (index 1)
-                          field === 'emergency_contacts.1.name' ? 'secondaryFullName' :
-                            field === 'emergency_contacts.1.relationship' ? 'secondaryRelationship' :
-                              field === 'emergency_contacts.1.phone' ? 'secondaryPhoneNumber' :
-                                field === 'emergency_contacts.1.email' ? 'secondaryEmailAddress' :
-                                  field === 'emergency_contacts.1.address' ? 'secondaryAddress' :
-                                    // Fallback for flat structure if backend changes back or for legacy support
-                                    field === 'primary_contact.full_name' ? 'fullName' :
-                                      field === 'primary_contact.relationship' ? 'relationship' :
-                                        field === 'primary_contact.phone_number' ? 'phoneNumber' :
-                                          field === 'primary_contact.email_address' ? 'emailAddress' :
-                                            field === 'primary_contact.address' ? 'address' :
-                                              field === 'secondary_contact.full_name' ? 'secondaryFullName' :
-                                                field === 'secondary_contact.relationship' ? 'secondaryRelationship' :
-                                                  field === 'secondary_contact.phone_number' ? 'secondaryPhoneNumber' :
-                                                    field === 'secondary_contact.email_address' ? 'secondaryEmailAddress' :
-                                                      field === 'secondary_contact.address' ? 'secondaryAddress' : field;
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Map backend error keys to frontend form fields
+          const fieldName =
+            field === 'emergency_contacts.0.name' ? 'fullName' :
+              field === 'emergency_contacts.0.relationship' ? 'relationship' :
+                field === 'emergency_contacts.0.phone' ? 'phoneNumber' :
+                  field === 'emergency_contacts.0.email' ? 'emailAddress' :
+                    field === 'emergency_contacts.0.address' ? 'address' :
+                      field === 'emergency_contacts.1.name' ? 'secondaryFullName' :
+                        field === 'emergency_contacts.1.relationship' ? 'secondaryRelationship' :
+                          field === 'emergency_contacts.1.phone' ? 'secondaryPhoneNumber' :
+                            field === 'emergency_contacts.1.email' ? 'secondaryEmailAddress' :
+                              field === 'emergency_contacts.1.address' ? 'secondaryAddress' : field;
 
-              console.log(`Setting error for ${field} -> ${fieldName}:`, messages);
-              setError(fieldName as any, {
-                type: 'server',
-                message: Array.isArray(messages) ? messages.join(', ') : String(messages)
-              });
-            });
-            // Show only the main message in toast
-            errorMessage = errorData.message || 'Validation errors occurred';
-          } else if (errorData.message) {
-            errorMessage = errorData.message;
-          }
-        } catch (parseError) {
-          console.error('Failed to parse error:', parseError);
-        }
-      }
-      // Handle object error with response property
-      else if (error && typeof error === 'object' && 'response' in error) {
-        const errorResponse: any = error.response;
-        if (errorResponse?.data?.errors) {
-          const errors = errorResponse.data.errors;
-          const errorMessages = Object.entries(errors).map(([field, messages]) => {
-            const fieldMessages = Array.isArray(messages) ? messages.join(', ') : messages;
-            return `${field}: ${fieldMessages}`;
-          }).join('\n');
-          errorMessage = `Validation errors:\n${errorMessages}`;
-        } else if (errorResponse?.data?.message) {
-          errorMessage = errorResponse.data.message;
-        }
+          setError(fieldName as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
       }
 
       toast.error(errorMessage);
