@@ -68,6 +68,7 @@ export interface IPassport {
 export interface IEmployee {
   id?: number;
   image?: StaticImageData | string | null;
+  avatar_url?: string | File | null;
   name?: string; // Concat of first and last name usually, but API might return full name
   first_name?: string;
   last_name?: string;
@@ -75,15 +76,15 @@ export interface IEmployee {
   phone?: string;
   username?: string; // API uses 'name' often for username/full name or separate fields
   employee_id?: string;
-  joining_date?: string;
+  date_of_join?: string;
   address?: string;
   designation_id?: number | string; // Backend usually uses IDs
   department_id?: number | string;
   gender?: string;
-  dob?: string;
+  birthday?: string;
   status?: string;
-  manager_id?: number | string;
-  team_lead_id?: number | string;
+  line_manager_id?: number | string;
+  lead_id?: number | string;
 
   // New Fields
   official_email?: string;
@@ -123,10 +124,10 @@ export interface IEmployee {
 export interface IEmployeeProfileDetails {
   first_name: string;
   last_name: string;
-  dob: string;
+  birthday: string;
   gender: string;
   employee_id: string;
-  joining_date: string;
+  date_of_join: string;
   phone: string;
   email: string;
   address: string;
@@ -140,6 +141,7 @@ export interface IEmployeeProfileDetails {
   blood_group?: string;
   personality_type?: string;
   work_anniversary?: string;
+  avatar_url?: any;
 }
 
 // Client interface remains mostly distinct

@@ -16,6 +16,7 @@ const HRReminders = () => {
             try {
                 setLoading(true);
                 const usersResponse = await apiService.get("/tenant/users");
+                console.log(usersResponse);
                 const users: IEmployee[] = Array.isArray(usersResponse) ? usersResponse : (usersResponse?.data || []);
 
                 const today = new Date();
@@ -56,8 +57,8 @@ const HRReminders = () => {
                     return diff >= -1 && diff <= 7;
                 };
 
-                const upcomingBirthdays = users.filter(u => isWithinNext7Days(u.dob));
-                const upcomingAnniversaries = users.filter(u => isWithinNext7Days(u.joining_date));
+                const upcomingBirthdays = users.filter(u => isWithinNext7Days(u.birthday));
+                const upcomingAnniversaries = users.filter(u => isWithinNext7Days(u.date_of_join));
 
                 setBirthdays(upcomingBirthdays);
                 setAnniversaries(upcomingAnniversaries);
@@ -91,8 +92,8 @@ const HRReminders = () => {
                                 <h6 className="text-sm font-semibold text-gray-800">{emp.name}</h6>
                                 <p className="text-xs text-gray-500">
                                     {title === "Birthdays"
-                                        ? new Date(emp.dob!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-                                        : `Joined ${new Date(emp.joining_date!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+                                        ? new Date(emp.birthday!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+                                        : `Joined ${new Date(emp.date_of_join!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
                                     }
                                 </p>
                             </div>

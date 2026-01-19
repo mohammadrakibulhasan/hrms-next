@@ -13,7 +13,23 @@ const ErrorMessage: React.FC<ErrorMessageProps> = ({ error }) => {
     };
 
     const message = getErrorMessage(error);
-    return message ? <p className="error-message" style={{ color: 'red', fontSize: '13px', marginTop: '4px' }}>{message}</p> : null;
+    return message ? (
+        <div className="error-message-container" style={{ display: 'flex', alignItems: 'center', marginTop: '2px' }}>
+            <p className="error-message" style={{
+                color: '#d32f2f',
+                fontSize: '11px',
+                fontWeight: 500,
+                backgroundColor: 'rgba(211, 47, 47, 0.05)',
+                padding: '1px 8px',
+                borderRadius: '4px',
+                borderLeft: '2px solid #d32f2f',
+                width: '100%',
+                margin: 0
+            }}>
+                {message}
+            </p>
+        </div>
+    ) : null;
 };
 
 export default ErrorMessage;

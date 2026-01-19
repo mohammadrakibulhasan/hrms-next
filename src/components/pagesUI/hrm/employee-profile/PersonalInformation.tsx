@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 import UpdateEmployeeProfileModal from "./UpdateEmployeeProfileModal";
 import { IEmployee } from "@/interface";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 interface propsType {
   data: IEmployee | any;
@@ -30,16 +31,15 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
             </div>
             <div className="profile-view flex flex-wrap justify-between items-start">
               <div className="flex flex-wrap items-start gap-[10px] sm:gap-[20px]">
-                <div className="profile-img-wrap">
-                  <div className="profile-img">
-                    <Link href="/profile">
+                <div className="profile-img-wrap shrink-0">
+                  <div className="profile-img w-[120px] h-[120px] rounded-full overflow-hidden border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] relative group">
+                    <Link href="#">
                       <Image
-                        src={data?.image || "/assets/images/avatar/avatar.png"}
-                        priority
-                        style={{ width: "100%", height: "auto" }}
+                        src={getImageUrl(data?.avatar_url) || "/assets/images/avatar/avatar.png"}
                         alt={`${data?.name || "User"} image`}
-                        width={100}
-                        height={100}
+                        width={120}
+                        height={120}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     </Link>
                   </div>
@@ -58,15 +58,15 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                     Employee ID : {data?.employeeId && typeof data.employeeId === 'object' ? (data.employeeId.id || data.employeeId.name || 'Not available') : (data?.employeeId || 'Not available')}
                   </h6>
                   <span className="block text-muted">
-                    Date of Join : {data?.joining_date ? new Date(data.joining_date).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
+                    Date of Join : {data?.date_of_join ? new Date(data.date_of_join).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
                   </span>
                   <span className="block text-muted mt-1">
                     Work Anniversary: {data?.work_anniversary ? new Date(data.work_anniversary).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}
                   </span>
                   <h6 className="small text-primary mt-2">
                     Length of Service: {(() => {
-                      if (!data?.joining_date) return 'Not Available';
-                      const start = new Date(data.joining_date);
+                      if (!data?.date_of_join) return 'Not Available';
+                      const start = new Date(data.date_of_join);
                       const now = new Date();
                       let years = now.getFullYear() - start.getFullYear();
                       let months = now.getMonth() - start.getMonth();
@@ -154,6 +154,7 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
           open={modalOpen}
           setOpen={setModalOpen}
           data={data}
+          departments={data.departments}
           designations={data.designations}
           employeeId={employeeId}
           refetch={refetch}

@@ -363,7 +363,7 @@ export const payListHeadCells: IHeadCell[] = [
     label: "Email",
   },
   {
-    id: "joiningDate",
+    id: "date_of_join",
     numeric: false,
     disablePadding: false,
     label: "Joining Date",

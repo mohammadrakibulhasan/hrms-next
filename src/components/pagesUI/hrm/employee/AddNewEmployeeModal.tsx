@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent, Box, Tab, Tabs } from "@mui/material";
 import { statePropsType } from "@/interface/common.interface";
 import { IEmployee } from "@/interface/employeeClient.interface";
-import { useForm, useFieldArray, FormProvider } from "react-hook-form";
+import { useForm, useFieldArray, FormProvider, Controller } from "react-hook-form";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import InputField from "@/components/elements/SharedInputs/InputField";
@@ -11,6 +11,7 @@ import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import DatePicker from "react-datepicker";
 import ErrorMessage from "@/components/error-message/ErrorMessage";
 import { employeeDesignationData } from "@/data/dropdown-data"; // We might need dynamic designation data later
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 // Tab Panel Component
 interface TabPanelProps {
@@ -30,11 +31,9 @@ function CustomTabPanel(props: TabPanelProps) {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && (
-        <Box sx={{ p: 3 }}>
-          {children}
-        </Box>
-      )}
+      <Box sx={{ p: 3 }}>
+        {children}
+      </Box>
     </div>
   );
 }
@@ -48,6 +47,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const [managers, setManagers] = useState<any[]>([]);
 
   const methods = useForm<IEmployee>({
+    mode: "all",
     defaultValues: {
       first_name: "",
       last_name: "",
@@ -63,11 +63,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       designation_id: "",
       department_id: "",
       status: "active",
-      manager_id: "",
-      team_lead_id: "",
-      joining_date: "",
+      line_manager_id: "",
+      lead_id: "",
+      date_of_join: "",
       work_anniversary: "",
-      dob: "",
+      birthday: "",
       marital_status: "",
       marriage_anniversary: "",
       personality_type: "",
@@ -92,21 +92,26 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
     }
   });
 
-  const { register, handleSubmit, control, formState: { errors },
+  const { register, handleSubmit, control, formState: { errors, isSubmitting },
     reset,
     setValue,
     watch,
     setError,
+    clearErrors,
   } = methods;
 
-  const joining_date = watch("joining_date");
-  const dob = watch("dob");
+  const date_of_join = watch("date_of_join");
+  const birthday = watch("birthday");
   const marriage_anniversary = watch("marriage_anniversary");
 
-  // Fetch dynamic data
+  // Consolidated Data Fetching
   React.useEffect(() => {
-    const fetchData = async () => {
+    const loadAllData = async () => {
+      if (!open) return;
+
+      setIsLoading(true);
       try {
+        // Step 1: Fetch Dropdown Data (always needed)
         const [desRes, depRes, userRes] = await Promise.all([
           apiService.get("/tenant/designations"),
           apiService.get("/tenant/departments"),
@@ -128,43 +133,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name
           })));
         }
-      } catch (error) {
-        console.error("Failed to fetch dropdown data", error);
-      }
-    };
-    if (open) {
-      fetchData();
-      if (!editId) {
-        reset({
-          emergency_contacts: [
-            { name: "", relationship: "", phone: "", address: "", type: "primary" },
-            { name: "", relationship: "", phone: "", address: "", type: "secondary" }
-          ],
-          educations: [],
-          experiences: [],
-          bank_accounts: [],
-          social_links: {},
-          increments: [],
-        });
-        setAvatarPreview(null);
-        setTabValue(0);
-      }
-    }
-  }, [open, editId]);
 
-  // Fetch employee data for editing
-  React.useEffect(() => {
-    if (open && editId) {
-      const fetchEmployee = async () => {
-        setIsLoading(true);
-        try {
+        // Step 2: Fetch Employee Data if Editing
+        if (editId) {
           const response = await apiService.get(`/tenant/users/${editId}`);
-          // Assuming response structure, adjust as needed based on actual API return
           const userData = response.data || response;
 
-          // Pre-process data for form
-
-          // Emergency contacts - ensure we have at least 2 slots for the UI
+          // Process Emergency Contacts
           let eContacts = userData.emergency_contacts || [];
           if (eContacts.length === 0) {
             eContacts = [
@@ -175,45 +150,88 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             eContacts.push({ name: "", relationship: "", phone: "", address: "", type: "secondary" });
           }
 
-          // Handle image preview
-          if (userData.image) {
-            setAvatarPreview(userData.image);
+          // Handle Avatar Preview
+          if (userData.avatar_url) {
+            setAvatarPreview(userData.avatar_url);
           } else {
             setAvatarPreview(null);
           }
 
-          // Normalize data to avoid null values in form fields (prevents React/MUI warnings)
-          const normalizedData = Object.keys(userData).reduce((acc: any, key) => {
-            acc[key] = userData[key] === null ? "" : userData[key];
-            return acc;
-          }, {});
+          // Robust Field Mapping with Fallbacks
+          const normalizedData: any = {};
+          Object.keys(userData).forEach(key => {
+            normalizedData[key] = userData[key] === null ? "" : userData[key];
+          });
 
           reset({
             ...normalizedData,
+            first_name: userData.first_name || userData.name?.split(" ")[0] || "",
+            last_name: userData.last_name || userData.name?.split(" ").slice(1).join(" ") || "",
+            official_email: userData.official_email || userData.email || "",
+            personal_email: userData.personal_email || "",
+            phone: userData.phone || "",
+            date_of_join: userData.date_of_join || userData.joining_date || "",
+            birthday: userData.birthday || userData.dob || "",
             designation_id: userData.designation_id || "",
             department_id: userData.department_id || "",
-            manager_id: userData.manager_id || "",
-            team_lead_id: userData.team_lead_id || "",
+            line_manager_id: userData.line_manager_id || userData.manager_id || "",
+            lead_id: userData.lead_id || userData.team_lead_id || "",
+            status: userData.status || "active",
             emergency_contacts: eContacts,
-            // Make sure nested arrays are at least empty arrays if null
             educations: userData.educations || [],
             experiences: userData.experiences || [],
             bank_accounts: userData.bank_accounts || [],
             increments: userData.increments || [],
-            social_links: userData.social_links || {},
-            passport: userData.passport || {}
+            social_links: userData.social_links || userData.social_profile || {},
           });
-        } catch (error) {
-          console.error("Failed to fetch employee details", error);
-          toast.error("Failed to load employee details");
-          setOpen(false);
-        } finally {
-          setIsLoading(false);
+        } else {
+          // Reset for "Add" mode
+          reset({
+            first_name: "",
+            last_name: "",
+            official_email: "",
+            personal_email: "",
+            phone: "",
+            phone_alternate: "",
+            username: "",
+            employee_id: "",
+            gender: "",
+            blood_group: "",
+            address: "",
+            designation_id: "",
+            department_id: "",
+            status: "active",
+            line_manager_id: "",
+            lead_id: "",
+            date_of_join: "",
+            birthday: "",
+            marital_status: "",
+            marriage_anniversary: "",
+            personality_type: "",
+            emergency_contacts: [
+              { name: "", relationship: "", phone: "", address: "", type: "primary" },
+              { name: "", relationship: "", phone: "", address: "", type: "secondary" }
+            ],
+            educations: [],
+            experiences: [],
+            bank_accounts: [],
+            increments: [],
+            social_links: {},
+          });
+          setAvatarPreview(null);
+          setTabValue(0);
         }
-      };
-      fetchEmployee();
-    }
-  }, [open, editId]);
+      } catch (error) {
+        console.error("Failed to load modal data:", error);
+        toast.error("Failed to load details");
+        if (editId) setOpen(false);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadAllData();
+  }, [open, editId, reset]);
 
 
   // Field Arrays for dynamic sections
@@ -260,16 +278,16 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
     const file = e.target.files?.[0];
     if (file) {
       setValue(fieldName, file);
-      if (fieldName === 'image') {
+      if (fieldName === 'avatar_url') {
         setAvatarPreview(URL.createObjectURL(file));
       }
     }
   };
 
   const onSubmit = async (data: IEmployee) => {
+    clearErrors();
     setIsLoading(true);
     try {
-      // Create FormData for file upload and complex nested data
       const formData = new FormData();
 
       // If editing, use PUT method simulation for Laravel
@@ -280,22 +298,21 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       // Basic Info
       formData.append('first_name', data.first_name || "");
       formData.append('last_name', data.last_name || "");
-      formData.append('email', data.email || "");
+      formData.append('email', data.official_email || "");
       formData.append('phone', data.phone || "");
       if (data.username) formData.append('username', data.username);
       if (data.employee_id) formData.append('employee_id', data.employee_id);
-      if (data.joining_date) {
-        formData.append('joining_date', data.joining_date);
-        formData.append('date_of_join', data.joining_date);
+      if (data.date_of_join) {
+        formData.append('date_of_join', data.date_of_join);
       }
       if (data.address) formData.append('address', data.address);
       if (data.designation_id) formData.append('designation_id', String(data.designation_id));
       if (data.department_id) formData.append('department_id', String(data.department_id));
       if (data.status) formData.append('status', data.status);
-      if (data.manager_id) formData.append('manager_id', String(data.manager_id));
-      if (data.team_lead_id) formData.append('team_lead_id', String(data.team_lead_id));
+      if (data.line_manager_id) formData.append('line_manager_id', String(data.line_manager_id));
+      if (data.lead_id) formData.append('lead_id', String(data.lead_id));
       if (data.gender) formData.append('gender', data.gender || "");
-      if (data.dob) formData.append('dob', data.dob || "");
+      if (data.birthday) formData.append('birthday', data.birthday || "");
 
       // New Fields
       if (data.official_email) formData.append('official_email', data.official_email || "");
@@ -312,9 +329,12 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       if (data.separation_destination) formData.append('separation_destination', data.separation_destination || "");
 
       // Handle Avatar
-      if (data.image instanceof File) {
-        formData.append('avatar', data.image);
+      if (data.avatar_url && typeof data.avatar_url !== 'string' && (data.avatar_url as any) instanceof File) {
+        formData.append('avatar_url', data.avatar_url as File);
       }
+      // If it's already an avatar_url string we don't need to append it to formData for file upload
+      // but we might need it if the handle logic on backend expects it for some reason.
+      // Usually only files are appended for multipart/form-data.
 
       // Handle Nested Arrays - Laravel expects array syntax: emergency_contacts[0][name]
       // Primary Contact (Index 0)
@@ -408,24 +428,63 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       let errorMessage = error.response?.data?.message || (editId ? "Failed to update employee" : "Failed to add employee");
 
       if (error?.response?.data?.errors) {
-        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
-          // Map backend field names to frontend if they differ
-          let formField = field;
-          if (field === 'date_of_join') formField = 'joining_date';
+        const backendErrors = error.response.data.errors;
+        const errorFields = Object.keys(backendErrors);
 
-          // If the field is nested (e.g., bank_accounts.0.account_holder)
-          // it should match the react-hook-form path registered in AddNewEmployeeModal
-          setError(formField as any, {
-            type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+        if (errorFields.length > 0) {
+          const firstBackendField = errorFields[0];
+          let firstFrontendField = firstBackendField;
+          if (firstBackendField === 'email') firstFrontendField = 'official_email';
+          if (firstBackendField === 'manager_id') firstFrontendField = 'line_manager_id';
+          if (firstBackendField === 'team_lead_id') firstFrontendField = 'lead_id';
+
+          Object.entries(backendErrors).forEach(([field, messages]: [string, any]) => {
+            let formField = field;
+            if (field === 'email') formField = 'official_email';
+            if (field === 'manager_id') formField = 'line_manager_id';
+            if (field === 'team_lead_id') formField = 'lead_id';
+            if (field === 'date_of_join') formField = 'date_of_join';
+
+            setError(formField as any, {
+              type: 'server',
+              message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            });
           });
-        });
-        errorMessage = "Please fix the validation errors.";
+
+          // Automatically switch to the tab containing the first error
+          setTabValue(getTabOfField(firstFrontendField));
+          errorMessage = "Please fix the validation errors.";
+        }
       }
 
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const getTabOfField = (fieldName: string): number => {
+    const tab0 = ["first_name", "last_name", "official_email", "email", "personal_email", "phone", "phone_alternate", "username", "employee_id", "gender", "blood_group", "address"];
+    const tab1 = ["designation_id", "department_id", "status", "line_manager_id", "manager_id", "lead_id", "team_lead_id", "date_of_join"];
+    const tab2 = ["birthday", "marital_status", "marriage_anniversary", "personality_type", "avatar_url"];
+    const tab3 = ["emergency_contacts"];
+    const tab4 = ["educations", "experiences"];
+
+    if (tab0.some(f => fieldName.startsWith(f))) return 0;
+    if (tab1.some(f => fieldName.startsWith(f))) return 1;
+    if (tab2.some(f => fieldName.startsWith(f))) return 2;
+    if (tab3.some(f => fieldName.startsWith(f))) return 3;
+    if (tab4.some(f => fieldName.startsWith(f))) return 4;
+
+    return 0;
+  };
+
+  const onInvalid = (errors: any) => {
+    const errorKeys = Object.keys(errors);
+    if (errorKeys.length > 0) {
+      const firstError = errorKeys[0];
+      setTabValue(getTabOfField(firstError));
+      toast.error("Please fix the validation errors in the highlighted tab.");
     }
   };
 
@@ -441,7 +500,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       </DialogTitle>
       <DialogContent className="common-scrollbar max-h-screen overflow-y-auto p-0">
         <FormProvider {...methods}>
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
             <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
               <Tabs value={tabValue} onChange={handleTabChange} aria-label="employee tabs" variant="scrollable" scrollButtons="auto">
                 <Tab label="Basic Info" />
@@ -449,15 +508,15 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <Tab label="Personal Info" />
                 <Tab label="Emergency Contacts" />
                 <Tab label="Education & Exp" />
-                <Tab label="Salary & Increments" />
+                {/* <Tab label="Salary & Increments" />
                 <Tab label="Separation" />
-                <Tab label="Other (Bank/Social)" />
+                <Tab label="Other (Bank/Social)" /> */}
               </Tabs>
             </Box>
 
             {/* Basic Info Tab */}
             <CustomTabPanel value={tabValue} index={0}>
-              <div className="grid grid-cols-12 gap-5">
+              <div className="grid grid-cols-12 gap-x-5 gap-y-3">
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="First Name" id="first_name" type="text" register={register("first_name", { required: "First Name is required" })} error={errors.first_name} />
                 </div>
@@ -468,61 +527,67 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Official Email" id="official_email" type="email" register={register("official_email", { required: "Official Email is required" })} error={errors.official_email} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Personal Email" id="personal_email" type="email" register={register("personal_email")} />
+                  <InputField label="Personal Email" id="personal_email" type="email" register={register("personal_email")} required={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Phone" id="phone" type="text" register={register("phone", { required: "Phone is required" })} error={errors.phone} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Alternate Contact No." id="phone_alternate" type="text" register={register("phone_alternate")} />
+                  <InputField label="Alternate Contact No." id="phone_alternate" type="text" register={register("phone_alternate")} error={errors.phone_alternate} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Username (Optional)" id="username" type="text" register={register("username")} />
+                  <InputField label="Username (Optional)" id="username" type="text" register={register("username")} required={false} error={errors.username} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Employee ID" id="employee_id" type="text" register={register("employee_id")} />
+                  <InputField label="Employee ID" id="employee_id" type="text" register={register("employee_id")} error={errors.employee_id} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="gender" label="Gender" options={[{ value: "male", label: "Male" }, { value: "female", label: "Female" }, { value: "other", label: "Other" }]} control={control} />
+                  <SelectBox id="gender" label="Gender" options={[{ value: "male", label: "Male" }, { value: "female", label: "Female" }, { value: "other", label: "Other" }]} control={control} error={errors.gender} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <InputField label="Blood Group" id="blood_group" type="text" register={register("blood_group")} />
+                  <InputField label="Blood Group" id="blood_group" type="text" register={register("blood_group")} required={false} error={errors.blood_group} />
                 </div>
                 <div className="col-span-12">
-                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} error={errors.address} />
+                  <InputField label="Address" id="address" isTextArea={true} register={register("address")} error={errors.address} required={false} />
                 </div>
               </div>
             </CustomTabPanel>
 
             {/* Work Details Tab */}
             <CustomTabPanel value={tabValue} index={1}>
-              <div className="grid grid-cols-12 gap-5">
+              <div className="grid grid-cols-12 gap-x-5 gap-y-3">
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="designation_id" label="Designation" options={designations} control={control} error={errors.designation_id} />
+                  <SelectBox id="designation_id" label="Designation" options={designations} control={control} error={errors.designation_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} />
+                  <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} error={errors.status} />
+                  <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} error={errors.status} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="manager_id" label="Line Manager" options={managers} control={control} error={errors.manager_id} />
+                  <SelectBox id="line_manager_id" label="Line Manager" options={managers} control={control} error={errors.line_manager_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="team_lead_id" label="Team Lead" options={managers} control={control} error={errors.team_lead_id} />
+                  <SelectBox id="lead_id" label="Team Lead" options={managers} control={control} error={errors.lead_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Joining Date</label>
-                  <DatePicker
-                    id="joining_date"
-                    selected={joining_date ? new Date(joining_date) : null}
-                    onChange={(date) => setValue("joining_date", date?.toISOString().split('T')[0] || "")}
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select Joining Date"
+                  <Controller
+                    name="date_of_join"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        id="date_of_join"
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        dateFormat="yyyy-MM-dd"
+                        className={`form-control ${errors.date_of_join ? "is-invalid" : ""}`}
+                        placeholderText="Select Joining Date"
+                      />
+                    )}
                   />
-                  <ErrorMessage error={errors.joining_date} />
+                  <ErrorMessage error={errors.date_of_join} />
                 </div>
                 {/* <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Work Anniversary</label>
@@ -533,31 +598,43 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
 
             {/* Personal Info Tab */}
             <CustomTabPanel value={tabValue} index={2}>
-              <div className="grid grid-cols-12 gap-5">
+              <div className="grid grid-cols-12 gap-x-5 gap-y-3">
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Date of Birth</label>
-                  <DatePicker
-                    id="dob"
-                    selected={dob ? new Date(dob) : null}
-                    onChange={(date) => setValue("dob", date?.toISOString().split('T')[0] || "")}
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select DOB"
+                  <Controller
+                    name="birthday"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        id="birthday"
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        dateFormat="yyyy-MM-dd"
+                        className={`form-control ${errors.birthday ? "is-invalid" : ""}`}
+                        placeholderText="Select DOB"
+                      />
+                    )}
                   />
-                  <ErrorMessage error={errors.dob} />
+                  <ErrorMessage error={errors.birthday} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} error={errors.marital_status} />
+                  <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} error={errors.marital_status} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Marriage Date</label>
-                  <DatePicker
-                    id="marriage_anniversary"
-                    selected={marriage_anniversary ? new Date(marriage_anniversary) : null}
-                    onChange={(date) => setValue("marriage_anniversary", date?.toISOString().split('T')[0] || "")}
-                    dateFormat="yyyy-MM-dd"
-                    className="form-control"
-                    placeholderText="Select Anniversary"
+                  <Controller
+                    name="marriage_anniversary"
+                    control={control}
+                    render={({ field }) => (
+                      <DatePicker
+                        id="marriage_anniversary"
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        dateFormat="yyyy-MM-dd"
+                        className={`form-control ${errors.marriage_anniversary ? "is-invalid" : ""}`}
+                        placeholderText="Select Anniversary"
+                      />
+                    )}
                   />
                   <ErrorMessage error={errors.marriage_anniversary} />
                 </div>
@@ -565,16 +642,33 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Personality Type" id="personality_type" type="text" register={register("personality_type")} error={errors.personality_type} />
                 </div>
                 <div className="col-span-12">
-                  <label className="block text-sm font-medium mb-1">Profile Picture</label>
-                  <div className="flex items-center gap-4">
-                    <div className="w-20 h-20 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center">
-                      {avatarPreview ? (
-                        <img src={avatarPreview} alt="Preview" className="w-full h-full object-cover" />
-                      ) : (
-                        <i className="fa-solid fa-user text-3xl text-gray-400"></i>
-                      )}
+                  <div className="employee__profile-upload-container flex flex-col items-center justify-center py-6 bg-gray-50/50 rounded-xl border-2 border-dashed border-gray-200 hover:border-primary/50 transition-colors">
+                    <div className="relative group cursor-pointer" onClick={() => document.getElementById('imageUpload')?.click()}>
+                      <div className="w-32 h-32 rounded-full border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex items-center justify-center bg-gray-100 shrink-0 transition-transform group-hover:scale-[1.02]">
+                        {avatarPreview ? (
+                          <img src={getImageUrl(avatarPreview) || "/assets/images/avatar/avatar.png"} alt="Preview" className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="flex flex-col items-center">
+                            <i className="fa-solid fa-user-plus text-4xl text-gray-300 mb-1"></i>
+                            <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Photo</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="absolute bottom-1 right-1 bg-primary text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg border-2 border-white group-hover:bg-primary-dark transition-all">
+                        <i className="fa-solid fa-camera text-sm"></i>
+                      </div>
+                      <input
+                        type="file"
+                        id="imageUpload"
+                        className="hidden"
+                        accept="image/*"
+                        onChange={(e) => handleFileChange(e, 'avatar_url')}
+                      />
                     </div>
-                    <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-dark" />
+                    <div className="mt-4 text-center">
+                      <p className="text-sm font-semibold text-gray-700">Profile Picture</p>
+                      <p className="text-xs text-gray-500 mt-1">PNG, JPG or JPEG (Max. 2MB)</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -587,25 +681,22 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <h6 className="mb-3 font-bold text-primary">Primary Contact</h6>
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Name" id={`emergency_contacts.0.name`} type="text" register={register(`emergency_contacts.0.name` as any, { required: "Primary Contact Name is required" })} />
-                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.name} />
+                    <InputField label="Name" id={`emergency_contacts.0.name`} type="text" register={register(`emergency_contacts.0.name` as any, { required: "Primary Contact Name is required" })} error={errors?.emergency_contacts?.[0]?.name as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Relationship" id={`emergency_contacts.0.relationship`} type="text" register={register(`emergency_contacts.0.relationship` as any, { required: "Primary Contact Relationship is required" })} />
-                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.relationship} />
+                    <InputField label="Relationship" id={`emergency_contacts.0.relationship`} type="text" register={register(`emergency_contacts.0.relationship` as any, { required: "Primary Contact Relationship is required" })} error={errors?.emergency_contacts?.[0]?.relationship as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Phone" id={`emergency_contacts.0.phone`} type="text" register={register(`emergency_contacts.0.phone` as any, { required: "Primary Contact Phone is required" })} />
-                    <ErrorMessage error={errors?.emergency_contacts?.[0]?.phone} />
+                    <InputField label="Phone" id={`emergency_contacts.0.phone`} type="text" register={register(`emergency_contacts.0.phone` as any, { required: "Primary Contact Phone is required" })} error={errors?.emergency_contacts?.[0]?.phone as any} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <SelectBox id="emergency_contacts.0.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} />
+                    <SelectBox id="emergency_contacts.0.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} error={errors?.emergency_contacts?.[0]?.type as any} isRequired={false} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Email (Optional)" id={`emergency_contacts.0.email`} type="email" register={register(`emergency_contacts.0.email` as any)} error={errors?.emergency_contacts?.[0]?.email as any} />
+                    <InputField label="Email (Optional)" id={`emergency_contacts.0.email`} type="email" register={register(`emergency_contacts.0.email` as any)} error={errors?.emergency_contacts?.[0]?.email as any} required={false} />
                   </div>
                   <div className="col-span-12">
-                    <InputField label="Address (Optional)" id={`emergency_contacts.0.address`} isTextArea={true} register={register(`emergency_contacts.0.address` as any)} error={errors?.emergency_contacts?.[0]?.address as any} />
+                    <InputField label="Address (Optional)" id={`emergency_contacts.0.address`} isTextArea={true} register={register(`emergency_contacts.0.address` as any)} error={errors?.emergency_contacts?.[0]?.address as any} required={false} />
                   </div>
                 </div>
               </div>
@@ -615,22 +706,22 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <h6 className="mb-3 font-bold text-gray-600">Secondary Contact (Optional)</h6>
                 <div className="grid grid-cols-12 gap-4">
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Name" id={`emergency_contacts.1.name`} type="text" register={register(`emergency_contacts.1.name` as any)} error={errors?.emergency_contacts?.[1]?.name as any} />
+                    <InputField label="Name" id={`emergency_contacts.1.name`} type="text" register={register(`emergency_contacts.1.name` as any)} error={errors?.emergency_contacts?.[1]?.name as any} required={false} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Relationship" id={`emergency_contacts.1.relationship`} type="text" register={register(`emergency_contacts.1.relationship` as any)} error={errors?.emergency_contacts?.[1]?.relationship as any} />
+                    <InputField label="Relationship" id={`emergency_contacts.1.relationship`} type="text" register={register(`emergency_contacts.1.relationship` as any)} error={errors?.emergency_contacts?.[1]?.relationship as any} required={false} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Phone" id={`emergency_contacts.1.phone`} type="text" register={register(`emergency_contacts.1.phone` as any)} error={errors?.emergency_contacts?.[1]?.phone as any} />
+                    <InputField label="Phone" id={`emergency_contacts.1.phone`} type="text" register={register(`emergency_contacts.1.phone` as any)} error={errors?.emergency_contacts?.[1]?.phone as any} required={false} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <SelectBox id="emergency_contacts.1.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} error={errors?.emergency_contacts?.[1]?.type as any} />
+                    <SelectBox id="emergency_contacts.1.type" label="Contact Type" options={[{ value: "primary", label: "Primary" }, { value: "secondary", label: "Secondary" }]} control={control} error={errors?.emergency_contacts?.[1]?.type as any} isRequired={false} />
                   </div>
                   <div className="col-span-12 md:col-span-6">
-                    <InputField label="Email (Optional)" id={`emergency_contacts.1.email`} type="email" register={register(`emergency_contacts.1.email` as any)} error={errors?.emergency_contacts?.[1]?.email as any} />
+                    <InputField label="Email (Optional)" id={`emergency_contacts.1.email`} type="email" register={register(`emergency_contacts.1.email` as any)} error={errors?.emergency_contacts?.[1]?.email as any} required={false} />
                   </div>
                   <div className="col-span-12">
-                    <InputField label="Address (Optional)" id={`emergency_contacts.1.address`} isTextArea={true} register={register(`emergency_contacts.1.address` as any)} error={errors?.emergency_contacts?.[1]?.address as any} />
+                    <InputField label="Address (Optional)" id={`emergency_contacts.1.address`} isTextArea={true} register={register(`emergency_contacts.1.address` as any)} error={errors?.emergency_contacts?.[1]?.address as any} required={false} />
                   </div>
                 </div>
               </div>
@@ -647,19 +738,19 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     </button>
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} error={errors?.educations?.[index]?.institution as any} />
+                        <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} error={errors?.educations?.[index]?.institution as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} error={errors?.educations?.[index]?.degree as any} />
+                        <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} error={errors?.educations?.[index]?.degree as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">Start Date</label>
-                        <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} />
+                        <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} required={false} />
                         <ErrorMessage error={errors?.educations?.[index]?.start_date} />
                       </div>
                       <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">End Date</label>
-                        <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} />
+                        <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} required={false} />
                         <ErrorMessage error={errors?.educations?.[index]?.end_date} />
                       </div>
                     </div>
@@ -681,10 +772,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     </button>
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} error={errors?.experiences?.[index]?.company_name as any} />
+                        <InputField label="Company Name" id={`experiences.${index}.company_name`} type="text" register={register(`experiences.${index}.company_name` as any, { required: "Required" })} error={errors?.experiences?.[index]?.company_name as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} error={errors?.experiences?.[index]?.designation as any} />
+                        <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} error={errors?.experiences?.[index]?.designation as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6 col-span-6">
                         <label className="block text-sm font-medium mb-1">Start Date</label>
@@ -706,7 +797,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             </CustomTabPanel>
 
             {/* Salary & Increments Tab */}
-            <CustomTabPanel value={tabValue} index={5}>
+            {/* <CustomTabPanel value={tabValue} index={5}>
               <div className="mb-8 p-4 bg-primary-light rounded border border-primary-dark">
                 <h5 className="mb-4 text-lg font-bold">Current Salary</h5>
                 <div className="grid grid-cols-12 gap-4">
@@ -746,11 +837,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
               <button type="button" className="btn btn-outline-primary" onClick={() => appendIncrement({ date: "", new_role: "", new_salary: "", increment_type: "", tenure_months: 0 })}>
                 + Add Salary Increment
               </button>
-            </CustomTabPanel>
+            </CustomTabPanel> */}
 
             {/* Separation Tab */}
-            <CustomTabPanel value={tabValue} index={6}>
-              <div className="grid grid-cols-12 gap-5">
+            {/* <CustomTabPanel value={tabValue} index={6}>
+              <div className="grid grid-cols-12 gap-x-5 gap-y-3">
                 <div className="col-span-12 md:col-span-4">
                   <label className="block text-sm font-medium mb-1">Separation Date</label>
                   <input type="date" className="form-control w-full p-2 border rounded" {...register("separation_date")} />
@@ -763,10 +854,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Destination Details (Company/Role/Salary)" id="separation_destination" isTextArea={true} register={register("separation_destination")} error={errors.separation_destination} />
                 </div>
               </div>
-            </CustomTabPanel>
+            </CustomTabPanel> */}
 
             {/* Other Tab */}
-            <CustomTabPanel value={tabValue} index={7}>
+            {/* <CustomTabPanel value={tabValue} index={7}>
               <h5 className="mb-4 text-lg font-bold">Bank Accounts</h5>
               {bankFields.map((field, index) => (
                 <div key={field.id} className="border p-4 rounded mb-4 relative">
@@ -816,14 +907,19 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <InputField label="Country" id="passport.country" type="text" register={register("passport.country" as any)} />
                 </div>
               </div>
-            </CustomTabPanel>
+            </CustomTabPanel> */}
 
             <div className="p-4 border-t flex justify-end gap-3 mt-4">
               <button className="btn btn-danger" type="button" onClick={handleToggle}>
                 Cancel
               </button>
-              <button className="btn btn-primary" type="submit" disabled={isLoading}>
-                {isLoading ? "Saving..." : "Save Employee"}
+              <button
+                className="btn btn-primary px-8"
+                type="submit"
+                disabled={isLoading}
+                onClick={() => clearErrors()}
+              >
+                {isLoading || isSubmitting ? (editId ? "Updating..." : "Adding...") : (editId ? "Update Employee" : "Add Employee")}
               </button>
             </div>
           </form>

@@ -44,6 +44,7 @@ const AttendanceMainArea = () => {
             id: employee.user_id,
             name: employee.name,
             employeeImg: employee.avatar_url || "/assets/images/avatar/avatar.png", // Default image if not available
+            avatar_url: employee.avatar_url,
           };
 
           // Map each attendance record to date1, date2, etc.

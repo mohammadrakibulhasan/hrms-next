@@ -97,6 +97,7 @@ export interface IAdminLeave {
   days: number;
   reason: string;
   status: "Approved" | "Pending";
+  avatar_url?: string;
   adminImg?: StaticImageData;
   start_date?: string;
   end_date?: string;
@@ -226,7 +227,7 @@ export interface IPaylist {
   earlyLeaving?: string;
   bonusAllowance?: string;
   email: string;
-  joiningDate: string;
+  date_of_join: string;
   salaryMonthly: number;
   status: "Paid" | "Unpaid";
   employeeImg?: StaticImageData;
@@ -381,6 +382,7 @@ export interface IAdminAttendance {
   employeeId?: number;
   employeeImg?: string | StaticImageData;
   name: string;
+  avatar_url?: string;
   [key: string]: any; // Allow dynamic date keys like date1, date2, etc.
 }
 

@@ -9,7 +9,9 @@ const AdminStats = () => {
         totalEmployees: 0,
         newJoiners: 0,
         leavers: 0,
-        attendanceToday: 0
+        attendanceToday: 0,
+        onLeaveToday: 0,
+        absentToday: 0
     });
     const [loading, setLoading] = useState(true);
 
@@ -27,7 +29,7 @@ const AdminStats = () => {
 
                 const totalEmployees = users.length;
                 const newJoiners = users.filter(u => {
-                    const joinDate = u.joining_date ? new Date(u.joining_date) : null;
+                    const joinDate = u.date_of_join ? new Date(u.date_of_join) : null;
                     return joinDate && joinDate >= thirtyDaysAgo;
                 }).length;
 
@@ -35,29 +37,28 @@ const AdminStats = () => {
                 const leavers = users.filter(u => u.status === 'inactive' || (u.separation_date && new Date(u.separation_date) <= now)).length;
 
 
-                // Fetch Attendance for today's stats - relying on summary or calculating from daily records
-                // Ideally this should be a dashboard summary endpoint, but we can verify attendance count if available
+                // Fetch Attendance for today's stats
+                const attendanceResponse = await apiService.get("/tenant/attendance-dashboard");
                 let attendanceToday = 0;
-                try {
-                    const dateStr = new Date().toLocaleDateString('en-CA');
-                    // Note: A "get all daily attendance" endpoint would be better, but we might rely on dashboard summary API if existing
-                    const dashboardResponse = await apiService.get("/tenant/dashboard");
-                    if (dashboardResponse?.data?.on_leave_employees !== undefined) {
-                        // This is just mapping existing dashboard response as fallback
-                        // We might need a better endpoint for "Present Today"
-                    }
-                    // Mocking present count or using dashboard "Total Employee" - "On Leave" as rough proxy if actual data missing
-                    // But better to leave 0 or fetch from a dedicated report if essential. 
-                    // Let's use what we have from dashboard api for now to supplement
+                let onLeaveToday = 0;
+                let absentToday = 0;
 
-                    // Or check for "attendance summary" 
-                } catch (e) { console.error(e); }
+                if (attendanceResponse.success) {
+                    const counts = attendanceResponse.data.counts;
+                    attendanceToday = counts.total_present || 0;
+                    onLeaveToday = counts.total_leaves || 0;
+                    // Absent can be calculated or taken from counts if available
+                    // The API structure seems to have total_employee, total_present, total_leaves
+                    absentToday = counts.total_employee - attendanceToday - onLeaveToday;
+                }
 
                 setStats({
                     totalEmployees,
                     newJoiners,
                     leavers,
-                    attendanceToday
+                    attendanceToday,
+                    onLeaveToday,
+                    absentToday
                 });
 
             } catch (error) {
@@ -94,22 +95,39 @@ const AdminStats = () => {
             isIncrease: false,
         },
         // {
-        //     iconClass: "fa-regular fa-clock",
-        //     title: "Attendance",
+        //     iconClass: "fa-regular fa-user-check",
+        //     title: "Present Today",
         //     value: stats.attendanceToday,
-        //     description: "Present Today",
+        //     description: "Employees present",
         //     isIncrease: true,
+        //     colorClass: "text-green-500"
+        // },
+        // {
+        //     iconClass: "fa-regular fa-user-xmark",
+        //     title: "Absent Today",
+        //     value: stats.absentToday,
+        //     description: "Employees absent",
+        //     isIncrease: false,
+        //     colorClass: "text-red-500"
+        // },
+        // {
+        //     iconClass: "fa-regular fa-house-person-leave",
+        //     title: "On Leave",
+        //     value: stats.onLeaveToday,
+        //     description: "Approved leaves",
+        //     isIncrease: true,
+        //     colorClass: "text-blue-500"
         // }
     ];
 
     return (
-        <>
+        <div className="col-span-12 grid grid-cols-12 gap-x-5 mb-6">
             {cardsData.map((card, index) => (
                 <div key={index} className="col-span-12 sm:col-span-6 xxl:col-span-4">
                     <SummarySingleCard {...card} />
                 </div>
             ))}
-        </>
+        </div>
     );
 };
 

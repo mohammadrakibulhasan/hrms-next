@@ -21,6 +21,7 @@ import { useAttendanceHook } from "@/hooks/use-condition-class";
 import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
 import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
 import { dateKeys } from "@/data/hrm/admin-attendance-data";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 interface AdminAttendanceTableProps {
   data: IAdminAttendance[];
@@ -98,6 +99,7 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
+                        console.table(row);
                         // Use map to loop through date keys and render the cells
                         return (
                           <TableRow
@@ -109,18 +111,18 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="me-2.5 avatar-img"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
                                 >
                                   <Image
                                     className=" border-circle"
-                                    src={row?.employeeImg}
+                                    src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
                                     alt="User Image"
                                     width={40}
                                     height={40}
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
                                   className="avatar-name"
                                 >
                                   {row?.name}

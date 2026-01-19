@@ -15,10 +15,13 @@ import AdminStats from "./AdminStats";
 import AdminCharts from "./AdminCharts";
 import HRReminders from "./HRReminders";
 
+import ManagerDashboardStats from "./ManagerDashboardStats";
+
 const HomeMainArea = () => {
   const { checkPermission, hasAnyRole } = usePermission();
 
-  const isRestrictedUser = hasAnyRole(['Employee', 'Line Manager','HR']);
+  const isRestrictedUser = hasAnyRole(['Employee']);
+  const isManager = hasAnyRole(['Line Manager']);
 
   return (
     <>
@@ -29,15 +32,18 @@ const HomeMainArea = () => {
             <>
               {/* Admin / HR Dashboard */}
               <AdminStats />
+              <ManagerDashboardStats />
+              {!isManager && (
+                <div className="col-span-6">
+                  <AdminCharts />
+                </div>
+              )}
+              <div className={`${isManager ? 'col-span-12' : 'col-span-6'}`}>
+                <HRReminders />
+              </div>
               <div className="col-span-12">
                 {/* Add more charts here like Attendance Trends if available */}
                 <CalanderSection />
-              </div>
-              <div className="col-span-6">
-                <AdminCharts />
-              </div>
-              <div className="col-span-6">
-                <HRReminders />
               </div>
               <div className="col-span-12">
                 <AnnouncementTable />

@@ -50,12 +50,20 @@ const AdminCharts = () => {
     const chartOptions: ApexCharts.ApexOptions = {
         chart: {
             type: 'pie',
-            fontFamily: "'Inter', sans-serif",
+            fontFamily: 'inherit',
+            foreColor: 'inherit',
         },
         labels: deptLabels,
         colors: ['#4F46E5', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'],
         legend: {
-            position: 'bottom'
+            position: 'bottom',
+            fontSize: 'inherit',
+            fontFamily: 'inherit',
+            fontWeight: 'inherit',
+            labels: {
+                colors: 'inherit',
+                useSeriesColors: false
+            }
         },
         dataLabels: {
             enabled: true

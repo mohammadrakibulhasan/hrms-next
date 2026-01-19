@@ -11,6 +11,7 @@ import { usePermission } from "@/hooks/usePermission";
 
 const EmployeeMainArea = () => {
   const [employees, setEmployees] = useState<IEmployee[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null);

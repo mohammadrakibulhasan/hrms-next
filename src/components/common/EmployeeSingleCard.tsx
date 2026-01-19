@@ -4,15 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { usePermission } from "@/hooks/usePermission";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 interface propsType {
   employee: IEmployee;
   onEdit?: (id: number | undefined) => void;
 }
 
+
 const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
+  // console.log(employee.avatar_url)
+
   const { checkPermission } = usePermission();
-  const canEditEmployee = checkPermission('edit users');
+  const canEditEmployee = checkPermission('edit user profiles');
   return (
     <>
       <div className="col-span-12 md:col-span-6 xl:col-span-4 xxl:col-span-3">
@@ -21,9 +25,11 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
             <div className="employee__thumb mb-[15px] flex justify-center">
               <Link href={`/hrm/employee-profile/${employee.id}`}>
                 <div className="w-[100px] h-[100px] rounded-full overflow-hidden border-2 border-primary">
-                  <img
-                    src={typeof employee.image === 'string' ? employee.image : (employee.image?.src || "/assets/images/avatar/avatar.png")}
-                    alt={employee.name}
+                  <Image
+                    src={getImageUrl(employee?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                    alt={`${employee.name}'s avatar`}
+                    width={100}
+                    height={100}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";

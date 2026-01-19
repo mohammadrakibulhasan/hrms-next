@@ -23,6 +23,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
@@ -54,6 +55,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
       leaveDuration: `${item.start_date ? new Date(item.start_date).toLocaleDateString() : ""} - ${item.end_date ? new Date(item.end_date).toLocaleDateString() : ""}`,
       days: item.total_days || item.days || 0,
+      avatar_url: item.employee?.avatar_url || item.avatar_url,
       adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
       status: item.status
     }));
@@ -155,20 +157,20 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.user?.id}`}
                                 >
                                   <Image
                                     className="img-48 border-circle"
                                     width={48}
                                     height={48}
-                                    src={row?.adminImg}
+                                    src={getImageUrl(row?.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
                                     alt="User Image"
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.user?.id}`}
                                 >
-                                  {row?.user.name}
+                                  {row?.user?.name}
                                 </Link>
                               </span>
                             </TableCell>

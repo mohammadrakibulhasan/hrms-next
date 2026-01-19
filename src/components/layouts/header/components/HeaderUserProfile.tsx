@@ -6,6 +6,7 @@ import UserIcon from '@/svg/header-svg/Profile/UserIcon';
 import AddAccountIcon from '@/svg/header-svg/Profile/AddAccountIcon';
 import LogOut from '@/svg/header-svg/Profile/LogOut';
 import { useAuth } from '@/contexts/AuthContext';
+import { getImageUrl } from '@/lib/utils/imageUrl';
 //types
 type TUserProps = {
   handleShowUserDrowdown: () => void;
@@ -28,8 +29,15 @@ const HeaderUserProfile = ({
         {/* Clickable profile icon */}
         <Link id="userportfolio" href="#" onClick={handleShowUserDrowdown}>
           <div className="user__portfolio">
-            <div className="user__portfolio-thumb">
-              <Image src={avatarImg} alt="img not found" />
+            <div className="user__portfolio-thumb w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 shadow-sm shrink-0">
+              <Image
+                src={getImageUrl(user?.avatar_url) || avatarImg}
+                alt={user?.name || 'User'}
+                width={40}
+                height={40}
+                priority
+                className="w-full h-full object-cover transition-transform group-hover:scale-110"
+              />
             </div>
             <div className="user__content">
               <h5>{typeof user?.name === 'object' ? ((user.name as any).name || 'User') : (user?.name || 'User')}</h5>

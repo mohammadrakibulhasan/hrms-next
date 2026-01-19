@@ -22,6 +22,14 @@ div.apexcharts-tooltip.apexcharts-theme-light .apexcharts-tooltip-title {
 }
 div.apexcharts-legend {
 	@apply flex overflow-hidden py-0 px-2.5;
+	.apexcharts-legend-series{
+		@apply gap-2;
+	}
+	.apexcharts-legend-text {
+		@apply text-body dark:text-body-dark !important;
+		font-size: 14px !important;
+		font-family: var(--inter) !important;
+	}
 }
 .apexcharts-theme-light .apexcharts-menu-item:hover {
 	@apply text-primary dark:text-primary-dark;

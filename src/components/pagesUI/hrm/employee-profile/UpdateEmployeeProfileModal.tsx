@@ -12,6 +12,7 @@ import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { toast } from "sonner";
 import { employeestatePropsType } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const UpdateEmployeeProfileModal = ({
   open,
@@ -23,6 +24,7 @@ const UpdateEmployeeProfileModal = ({
   refetch
 }: employeestatePropsType & { departments?: any[], designations?: any[], employeeId?: number, refetch?: () => void }) => {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
   );
@@ -31,6 +33,7 @@ const UpdateEmployeeProfileModal = ({
   );
   const [selectAnniversaryDate, setSelectAnniversaryDate] = useState<Date | null>(null);
   const [selectWorkAnniversary, setSelectWorkAnniversary] = useState<Date | null>(null);
+  const [loading, setLoading] = useState(false);
 
   // Transform API data to SelectBox format
   const departmentOptions = departments?.map(dept => ({
@@ -43,7 +46,7 @@ const UpdateEmployeeProfileModal = ({
     label: desig.name || desig.label || desig.description
   })) || [];
 
-  const { register, handleSubmit, control, reset, setError, clearErrors, getValues, formState: { errors } } =
+  const { register, handleSubmit, control, reset, setError, clearErrors, getValues, formState: { errors, isSubmitting } } =
     useForm<IEmployeeProfileDetails>({
       defaultValues: {
         first_name: data?.first_name || '',
@@ -68,14 +71,15 @@ const UpdateEmployeeProfileModal = ({
 
   // Initialize date pickers with user data
   React.useEffect(() => {
-    if (data?.dob || data?.birthday) {
-      setSelectDateOfBirth(new Date(data.dob || data.birthday));
+    if (data?.birthday) {
+      setSelectDateOfBirth(new Date(data.birthday));
     }
-    if (data?.joining_date || data?.date_of_join) {
-      setSelectStartDate(new Date(data.joining_date || data.date_of_join));
+    if (data?.date_of_join) {
+      setSelectStartDate(new Date(data.date_of_join));
     }
-    if (data?.avatar_url || data?.image) {
-      setUploadedImage(data.avatar_url || data.image);
+    const avatar = data?.avatar_url || data?.image || data?.avatar;
+    if (avatar) {
+      setUploadedImage(getImageUrl(avatar as string));
     }
     if (data?.marriage_anniversary) {
       setSelectAnniversaryDate(new Date(data.marriage_anniversary));
@@ -88,6 +92,7 @@ const UpdateEmployeeProfileModal = ({
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
+      setImageFile(file);
       const reader = new FileReader();
       reader.onload = () => {
         if (reader.readyState === 2) {
@@ -99,37 +104,57 @@ const UpdateEmployeeProfileModal = ({
   };
 
   const onSubmit = async (formData: any) => {
+    // Clear all previous errors (both client and server)
     clearErrors();
+    setLoading(true);
 
     try {
-      const payloadPath = {
-        ...formData,
-        dob: selectDateOfBirth ? selectDateOfBirth.toISOString().split('T')[0] : null,
-        joining_date: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
-        date_of_join: selectStartDate ? selectStartDate.toISOString().split('T')[0] : null,
-        marriage_anniversary: selectAnniversaryDate ? selectAnniversaryDate.toISOString().split('T')[0] : null,
-        work_anniversary: selectWorkAnniversary ? selectWorkAnniversary.toISOString().split('T')[0] : null,
-      };
+      const data = new FormData();
+      data.append('_method', 'PUT');
 
-      await apiService.put(`/tenant/users/${employeeId}`, payloadPath);
+      // Append all regular fields
+      Object.keys(formData).forEach(key => {
+        if (formData[key] !== undefined && formData[key] !== null && formData[key] !== "") {
+          data.append(key, formData[key]);
+        }
+      });
 
-      toast.success("Profile updated successfully!");
-      if (refetch) refetch();
-      setOpen(false);
+      // Handle dates specifically
+      if (selectDateOfBirth) {
+        data.append('birthday', selectDateOfBirth.toISOString().split('T')[0]);
+      }
+      if (selectStartDate) {
+        data.append('date_of_join', selectStartDate.toISOString().split('T')[0]);
+      }
+      if (selectAnniversaryDate) {
+        data.append('marriage_anniversary', selectAnniversaryDate.toISOString().split('T')[0]);
+      }
+      if (imageFile) {
+        data.append('avatar_url', imageFile);
+      }
+
+      const response = await apiService.post(`/tenant/users/${employeeId}`, data);
+
+      if (response) {
+        toast.success("Profile updated successfully!");
+        if (refetch) refetch();
+        setOpen(false);
+      }
     } catch (error: any) {
       console.error('Error updating profile:', error);
       let errorMessage = error?.message || 'Failed to update profile';
 
       if (error?.response?.data?.errors) {
-        // Handle validation errors
+        // Handle validation errors from backend
         Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
-          // Map backend field names to frontend if they differ
           let formField = field;
-          if (field === 'date_of_join') formField = 'joining_date';
+          // Map backend field names to frontend if they differ
+          if (field === 'date_of_join' || field === 'joining_date') formField = 'date_of_join';
+          if (field === 'birthday' || field === 'dob') formField = 'birthday';
+          if (field === 'department' || field === 'department_id') formField = 'department_id';
+          if (field === 'designation' || field === 'designation_id') formField = 'designation_id';
+          if (field === 'avatar' || field === 'avatar_url') formField = 'avatar_url';
 
-          // Even if the field isn't in this specific form, we call setError
-          // This ensures that if the field IS added later, it will work.
-          // For now, it also helps us track that we are processing them.
           setError(formField as any, {
             type: 'server',
             message: Array.isArray(messages) ? messages.join(', ') : String(messages)
@@ -139,6 +164,8 @@ const UpdateEmployeeProfileModal = ({
       }
 
       toast.error(errorMessage);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -156,19 +183,18 @@ const UpdateEmployeeProfileModal = ({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="card__wrapper">
             <div className="col-span-12">
-              <div className="employee__profile-chnage text-center mb-6">
-                <div className="employee__profile-preview inline-block relative">
+              <div className="employee__profile-change flex flex-col items-center justify-center p-4 mb-6">
+                <div className="employee__profile-preview relative group cursor-pointer" onClick={() => document.getElementById('imageUpload')?.click()}>
                   <div
-                    className="employee__profile-preview-box w-32 h-32 rounded-full border-2 border-primary overflow-hidden"
+                    className="employee__profile-preview-box w-32 h-32 rounded-full border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden shrink-0 transition-transform group-hover:scale-[1.02]"
                     id="imagePreview"
                     style={{
-                      backgroundImage: `url(${uploadedImage || "/assets/images/avatar/avatar.png"
-                        })`,
+                      backgroundImage: `url(${uploadedImage || "/assets/images/avatar/avatar.png"})`,
                       backgroundSize: 'cover',
                       backgroundPosition: 'center'
                     }}
                   ></div>
-                  <div className="employee__profile-edit absolute bottom-0 right-0">
+                  <div className="employee__profile-edit absolute bottom-1 right-1 bg-primary text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg border-2 border-white group-hover:bg-primary-dark transition-all">
                     <input
                       type="file"
                       id="imageUpload"
@@ -176,14 +202,14 @@ const UpdateEmployeeProfileModal = ({
                       onChange={handleImageUpload}
                       className="hidden"
                     />
-                    <label htmlFor="imageUpload" className="bg-primary text-white p-2 rounded-full cursor-pointer">
-                      <i className="fa-solid fa-camera"></i>
-                    </label>
+                    <i className="fa-solid fa-camera text-sm"></i>
                   </div>
                 </div>
+                <p className="mt-3 text-[13px] font-semibold text-gray-700">Change Profile Picture</p>
+                <ErrorMessage error={errors.avatar_url} />
               </div>
             </div>
-            <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
+            <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-3">
               <div className="col-span-12 md:col-span-6 ">
                 <InputField
                   label="First Name"
@@ -208,12 +234,12 @@ const UpdateEmployeeProfileModal = ({
               <div className="col-span-12 md:col-span-6">
                 <FormLabel
                   label="Date Of Birth"
-                  id="dob"
+                  id="birthday"
                   optional
                 />
                 <div className="datepicker-style">
                   <DatePicker
-                    id="dob"
+                    id="birthday"
                     selected={selectDateOfBirth}
                     onChange={(date) => setSelectDateOfBirth(date)}
                     showYearDropdown
@@ -228,8 +254,8 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                     required={false}
                   />
-                  <ErrorMessage error={errors.dob} />
                 </div>
+                <ErrorMessage error={errors.birthday} />
               </div>
 
               <div className="col-span-12 md:col-span-6">
@@ -255,12 +281,12 @@ const UpdateEmployeeProfileModal = ({
               <div className="col-span-12 md:col-span-6">
                 <FormLabel
                   label="Joining Date"
-                  id="joining_date"
+                  id="date_of_join"
                   optional
                 />
                 <div className="datepicker-style">
                   <DatePicker
-                    id="joining_date"
+                    id="date_of_join"
                     selected={selectStartDate}
                     onChange={(date) => setSelectStartDate(date)}
                     showYearDropdown
@@ -275,8 +301,8 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                     required={false}
                   />
-                  <ErrorMessage error={errors.joining_date} />
                 </div>
+                <ErrorMessage error={errors.date_of_join} />
               </div>
               <div className="col-span-12 md:col-span-6">
                 <InputField
@@ -295,6 +321,7 @@ const UpdateEmployeeProfileModal = ({
                   type="text"
                   register={register("official_email")}
                   required={false}
+                  error={errors.official_email as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -324,6 +351,7 @@ const UpdateEmployeeProfileModal = ({
                   type="text"
                   register={register("phone_alternate")}
                   required={false}
+                  error={errors.phone_alternate as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -333,6 +361,7 @@ const UpdateEmployeeProfileModal = ({
                   type="text"
                   register={register("blood_group" as any)}
                   required={false}
+                  error={errors.blood_group as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -342,6 +371,7 @@ const UpdateEmployeeProfileModal = ({
                   options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]}
                   control={control}
                   isRequired={false}
+                  error={errors.marital_status as any}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -361,8 +391,9 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                   />
                 </div>
+                <ErrorMessage error={errors.marriage_anniversary} />
               </div>
-              <div className="col-span-12 md:col-span-6">
+              {/* <div className="col-span-12 md:col-span-6">
                 <FormLabel label="Work Anniversary" id="work_anniversary" optional />
                 <div className="datepicker-style">
                   <DatePicker
@@ -379,7 +410,7 @@ const UpdateEmployeeProfileModal = ({
                     className="w-full"
                   />
                 </div>
-              </div>
+              </div> */}
               <div className="col-span-12 md:col-span-6">
                 <InputField
                   label="Personality (16Personalities Link)"
@@ -387,6 +418,7 @@ const UpdateEmployeeProfileModal = ({
                   type="text"
                   register={register("personality_type")}
                   required={false}
+                  error={errors.personality_type as any}
                 />
               </div>
               <div className="col-span-12 text-center">
@@ -421,8 +453,13 @@ const UpdateEmployeeProfileModal = ({
               </div>
             </div>
             <div className="submit__btn text-center mt-[20px]">
-              <button className="btn btn-primary" type="submit">
-                Submit
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={loading || isSubmitting}
+                onClick={() => clearErrors()}
+              >
+                {loading || isSubmitting ? "Updating..." : "Submit"}
               </button>
             </div>
           </div>
