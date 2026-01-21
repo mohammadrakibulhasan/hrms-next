@@ -1,9 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
-import signInImg from '../../../../../public/assets/images/sign/sign-in.png';
-import logoSvg from '../../../../../public/assets/images/logo/logo.svg';
-import logoWhite from '../../../../../public/assets/images/logo/logo-white.svg';
 import SignInCoverForm from '@/form/auth/SignIn/cover-form';
 import SocialLinks from '@/components/SocialLinks/SocialLinks';
 
@@ -17,7 +14,7 @@ const SignInCoverPage = () => {
           <div className="hidden md:flex col-span-6 lg:col-span-7 p-0">
             <div className="authentication-image flex justify-center items-center">
               <Image
-                src={signInImg}
+                src='/assets/images/sign/sign-in.png'
                 style={{ width: 'auto', height: 'auto' }}
                 priority
                 alt="image"
@@ -30,14 +27,14 @@ const SignInCoverPage = () => {
                 <Link href="#" className="authentication-logo logo-black">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src={logoSvg}
+                    src='/assets/images/logo/logo.svg'
                     alt="logo"
                   />
                 </Link>
                 <Link href="#" className="authentication-logo logo-white">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src={logoWhite}
+                    src='/assets/images/logo/logo-white.svg'
                     alt="logo"
                   />
                 </Link>
