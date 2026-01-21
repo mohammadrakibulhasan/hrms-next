@@ -106,7 +106,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       type="text"
                       required={false}
                       register={register(`experiences.${index}.company_name` as const)}
-                      error={errors.experiences?.[index]?.company_name as any}
+                      error={(errors.experiences as any)?.[index]?.company_name}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -116,7 +116,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       type="text"
                       required={false}
                       register={register(`experiences.${index}.designation` as const)}
-                      error={errors.experiences?.[index]?.designation as any}
+                      error={(errors.experiences as any)?.[index]?.designation}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -126,7 +126,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       type="date"
                       required={false}
                       register={register(`experiences.${index}.start_date` as const)}
-                      error={errors.experiences?.[index]?.start_date as any}
+                      error={(errors.experiences as any)?.[index]?.start_date}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -136,7 +136,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       type="date"
                       required={false}
                       register={register(`experiences.${index}.end_date` as const)}
-                      error={errors.experiences?.[index]?.end_date as any}
+                      error={(errors.experiences as any)?.[index]?.end_date}
                     />
                   </div>
                 </div>

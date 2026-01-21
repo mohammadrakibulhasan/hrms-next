@@ -137,13 +137,13 @@ const DashBoardSidebar = () => {
             foundThirdLayerId = null; // Reset third-level ID
           } else if (item.subItems) {
             // Check within subItems recursively for the second layer
-            item.subItems.forEach((subItem, subItemIndex) => {
+            item.subItems.forEach((subItem: any, subItemIndex: number) => {
               if (subItem.link === pathName) {
                 foundFirstLayerId = item.id; // First Layer ID
                 foundSecondLayerId = subItemIndex; // Second Layer ID
                 foundThirdLayerId = null; // Reset third-level ID
               } else if (subItem.subItems) {
-                subItem.subItems.forEach((thirdSubMenu, thirdSubIndex) => {
+                subItem.subItems.forEach((thirdSubMenu: any, thirdSubIndex: number) => {
                   if (thirdSubMenu.link === pathName) {
                     foundFirstLayerId = item.id; // First Layer ID
                     foundSecondLayerId = subItemIndex; // Second Layer ID
@@ -241,7 +241,7 @@ const DashBoardSidebar = () => {
                             display: linkId === item.id ? 'block' : 'none',
                           }}
                         >
-                          {item.subItems.map((subOne, index) => (
+                          {item.subItems.map((subOne: any, index: number) => (
                             <li
                               key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
                               className={`slide has-sub ${linkIdTwo === index ? 'open' : ''
@@ -266,7 +266,7 @@ const DashBoardSidebar = () => {
                                       linkIdTwo === index ? 'block' : 'none',
                                   }}
                                 >
-                                  {subOne.subItems.map((subTwo, subIndex) => (
+                                  {subOne.subItems.map((subTwo: any, subIndex: number) => (
                                     <li
                                       key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
                                       className={`slide has-sub ${linkIdThree === subIndex ? 'open' : ''
@@ -298,7 +298,7 @@ const DashBoardSidebar = () => {
                                           }}
                                         >
                                           {subTwo.subItems.map(
-                                            (subThree, subThreeIndex) => (
+                                            (subThree: any, subThreeIndex: number) => (
                                               <li
                                                 key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}-sub3-${subThreeIndex}`}
                                                 className={`slide ${subThree.subItems

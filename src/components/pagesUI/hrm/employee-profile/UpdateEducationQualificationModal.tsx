@@ -107,7 +107,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       type="text"
                       required={false}
                       register={register(`educations.${index}.institution` as const)}
-                      error={errors.educations?.[index]?.institution as any}
+                      error={(errors.educations as any)?.[index]?.institution}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -117,7 +117,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       type="text"
                       required={false}
                       register={register(`educations.${index}.degree` as const)}
-                      error={errors.educations?.[index]?.degree as any}
+                      error={(errors.educations as any)?.[index]?.degree}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -127,7 +127,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       type="date"
                       required={false}
                       register={register(`educations.${index}.start_date` as const)}
-                      error={errors.educations?.[index]?.start_date as any}
+                      error={(errors.educations as any)?.[index]?.start_date}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -137,7 +137,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       type="date"
                       required={false}
                       register={register(`educations.${index}.end_date` as const)}
-                      error={errors.educations?.[index]?.end_date as any}
+                      error={(errors.educations as any)?.[index]?.end_date}
                     />
                   </div>
                 </div>

@@ -33,21 +33,31 @@ const ClientSingleCard = ({ item }: propsType) => {
                 <p>{item.position}</p>
               </div>
               <div className="common-social mb-[20px]">
-                <Link href={item.socialLinks.facebook} target="_blank">
-                  <i className="fa-brands fa-facebook-f"></i>
-                </Link>
-                <Link href={item.socialLinks.twitter} target="_blank">
-                  <i className="fa-brands fa-x-twitter"></i>
-                </Link>
-                <Link href={item.socialLinks.linkedin} target="_blank">
-                  <i className="fa-brands fa-linkedin-in"></i>
-                </Link>
-                <Link href={item.socialLinks.youtube} target="_blank">
-                  <i className="fa-brands fa-youtube"></i>
-                </Link>
-                <Link href={item.socialLinks.website} target="_blank">
-                  <i className="fa-thin fa-globe"></i>
-                </Link>
+                {item.socialLinks?.facebook && (
+                  <Link href={item.socialLinks.facebook} target="_blank">
+                    <i className="fa-brands fa-facebook-f"></i>
+                  </Link>
+                )}
+                {item.socialLinks?.twitter && (
+                  <Link href={item.socialLinks.twitter} target="_blank">
+                    <i className="fa-brands fa-x-twitter"></i>
+                  </Link>
+                )}
+                {item.socialLinks?.linkedin && (
+                  <Link href={item.socialLinks.linkedin} target="_blank">
+                    <i className="fa-brands fa-linkedin-in"></i>
+                  </Link>
+                )}
+                {item.socialLinks?.youtube && (
+                  <Link href={item.socialLinks.youtube} target="_blank">
+                    <i className="fa-brands fa-youtube"></i>
+                  </Link>
+                )}
+                {item.socialLinks?.website && (
+                  <Link href={item.socialLinks.website} target="_blank">
+                    <i className="fa-thin fa-globe"></i>
+                  </Link>
+                )}
               </div>
               <div className="client__btn">
                 <div className="flex items-center justify-center gap-[15px]">

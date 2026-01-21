@@ -2,63 +2,49 @@ import { IDesignationsData } from "@/interface/common.interface";
 
 export const designationsData: IDesignationsData[] = [
   {
-    designation: "Chief Information Officer",
-    department: "Information Technology Department",
+    name: "Chief Information Officer",
   },
   {
-    designation: "Chief Technology Officer",
-    department: "Technology Department",
+    name: "Chief Technology Officer",
   },
   {
-    designation: "Information Security Analyst",
-    department: "Security Department",
+    name: "Information Security Analyst",
   },
   {
-    designation: "Network Administrator",
-    department: "Network Operations Department",
+    name: "Network Administrator",
   },
   {
-    designation: "Systems Administrator",
-    department: "Systems Administration Department",
+    name: "Systems Administrator",
   },
   {
-    designation: "Database Administrator",
-    department: "Database Management Department",
+    name: "Database Administrator",
   },
   {
-    designation: "Software Engineer",
-    department: "Software Development Department",
+    name: "Software Engineer",
   },
   {
-    designation: "Web Developer",
-    department: "Web Development Department",
+    name: "Web Developer",
   },
   {
-    designation: "IT Project Manager",
-    department: "Project Management Office",
+    name: "IT Project Manager",
   },
   {
-    designation: "IT Support Specialist",
-    department: "IT Support Department",
+    name: "IT Support Specialist",
   },
   {
-    designation: "IT Consultant",
-    department: "Consulting Department",
+    name: "IT Consultant",
   },
   {
-    designation: "IT Auditor",
-    department: "Audit Department",
+    name: "IT Auditor",
   },
   {
-    designation: "Business Intelligence Analyst",
-    department: "Business Intelligence Department",
+    name: "Business Intelligence Analyst",
   },
   {
-    designation: "Cloud Solutions Architect",
-    department: "Cloud Services Department",
+    name: "Cloud Solutions Architect",
   },
   {
-    designation: "Data Scientist",
-    department: "Analytics Department",
+    name: "Data Scientist",
   },
 ];
+
