@@ -208,13 +208,21 @@ export const employeeDesignationData: ISelectorOption[] = [
 ];
 
 export const genderData: ISelectorOption[] = [
-  { value: "Male", label: "Male" },
-  { value: "Female", label: "Female" },
-  { value: "Others", label: "Others" },
+  { value: "male", label: "Male" },
+  { value: "female", label: "Female" },
+  { value: "others", label: "Others" },
 ];
 export const yearData: ISelectorOption[] = [
   { value: "2024", label: "2024" },
   { value: "2022", label: "2022" },
   { value: "2021", label: "2021" },
   { value: "2020", label: "2020" },
+];
+
+// Holiday Type Dropdown Data
+export const holidayTypes: ISelectorOption[] = [
+  { value: "government", label: "Government" },
+  { value: "religious", label: "Religious" },
+  { value: "national", label: "National" },
+  { value: "company", label: "Company" },
 ];

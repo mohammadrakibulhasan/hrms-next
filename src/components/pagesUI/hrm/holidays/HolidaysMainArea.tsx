@@ -5,9 +5,21 @@ import DesignationsTable from "../designations/DesignationsTable";
 import AddNewDesignationModal from "../designations/AddNewDesignationModal";
 import HolidayTable from "./HolidayTable";
 import AddNewHoliday from "./AddNewHoliday";
+import { usePermission } from "@/hooks/usePermission";
 
 const HolidaysMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { checkPermission } = usePermission();
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const canCreateHoliday = checkPermission('create holidays');
+  const canEditHoliday = checkPermission('edit holidays');
+  const canDeleteHoliday = checkPermission('delete holidays');
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -23,19 +35,27 @@ const HolidaysMainArea = () => {
             </ol>
           </nav>
           <div className="breadcrumb__btn">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Add Holidays
-            </button>
+            {canCreateHoliday && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setModalOpen(true)}
+              >
+                Add Holidays
+              </button>
+            )}
           </div>
         </div>
         {/* table */}
-        <HolidayTable />
+        <HolidayTable refreshKey={refreshKey} canEditHoliday={canEditHoliday} canDeleteHoliday={canDeleteHoliday} />
 
-        {modalOpen && <AddNewHoliday open={modalOpen} setOpen={setModalOpen} />}
+        {modalOpen && (
+          <AddNewHoliday
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={handleRefresh}
+          />
+        )}
       </div>
     </>
   );

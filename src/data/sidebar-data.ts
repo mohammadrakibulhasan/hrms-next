@@ -10,18 +10,21 @@ const sidebarData: SidebarCategory[] = [
         label: 'Dashboards',
         icon: 'icon-house',
         link: '/',
+        permissions: ['view dashboards'],
       },
       {
         id: 2,
         label: 'My Profile',
         icon: 'icon-user',
         link: '/my-profile',
+        permissions: ['view my profile'],
       },
       {
         id: 3,
         label: 'Announcement',
         icon: 'icon-announcement',
         link: '/announcement',
+        permissions: ['view announcements'],
       },
     ],
   },
@@ -34,27 +37,40 @@ const sidebarData: SidebarCategory[] = [
         label: 'My Attandance',
         icon: 'icon-table-list',
         link: '/my-attandance',
+        permissions: ['view own attendance'],
       },
       {
         id: 5,
         label: 'Admin Attandance',
         icon: 'icon-table-list',
         link: '/admin-attandance',
+        permissions: ['view attendance'],
       },
       {
         id: 6,
         label: 'My Leaves',
         icon: 'icon-house-person-leave',
         link: '/my-leaves',
+        permissions: ['view own leave'],
       },
       {
         id: 7,
         label: 'Admin Leaves',
         icon: 'icon-house-person-leave',
         link: '/admin-leaves',
+        permissions: ['view leave'],
+      },
+      {
+        id: 7.5,
+        label: 'Leave Balance',
+        icon: 'icon-file',
+        link: '/admin-leave-balance',
+        permissions: ['view leave'],
       },
     ],
   },
+
+
   {
     id: 3,
     category: 'Events & Holidays',
@@ -64,13 +80,14 @@ const sidebarData: SidebarCategory[] = [
         label: 'Holidays',
         icon: 'icon-umbrella-beach',
         link: '/holidays',
+        permissions: ['view holidays'],
       },
-      {
-        id: 9,
-        label: 'Events',
-        icon: 'icon-event',
-        link: '/events',
-      },
+      // {
+      //   id: 9,
+      //   label: 'Events',
+      //   icon: 'icon-event',
+      //   link: '/events',
+      // },
     ],
   },
   {
@@ -82,6 +99,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Calendar',
         icon: 'icon-calendar',
         link: '/calendar',
+        permissions: ['view dashboard'],
       },
     ],
   },
@@ -97,15 +115,17 @@ const sidebarData: SidebarCategory[] = [
           {
             label: 'Departments',
             link: '/company/departments',
+            permissions: ['view departments'],
           },
           {
             label: 'Designations',
             link: '/company/designations',
+            permissions: ['view designations'],
           },
-          {
-            label: 'Privacy and Policy',
-            link: '/company/privacy-and-policy',
-          },
+          // {
+          //   label: 'Privacy and Policy',
+          //   link: '/company/privacy-and-policy',
+          // },
         ],
       },
       {
@@ -113,6 +133,20 @@ const sidebarData: SidebarCategory[] = [
         label: 'Employees',
         icon: 'icon-users',
         link: '/employees',
+        permissions: ['view users'],
+      },
+    ],
+  },
+  {
+    id: 5,
+    category: 'Administration',
+    items: [
+      {
+        id: 13,
+        label: 'Roles & Permissions',
+        icon: 'icon-security-user', // Assuming this icon exists or use a generic one like 'icon-settings'
+        link: '/administration/roles-permissions',
+        permissions: ['view roles', 'manage permissions'],
       },
     ],
   },

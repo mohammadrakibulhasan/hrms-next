@@ -1,14 +1,58 @@
 "use client"
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import FullCalendar from "@fullcalendar/react";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import AddEventModal from "./AddEventModal";
+import { apiService } from "@/services/apiService";
 
 const CalendarMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [events, setEvents] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchHolidays = async () => {
+      try {
+        const response = await apiService.get("/tenant/holidays");
+        let fetchedEvents: any[] = [];
+
+        if (response && Array.isArray(response.data)) {
+          fetchedEvents = response.data.map((holiday: any) => ({
+            title: holiday.title || holiday.holidayName,
+            start: holiday.date,
+            allDay: true,
+            backgroundColor: "#dc3545", // Red for holidays
+            borderColor: "#dc3545",
+          }));
+        }
+
+        // Add Friday and Saturday as weekend (background color)
+        const weekendEvents = [
+          {
+            daysOfWeek: [5, 6], // Friday, Saturday
+            display: "background",
+            color: "#dc3545", // Light red background for weekends
+            allDay: true
+          }
+        ];
+
+        setEvents([...fetchedEvents, ...weekendEvents]);
+      } catch (error) {
+        console.error("Failed to fetch holidays for calendar:", error);
+        // Even on error, show weekends
+        setEvents([{
+          daysOfWeek: [5, 6],
+          display: "background",
+          color: "#dc3545",
+          allDay: true
+        }]);
+      }
+    };
+
+    fetchHolidays();
+  }, []);
 
   return (
     <>
@@ -16,10 +60,10 @@ const CalendarMainArea = () => {
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Calendar" subTitle="Home" />
         <div className="grid grid-cols-12">
-          <div className="col-span-12 flex mb-5 justify-end text-end">
+          {/* <div className="col-span-12 flex mb-5 justify-end text-end">
             <button type="button" onClick={() => setModalOpen(true)} className="btn btn-primary">Add
               New Event</button>
-          </div>
+          </div> */}
           <div className="col-span-12">
             <div className="card__wrapper">
               <FullCalendar
@@ -30,24 +74,13 @@ const CalendarMainArea = () => {
                   center: 'title',
                   right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
                 }}
-                initialDate="2024-05-12"
                 navLinks={true}
-                businessHours={true}
+                businessHours={{
+                  daysOfWeek: [0, 1, 2, 3, 4], // Sunday - Thursday
+                }}
                 editable={true}
                 selectable={true}
-                events={[
-                  {
-                    title: 'Event 1',
-                    start: '2024-05-01'
-                  },
-                  {
-                    start: '2024-05-06',
-                    end: '2024-05-08',
-                    overlap: false,
-                    display: 'background',
-                    color: '#FFB200'
-                  }
-                ]}
+                events={events}
               />
             </div>
           </div>

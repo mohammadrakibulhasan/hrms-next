@@ -10,24 +10,49 @@ import DatePicker from "react-datepicker";
 import { statePropsType } from "@/interface/common.interface";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { toast } from "sonner";
+import { apiService } from "@/services/apiService";
 
-const UpdatePassportModal = ({ open, setOpen }: statePropsType) => {
-  const [selectIssueDate, setSelectIssueDate] = useState<Date | null>(new Date());
-  const [selectExpiryDate, setSelectExpiryDate] = useState<Date | null>(new Date());
-  const { register, handleSubmit, control,formState: { errors } } = useForm<IPassport>();
+interface UpdatePassportModalProps extends statePropsType {
+  data?: any;
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const UpdatePassportModal = ({ open, setOpen, data, employeeId, refetch }: UpdatePassportModalProps) => {
+  const [selectIssueDate, setSelectIssueDate] = useState<Date | null>(
+    data?.issue_date ? new Date(data.issue_date) : new Date()
+  );
+  const [selectExpiryDate, setSelectExpiryDate] = useState<Date | null>(
+    data?.expiry_date ? new Date(data.expiry_date) : new Date()
+  );
+
+  const { register, handleSubmit, control, formState: { errors } } = useForm<IPassport>({
+    defaultValues: {
+      passport_number: data?.passport_number || "",
+      country: data?.country || "",
+    }
+  });
+
   const handleToggle = () => setOpen(!open);
 
-  const onSubmit = async (data: IPassport) => { 
+  const onSubmit = async (formData: IPassport) => {
     try {
-      // Simulate API call or processing
+      const payload = {
+        passport: {
+          ...formData,
+          issue_date: selectIssueDate ? selectIssueDate.toISOString().split('T')[0] : null,
+          expiry_date: selectExpiryDate ? selectExpiryDate.toISOString().split('T')[0] : null,
+        }
+      };
+      await apiService.put(`/tenant/users/${employeeId}`, payload);
       toast.success("Passport information updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      if (refetch) refetch();
+      setOpen(false);
     } catch (error: any) {
-      toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+      toast.error(error?.message || "An error occurred while updating passport.");
     }
   };
+
   return (
     <>
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm"
@@ -55,11 +80,11 @@ const UpdatePassportModal = ({ open, setOpen }: statePropsType) => {
                 <div className="col-span-12">
                   <InputField
                     label="Passport Number"
-                    id="passportNumber"
+                    id="passport_number"
                     type="text"
                     required={false}
-                    register={register("passportNumber")}
-                    error={errors.passportNumber}
+                    register={register("passport_number")}
+                    error={errors.passport_number as any}
                   />
                 </div>
                 <div className="col-span-12">
@@ -69,16 +94,16 @@ const UpdatePassportModal = ({ open, setOpen }: statePropsType) => {
                     isRequired={false}
                     options={countriesData}
                     control={control}
-                    error={errors.country}
+                    error={errors.country as any}
                   />
                 </div>
                 <div className="col-span-12">
-                  <FormLabel label="Issue Date" id="selectIssueDate" optional={true}/>
+                  <FormLabel label="Issue Date" id="selectIssueDate" optional={true} />
                   <div className="datepicker-style">
                     <DatePicker
                       id="selectIssueDate"
                       selected={selectIssueDate}
-                      onChange={(date) => setSelectIssueDate(date)}
+                      onChange={(date: Date | null) => setSelectIssueDate(date)}
                       showYearDropdown
                       showMonthDropdown
                       useShortMonthInDropdown
@@ -93,12 +118,12 @@ const UpdatePassportModal = ({ open, setOpen }: statePropsType) => {
                   </div>
                 </div>
                 <div className="col-span-12">
-                  <FormLabel label="Expiry Date" id="selectExpiryDate" optional={true}/>
+                  <FormLabel label="Expiry Date" id="selectExpiryDate" optional={true} />
                   <div className="datepicker-style">
                     <DatePicker
                       id="selectExpiryDate"
                       selected={selectExpiryDate}
-                      onChange={(date) => setSelectExpiryDate(date)}
+                      onChange={(date: Date | null) => setSelectExpiryDate(date)}
                       showYearDropdown
                       showMonthDropdown
                       useShortMonthInDropdown

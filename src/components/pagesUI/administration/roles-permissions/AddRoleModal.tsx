@@ -1,0 +1,192 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import { Dialog, DialogTitle, DialogContent, FormControlLabel, Checkbox, Typography } from "@mui/material";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
+import { IPermission } from "@/interface/table.interface";
+import { useForm } from "react-hook-form";
+import InputField from "@/components/elements/SharedInputs/InputField";
+
+interface AddRoleModalProps {
+    open: boolean;
+    setOpen: (open: boolean) => void;
+    refreshData: () => void;
+}
+
+const AddRoleModal = ({ open, setOpen, refreshData }: AddRoleModalProps) => {
+    const [permissions, setPermissions] = useState<IPermission[]>([]);
+    const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset,
+    } = useForm<{ name: string }>();
+
+    useEffect(() => {
+        const fetchPermissions = async () => {
+            try {
+                const response = await apiService.get("/tenant/permissions");
+                if (response && response.permissions) {
+                    setPermissions(response.permissions);
+                } else if (response && response.data && response.data.permissions) {
+                    setPermissions(response.data.permissions);
+                }
+            } catch (error) {
+                console.error("Failed to fetch permissions:", error);
+            }
+        };
+        if (open) {
+            fetchPermissions();
+        }
+    }, [open]);
+
+    const handlePermissionChange = (permissionId: number) => {
+        setSelectedPermissions(prev =>
+            prev.includes(permissionId)
+                ? prev.filter(id => id !== permissionId)
+                : [...prev, permissionId]
+        );
+    };
+
+    const handleSelectAll = (checked: boolean) => {
+        if (checked) {
+            const allIds = filteredPermissions.map(p => p.id);
+            // Add all visible IDs that aren't already selected
+            const newSelected = [...selectedPermissions, ...allIds.filter(id => !selectedPermissions.includes(id))];
+            setSelectedPermissions(newSelected);
+        } else {
+            // Unselect all visible IDs
+            const visibleIds = filteredPermissions.map(p => p.id);
+            setSelectedPermissions(prev => prev.filter(id => !visibleIds.includes(id)));
+        }
+    };
+
+    const handleToggle = () => {
+        setOpen(!open);
+        setSearchQuery("");
+        reset();
+        setSelectedPermissions([]);
+    };
+
+    const onSubmit = async (data: { name: string }) => {
+        setLoading(true);
+        try {
+            await apiService.post("/tenant/roles", {
+                name: data.name,
+                permissions: selectedPermissions
+            });
+            toast.success("Role created successfully");
+            setOpen(false);
+            refreshData();
+            reset();
+            setSelectedPermissions([]);
+        } catch (error: any) {
+            console.error("Failed to create role:", error);
+            toast.error(error.response?.data?.message || "Failed to create role");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const filteredPermissions = permissions.filter(p =>
+        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const isAllSelected = filteredPermissions.length > 0 && filteredPermissions.every(p => selectedPermissions.includes(p.id));
+
+    return (
+        <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="lg">
+            <DialogTitle>
+                <div className="flex justify-between items-center">
+                    <h5 className="modal-title">Add New Role</h5>
+                    <button onClick={handleToggle} type="button" className="bd-btn-close">
+                        <i className="fa-solid fa-xmark-large"></i>
+                    </button>
+                </div>
+            </DialogTitle>
+            <DialogContent className="common-scrollbar overflow-y-auto">
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="grid grid-cols-12 gap-y-5 gap-x-5 maxXs:gap-x-0">
+                        <div className="col-span-12">
+                            <div className="card__wrapper mb-20">
+                                <div className="grid grid-cols-12 gap-y-5 gap-x-5 maxXs:gap-x-0">
+                                    <div className="col-span-12">
+                                        <InputField
+                                            label="Role Name"
+                                            id="name"
+                                            type="text"
+                                            register={register("name", { required: "Role Name is required" })}
+                                            error={errors.name}
+                                        />
+                                    </div>
+                                    <div className="col-span-12">
+                                        <div className="flex justify-between items-center mb-3">
+                                            <Typography variant="subtitle1" className="font-medium">Permissions</Typography>
+                                            <div className="flex gap-4 items-center">
+                                                <input
+                                                    type="text"
+                                                    placeholder="Search permissions..."
+                                                    className="form-control py-1 px-3 text-sm border rounded"
+                                                    value={searchQuery}
+                                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                                />
+                                                <FormControlLabel
+                                                    control={
+                                                        <Checkbox
+                                                            checked={isAllSelected}
+                                                            onChange={(e) => handleSelectAll(e.target.checked)}
+                                                            size="small"
+                                                        />
+                                                    }
+                                                    label="Select All"
+                                                    className="mr-0"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="max-h-[400px] overflow-y-auto border p-4 rounded-lg bg-gray-50/50">
+                                            {filteredPermissions.length > 0 ? (
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                    {filteredPermissions.map((permission) => (
+                                                        <div key={permission.id} className="flex items-center p-2 border rounded bg-white hover:shadow-sm transition-shadow gap-2">
+                                                            <Checkbox
+                                                                checked={selectedPermissions.includes(permission.id)}
+                                                                onChange={() => handlePermissionChange(permission.id)}
+                                                                size="small"
+                                                                sx={{ padding: '4px 8px 4px 4px' }}
+                                                            />
+                                                            <span className="text-sm truncate cursor-pointer select-none" onClick={() => handlePermissionChange(permission.id)}>
+                                                                {permission.name}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ) : (
+                                                <div className="text-center py-8 text-gray-500">
+                                                    No permissions found
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="submit__btn flex items-center justify-end gap-[10px]">
+                        <button className="btn btn-danger" type="button" onClick={handleToggle}>
+                            Cancel
+                        </button>
+                        <button className="btn btn-primary" type="submit" disabled={loading}>
+                            {loading ? "Creating..." : "Submit"}
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+};
+
+export default AddRoleModal;

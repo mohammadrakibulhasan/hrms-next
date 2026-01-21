@@ -9,10 +9,13 @@ import DatePicker from "react-datepicker";
 import { toast } from "sonner";
 import { announcementStatePropsType } from "@/interface/common.interface";
 
+import { apiService } from "@/services/apiService";
+
 const UpdateAnnouncementModal = ({
   open,
   setOpen,
   editData,
+  refetch,
 }: announcementStatePropsType) => {
   const [selectEndDate, setSelectEndDate] = useState<Date | null>(new Date());
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
@@ -26,12 +29,22 @@ const UpdateAnnouncementModal = ({
 
   const onSubmit = async (data: IAnnouncement) => {
     try {
-      toast.success("Announcement update successfully!");
-      setTimeout(() => setOpen(false), 2000);
+      if (editData?.id) {
+        const response = await apiService.put(`/tenant/announcements/${editData.id}`, data);
+        if (response.success) {
+          toast.success(response?.message || "Announcement update successfully!");
+          if (refetch) refetch();
+          setTimeout(() => setOpen(false), 500);
+        } else {
+          toast.error(response?.message || "Failed to update announcement!");
+        }
+      } else {
+        toast.error("Error: Announcement ID is missing!");
+      }
     } catch (error: any) {
       toast.error(
         error?.message ||
-          "An error occurred while updating the Announcement. Please try again!"
+        "An error occurred while updating the Announcement. Please try again!"
       );
     }
   };
@@ -71,7 +84,7 @@ const UpdateAnnouncementModal = ({
                       />
                     </div>
 
-                    <div className="col-span-12 md:col-span-6">
+                    {/* <div className="col-span-12 md:col-span-6">
                       <FormLabel label="Start Date" id="selectStartDate" />
                       <div className="datepicker-style">
                         <DatePicker
@@ -110,18 +123,18 @@ const UpdateAnnouncementModal = ({
                           className="w-full"
                         />
                       </div>
-                    </div>
+                    </div> */}
                     <div className="col-span-12">
                       <InputField
-                        label="Description"
-                        id="description"
-                        defaultValue={editData?.description}
+                        label="Content"
+                        id="content"
+                        defaultValue={editData?.content}
                         isTextArea={true}
                         required={false}
-                        register={register("description", {
-                          required: "Description is required",
+                        register={register("content", {
+                          required: "Content is required",
                         })}
-                        error={errors.description}
+                        error={errors.content}
                       />
                     </div>
                   </div>

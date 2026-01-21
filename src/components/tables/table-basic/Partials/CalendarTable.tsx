@@ -10,7 +10,7 @@ const CalendarTable = () => {
       <div className="col-span-12 xxl:col-span-7">
         <div className="card__wrapper">
           <div className="card__title-wrap flex items-center justify-between mb-5">
-            <h5 className="card__heading-title">Table Calender</h5>
+            <h5 className="card__heading-title">Table Calendar</h5>
             <CustomDropdown items={dropdownItems} />
           </div>
           <div className="calendar-wrapper">

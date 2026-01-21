@@ -133,7 +133,7 @@ const PayrollTable = () => {
                               {row?.email}
                             </TableCell>
                             <TableCell className="table__loan-created">
-                              {row?.joiningDate}
+                              {row?.date_of_join}
                             </TableCell>
                             <TableCell className="table__loan-emi">
                               ${row?.salaryMonthly.toFixed(2)}

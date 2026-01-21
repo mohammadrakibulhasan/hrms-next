@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -12,18 +12,54 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
-import { IAnnouncement, IDocument } from "@/interface/table.interface";
+import { IAnnouncement } from "@/interface/table.interface";
 import { announcementHeadCells } from "@/data/table-head-cell/table-head";
 import UpdateAnnouncementModal from "./UpdateAnnouncementModal";
-import { announcementData } from "@/data/announcement -data";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
+import { usePermission } from "@/hooks/usePermission";
 
-const AnnouncementTable = () => {
+const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [editData, setEditData] = useState<IAnnouncement | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
-  const [deleteId, setDeleteId] = useState<number>(0);
+  const [deleteId, setDeleteId] = useState<number | string>(0);
+  const [apiData, setApiData] = useState<IAnnouncement[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  const { checkPermission } = usePermission();
+
+  const canEditAnnouncement = checkPermission("edit announcements");
+  const canDeleteAnnouncement = checkPermission("delete announcements");
+
+  // console.log(canEditAnnouncement, canDeleteAnnouncement);
+
+  const fetchData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const response = await apiService.get("/tenant/announcements");
+      console.log(response);
+      if (response && Array.isArray(response.data)) {
+        setApiData(response.data);
+      } else if (Array.isArray(response)) {
+        setApiData(response);
+      } else {
+        setApiData([]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch announcements:", error);
+      // toast.error("Failed to fetch announcements");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData, refreshKey]);
+
   const {
     order,
     orderBy,
@@ -35,11 +71,25 @@ const AnnouncementTable = () => {
     filteredRows,
     handleRequestSort,
     handleClick,
-    handleDelete,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAnnouncement | any>(announcementData, 10);
+  } = useMaterialTableHook<IAnnouncement | any>(apiData, 10);
+
+  const handleDeleteApi = async () => {
+    try {
+      const response = await apiService.delete(`/tenant/announcements/${deleteId}`);
+      if (response.success) {
+        toast.success(response?.message || "Announcement deleted successfully!");
+        setModalDeleteOpen(false);
+        fetchData();
+      } else {
+        toast.error(response?.message || "Failed to delete announcement!");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete announcement");
+    }
+  };
 
   return (
     <>
@@ -87,49 +137,69 @@ const AnnouncementTable = () => {
                             </TableSortLabel>
                           </TableCell>
                         ))}
-                        <TableCell>Action</TableCell>
+                        {(canEditAnnouncement || canDeleteAnnouncement) && (
+                          <TableCell className="table__title">Action</TableCell>
+                        )}
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
-                      {paginatedRows.map((row, index) => (
-                        <TableRow
-                          key={index}
-                          selected={selected.includes(index)}
-                          onClick={() => handleClick(index)}
-                        >
-                          <TableCell>{row?.title}</TableCell>
-                          <TableCell>{row?.startDate}</TableCell>
-                          <TableCell>{row?.endDate}</TableCell>
-                          <TableCell>{row?.description}</TableCell>
-                          <TableCell className="table__icon-box">
-                            <div className="flex items-center justify-start gap-[10px]">
-                              <button
-                                type="button"
-                                className="table__icon edit"
-                                data-bs-toggle="modal"
-                                data-bs-target="#daesignationsEdit"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setModalOpen(true);
-                                  setEditData(row);
-                                }}
-                              >
-                                <i className="fa-sharp fa-light fa-pen"></i>
-                              </button>
-                              <button
-                                className="removeBtn table__icon delete"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setDeleteId(index);
-                                  setModalDeleteOpen(true);
-                                }}
-                              >
-                                <i className="fa-regular fa-trash"></i>
-                              </button>
-                            </div>
+                      {loading ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center">
+                            Loading...
                           </TableCell>
                         </TableRow>
-                      ))}
+                      ) : paginatedRows.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="text-center">
+                            No data found
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        paginatedRows.map((row, index) => (
+                          <TableRow
+                            key={row.id || index}
+                            selected={selected.includes(index)}
+                            onClick={() => handleClick(index)}
+                          >
+                            <TableCell>{row?.title}</TableCell>
+                            <TableCell>
+                              {row?.content?.length > 100
+                                ? `${row.content.substring(0, 100)}...`
+                                : row?.content}
+                            </TableCell>
+                            <TableCell className="table__icon-box">
+                                <div className="flex items-center justify-start gap-[10px]">
+                              {canEditAnnouncement && (
+                                  <button
+                                    type="button"
+                                    className="table__icon edit"
+                                    onClick={(e) => {
+                                    e.stopPropagation();
+                                    setModalOpen(true);
+                                    setEditData(row);
+                                  }}
+                                >
+                                  <i className="fa-sharp fa-light fa-pen"></i>
+                                </button>
+                              )}
+                              {canDeleteAnnouncement && (
+                                <button
+                                  className="removeBtn table__icon delete"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setDeleteId(row.id || 0);
+                                    setModalDeleteOpen(true);
+                                  }}
+                                >
+                                  <i className="fa-regular fa-trash"></i>
+                                </button>
+                              )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
                     </TableBody>
                   </Table>
                 </TableContainer>
@@ -143,7 +213,9 @@ const AnnouncementTable = () => {
                 )} of ${filteredRows.length} entries`}
               </Box>
               <Pagination
-                count={Math.ceil(filteredRows.length / rowsPerPage)}
+                count={
+                  Math.ceil(filteredRows.length / rowsPerPage) || 1
+                }
                 page={page}
                 onChange={(e, value) => handleChangePage(value)}
                 variant="outlined"
@@ -155,11 +227,12 @@ const AnnouncementTable = () => {
         </div>
       </div>
 
-      {modalOpen && editData?.title && (
+      {modalOpen && editData && (
         <UpdateAnnouncementModal
           open={modalOpen}
           setOpen={setModalOpen}
           editData={editData}
+          refetch={fetchData}
         />
       )}
 
@@ -167,7 +240,7 @@ const AnnouncementTable = () => {
         <DeleteModal
           open={modalDeleteOpen}
           setOpen={setModalDeleteOpen}
-          handleDeleteFunc={handleDelete}
+          handleDeleteFunc={handleDeleteApi}
           deleteId={deleteId}
         />
       )}

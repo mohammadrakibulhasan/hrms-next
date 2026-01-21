@@ -1,5 +1,5 @@
 import Wrapper from '@/components/layouts/DefaultWrapper';
-import HolidaysMainArea from '@/components/pagesUI/hrm/holidays/HolidaysMainArea';
+import MyAttandanceMainArea from '@/components/pagesUI/dashboard/employee-dashboard/AttendanceLeaves';
 import MetaData from '@/hooks/useMetaData';
 import React from 'react';
 
@@ -8,7 +8,7 @@ const MyAttandancePage = () => {
     <>
       <MetaData pageTitle="Holidays">
         <Wrapper>
-          <HolidaysMainArea />
+          <MyAttandanceMainArea />
         </Wrapper>
       </MetaData>
     </>

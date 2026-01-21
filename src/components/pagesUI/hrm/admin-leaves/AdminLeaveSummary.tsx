@@ -1,12 +1,16 @@
 import React from "react";
 import SummarySingleCard from "@/components/common/SummarySingleCard";
 
-const AdminLeaveSummary: React.FC = () => {
+interface AdminLeaveSummaryProps {
+  data: any;
+}
+
+const AdminLeaveSummary: React.FC<AdminLeaveSummaryProps> = ({ data }) => {
   const leaveData = [
     {
       iconClass: "fa-light fa-ban",
       title: "Total Leave",
-      value: "15",
+      value: data?.total_leave || "0",
       description: "",
       percentageChange: "",
       isIncrease: true,
@@ -14,7 +18,7 @@ const AdminLeaveSummary: React.FC = () => {
     {
       iconClass: "fa-light fa-badge-check",
       title: "Approve",
-      value: "12",
+      value: data?.approved_leave || "0",
       description: "",
       percentageChange: "",
       isIncrease: false,
@@ -22,7 +26,7 @@ const AdminLeaveSummary: React.FC = () => {
     {
       iconClass: "fa-sharp fa-regular fa-user",
       title: "Rejected",
-      value: "2",
+      value: data?.rejected_leave || "0",
       description: "",
       percentageChange: "",
       isIncrease: false,
@@ -30,7 +34,7 @@ const AdminLeaveSummary: React.FC = () => {
     {
       iconClass: "fa-sharp fa-regular fa-house-person-leave",
       title: "Pending",
-      value: "5",
+      value: data?.pending_leave || "0",
       description: "",
       percentageChange: "",
       isIncrease: true,

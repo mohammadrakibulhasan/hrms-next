@@ -22,9 +22,54 @@ import {
 import { IAdminAttendance } from "@/interface/table.interface";
 import { useAttendanceHook } from "@/hooks/use-condition-class";
 import AttendanceTypeIcons from "../attendance/AttendanceTypeIcons";
-import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
-import TableControls from "@/components/elements/SharedInputs/TableControls";
-const EmployeeAttendanceTable = () => {
+import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head-user";
+import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
+interface IEmployeeAttendanceTableProps {
+  attendanceData?: any[];
+  loading?: boolean;
+}
+
+const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanceTableProps) => {
+  // Transform personal attendance data into the grid format (date1, date2, etc.)
+  const dynamicRows = React.useMemo(() => {
+    if (!attendanceData || attendanceData.length === 0) return [];
+
+    // Create a base row
+    const row: any = {
+      name: "My Attendance",
+      employeeImg: "/assets/images/user/user.png",
+    };
+
+    // Map each day from the 31-day array to the dateN keys
+    attendanceData.forEach((record: any) => {
+      if (!record.date) return;
+      const date = new Date(record.date);
+      const day = date.getDate();
+
+      // Map API status to table status labels
+      let displayStatus = "";
+      switch (record.status) {
+        case 'present': displayStatus = "Present"; break;
+        case 'absent': displayStatus = "Absent"; break;
+        case 'weekend': displayStatus = "Day Off"; break;
+        case 'holiday': displayStatus = "Holiday"; break;
+        case 'leave': displayStatus = "On Leave"; break;
+        case 'late': displayStatus = "Late"; break;
+        case 'half_day': displayStatus = "Half Day"; break;
+        case 'upcoming': displayStatus = "Upcoming"; break;
+        default: displayStatus = record.status;
+      }
+
+      row[`date${day}`] = displayStatus;
+    });
+
+    return [row];
+  }, [attendanceData]);
+
+  const displayData = React.useMemo(() =>
+    attendanceData && attendanceData.length > 0 ? dynamicRows : [],
+    [attendanceData, dynamicRows]);
+
   const {
     order,
     orderBy,
@@ -39,7 +84,7 @@ const EmployeeAttendanceTable = () => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminAttendance | any>(adminAttendanceData, 15);
+  } = useMaterialTableHook<IAdminAttendance | any>(displayData, 15);
 
   return (
     <>
@@ -66,7 +111,7 @@ const EmployeeAttendanceTable = () => {
                   >
                     <TableHead>
                       <TableRow className="table__title">
-                        {adminAttendanceHeadCells.map((headCell) => (
+                        {adminAttendanceHeadCells.map((headCell: any) => (
                           <TableCell
                             className="table__title table_head_custom"
                             key={headCell.id}
@@ -95,15 +140,20 @@ const EmployeeAttendanceTable = () => {
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
-                      {paginatedRows.map((row, index) => {
-                        // Use map to loop through date keys and render the cells
+                      {loading ? (
+                        <TableRow>
+                          <TableCell colSpan={32} className="text-center py-10">
+                            Loading attendance data...
+                          </TableCell>
+                        </TableRow>
+                      ) : paginatedRows.map((row, index) => {
                         return (
                           <TableRow
                             key={index}
                             selected={selected.includes(index)}
                             onClick={() => handleClick(index)}
                           >
-                            <TableCell className="sorting_1">
+                            {/* <TableCell className="sorting_1">
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="me-2.5 avatar-img"
@@ -111,18 +161,20 @@ const EmployeeAttendanceTable = () => {
                                 >
                                   <Image
                                     className=" border-circle"
-                                    src={row?.employeeImg}
+                                    src={row?.employeeImg || '/assets/images/user/user.png'}
                                     alt="User Image"
+                                    width={40}
+                                    height={40}
                                   />
                                 </Link>
                                 <Link
                                   href={`/hrm/employee-profile/${index + 1}`}
                                   className="avatar-name"
                                 >
-                                  {row?.name}
+                                  {row?.name || row?.employee?.name}
                                 </Link>
                               </span>
-                            </TableCell>
+                            </TableCell> */}
                             {dateKeys.map((dateKey) => {
                               // Dynamically call the useAttendanceHook for each dateKey
                               const attendanceStatus = useAttendanceHook(

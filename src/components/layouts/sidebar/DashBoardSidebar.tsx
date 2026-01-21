@@ -2,19 +2,70 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
-import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
-import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
+// import sidebarMainLogo from '../../../../public/assets/images/logo/logo.svg';
+// import sidebarDarkLogo from '../../../../public/assets/images/logo/logo-white.svg';
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/contexts/AuthContext';
 
 const DashBoardSidebar = () => {
+  const { user, checkPermission } = useAuth();
   const { isCollapse, setIsCollapse } = useGlobalContext();
   const [linkId, setlinkId] = useState<number | null>(null);
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
   const [linkIdThree, setlinkIdThree] = useState<number | null>(null);
   const [linkIdFour, setlinkIdFour] = useState<number | null>(null);
   const pathName = usePathname();
+
+  // Filter sidebar data based on permissions
+  const filteredSidebarData = React.useMemo(() => {
+    if (!user) {
+      // If no user, only show items with NO permissions requirement
+      // or maybe show nothing? Assuming public items can be seen.
+      // Actually, if we are in Dashboard, we expect a logged in user.
+      // But let's filter safely.
+    }
+
+    // Helper to check if item is visible
+    const isVisible = (item: any) => {
+      if (!item.permissions || item.permissions.length === 0) return true;
+      return item.permissions.some((p: string) => checkPermission(p));
+    };
+
+    // Deep filter function
+    const filterItems = (items: any[]): any[] => {
+      return items
+        .filter(item => isVisible(item)) // Check item's own permission
+        .map(item => {
+          if (item.subItems) {
+            const filteredSub = filterItems(item.subItems);
+            // If original had subItems but now empty, typically we might want to hide the parent
+            // if the parent was ONLY a container. But here parents have links too?
+            // Company (id 11) has no link (it's null or #?). Let's check data.
+            // Company link is null/undefined in data? No, it implies it might be just a toggler.
+            // In sidebar-data.ts:
+            // { label: 'Company', icon: '...', subItems: [...] } -> Link is missing, so undefined.
+
+            // So if link is missing/hash AND no subitems (after filter), hide it.
+            if ((!item.link || item.link === '#') && filteredSub.length === 0) {
+              return null;
+            }
+            return { ...item, subItems: filteredSub.length > 0 ? filteredSub : undefined };
+          }
+          return item;
+        })
+        .filter(Boolean); // Remove nulls
+    };
+
+    return sidebarData.map(category => {
+      const filteredCatItems = filterItems(category.items);
+      return { ...category, items: filteredCatItems };
+    }).filter(category => category.items.length > 0);
+  }, [user, checkPermission]);
+
 
   // Utility function to handle collapse behavior for screens with max-width: 1199px
   const handleCollapse = (shouldCollapse: boolean) => {
@@ -77,7 +128,7 @@ const DashBoardSidebar = () => {
       let foundThirdLayerId = null;
 
       // Iterate through sidebarData to find the object that matches the pathName
-      sidebarData.forEach((category) => {
+      filteredSidebarData.forEach((category) => {
         category.items.forEach((item) => {
           // Check if the current pathName matches the link of the first level
           if (item.link === pathName) {
@@ -113,23 +164,23 @@ const DashBoardSidebar = () => {
 
     // Call the function to find the matching object when pathName changes
     findLayerIds();
-  }, [pathName]); // Re-run the effect whenever pathName changes
+  }, [pathName, filteredSidebarData]); // Re-run the effect whenever pathName changes
 
   return (
     <>
       <div
         className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
-        <div className="main-sidebar-header">
+        <div className="main-sidebar-header overflow-hidden !bg-transparent">
           <Link href="/" className="header-logo">
             <Image
-              className="main-logo"
+              className="main-logo max-w-full h-auto"
               src={sidebarMainLogo}
               priority
               alt="logo"
             />
             <Image
-              className="dark-logo"
+              className="dark-logo max-w-full h-auto"
               src={sidebarDarkLogo}
               priority
               alt="logo"
@@ -140,14 +191,14 @@ const DashBoardSidebar = () => {
         <div className="common-scrollbar max-h-screen overflow-y-auto pb-4">
           <nav className="main-menu-container nav nav-pills flex-column sub-open mt-[80px]">
             <ul className="main-menu" style={{ display: 'block' }}>
-              {sidebarData.map((category) => (
-                <React.Fragment key={category.id}>
+              {filteredSidebarData.map((category, categoryIndex) => (
+                <React.Fragment key={`category-${categoryIndex}`}>
                   <li className="sidebar__menu-category">
                     <span className="category-name">{category.category}</span>
                   </li>
                   {category.items.map((item) => (
                     <li
-                      key={item.id}
+                      key={`category-${categoryIndex}-item-${item.id}`}
                       className={
                         item.subItems?.length
                           ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
@@ -163,9 +214,8 @@ const DashBoardSidebar = () => {
                           handleClick(item.id); // Handle the menu toggle
                         }}
                         href={item.link || '#'}
-                        className={`sidebar__menu-item ${
-                          linkId === item.id ? 'active' : ''
-                        }`}
+                        className={`sidebar__menu-item ${linkId === item.id ? 'active' : ''
+                          }`}
                       >
                         {item.icon && (
                           <div className="side-menu__icon">
@@ -193,17 +243,15 @@ const DashBoardSidebar = () => {
                         >
                           {item.subItems.map((subOne, index) => (
                             <li
-                              key={index}
-                              className={`slide has-sub ${
-                                linkIdTwo === index ? 'open' : ''
-                              }`}
+                              key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
+                              className={`slide has-sub ${linkIdTwo === index ? 'open' : ''
+                                }`}
                             >
                               <Link
                                 onClick={() => handleClickTwo(index)}
                                 href={subOne.link || '/'}
-                                className={`sidebar__menu-item ${
-                                  linkIdTwo === index ? 'active' : ''
-                                }`}
+                                className={`sidebar__menu-item ${linkIdTwo === index ? 'active' : ''
+                                  }`}
                               >
                                 {subOne.label}
                                 {subOne.subItems && (
@@ -220,21 +268,19 @@ const DashBoardSidebar = () => {
                                 >
                                   {subOne.subItems.map((subTwo, subIndex) => (
                                     <li
-                                      key={subIndex}
-                                      className={`slide has-sub ${
-                                        linkIdThree === subIndex ? 'open' : ''
-                                      }`}
+                                      key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
+                                      className={`slide has-sub ${linkIdThree === subIndex ? 'open' : ''
+                                        }`}
                                     >
                                       <Link
                                         onClick={() =>
                                           handleClickThree(subIndex)
                                         }
                                         href={subTwo.link || '#'}
-                                        className={`sidebar__menu-item ${
-                                          linkIdThree === subIndex
-                                            ? 'active'
-                                            : ''
-                                        }`}
+                                        className={`sidebar__menu-item ${linkIdThree === subIndex
+                                          ? 'active'
+                                          : ''
+                                          }`}
                                       >
                                         {subTwo.label}
                                         {subTwo.subItems && (
@@ -254,12 +300,11 @@ const DashBoardSidebar = () => {
                                           {subTwo.subItems.map(
                                             (subThree, subThreeIndex) => (
                                               <li
-                                                key={subThreeIndex}
-                                                className={`slide ${
-                                                  subThree.subItems
-                                                    ? 'has-sub'
-                                                    : ''
-                                                }`}
+                                                key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}-sub3-${subThreeIndex}`}
+                                                className={`slide ${subThree.subItems
+                                                  ? 'has-sub'
+                                                  : ''
+                                                  }`}
                                               >
                                                 <Link
                                                   href={subThree.link || '#'}

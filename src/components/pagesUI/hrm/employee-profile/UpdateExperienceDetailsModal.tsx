@@ -1,58 +1,79 @@
-import React, { useState } from "react";
+"use client";
+import React from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { useForm } from "react-hook-form";
-import { IWorkExperience } from "@/interface";
+import { useForm, useFieldArray } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
-import FormLabel from "@/components/elements/SharedInputs/FormLabel";
-import DatePicker from "react-datepicker";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
+import { apiService } from "@/services/apiService";
 
-const UpdateExperienceDetailsModal = ({ open, setOpen }: statePropsType) => {
-  const [selectStartingDate1, setSelectStartingDate1] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate2, setSelectStartingDate2] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate3, setSelectStartingDate3] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate4, setSelectStartingDate4] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate5, setSelectStartingDate5] = useState<Date | null>(
-    new Date()
-  );
-  const [selectStartingDate6, setSelectStartingDate6] = useState<Date | null>(
-    new Date()
-  );
+interface UpdateExperienceDetailsModalProps extends statePropsType {
+  data?: any[];
+  employeeId?: number;
+  refetch?: () => void;
+}
+
+const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch }: UpdateExperienceDetailsModalProps) => {
   const {
     register,
+    control,
     handleSubmit,
+    setError,
     formState: { errors },
-  } = useForm<IWorkExperience>();
+  } = useForm<{ experiences: any[] }>({
+    defaultValues: {
+      experiences: data && data.length > 0 ? data : [{ company_name: "", designation: "", start_date: null, end_date: null }]
+    }
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "experiences",
+  });
+
   const handleToggle = () => setOpen(!open);
 
-  //handle submit
-  const onSubmit = async (data: IWorkExperience) => {
+  const onSubmit = async (formData: { experiences: any[] }) => {
     try {
-      // Simulate API call or processing
+      const payload = {
+        experiences: formData.experiences.map((exp: any) => ({
+          ...exp,
+          start_date: exp.start_date,
+          end_date: exp.end_date,
+        }))
+      };
+
+      await apiService.put(`/tenant/users/${employeeId}`, payload);
       toast.success("Experience updated successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      if (refetch) refetch();
+      setOpen(false);
     } catch (error: any) {
-      // Show error toast message
-      toast.error(
-        error?.message ||
-          "An error occurred while updating the leave. Please try again!"
-      );
+      console.error('Error updating experience:', error);
+      let errorMessage = error?.message || "An error occurred while updating experience.";
+
+      if (error?.response?.data?.errors) {
+        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          setError(field as any, {
+            type: 'server',
+            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+          });
+        });
+        errorMessage = "Please fix the validation errors.";
+      }
+
+      toast.error(errorMessage);
     }
   };
 
   return (
     <>
-      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="md">
+      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="md"
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "800px",
+          },
+        }}
+      >
         <DialogTitle>
           <div className="flex justify-between">
             <h5 className="modal-title">Experience Details</h5>
@@ -67,228 +88,74 @@ const UpdateExperienceDetailsModal = ({ open, setOpen }: statePropsType) => {
         </DialogTitle>
         <DialogContent className="common-scrollbar max-h-screen overflow-y-auto">
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="card__wrapper mb-[20px]">
-              <h6 className="card__sub-title mb-2.5">Company Information 1</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Company Name"
-                    id="c1companyName"
-                    type="text"
-                    required={false}
-                    register={register("c1companyName")}
-                    error={errors.c1companyName}
-                  />
+            {fields.map((field, index) => (
+              <div key={field.id} className="card__wrapper mb-[20px] relative">
+                <div className="flex justify-between items-center mb-2.5">
+                  <h6 className="card__sub-title">Experience {index + 1}</h6>
+                  {fields.length > 1 && (
+                    <button type="button" onClick={() => remove(index)} className="text-danger">
+                      <i className="fa-solid fa-trash"></i>
+                    </button>
+                  )}
                 </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Position"
-                    id="c1position"
-                    type="text"
-                    required={false}
-                    register={register("c1position")}
-                    error={errors.c1position}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period From"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate1}
-                      onChange={(date) => setSelectStartingDate1(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period From"
-                      className="w-full"
+                <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Company Name"
+                      id={`company_name_${index}`}
+                      type="text"
+                      required={false}
+                      register={register(`experiences.${index}.company_name` as const)}
+                      error={errors.experiences?.[index]?.company_name as any}
                     />
                   </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period To"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate2}
-                      onChange={(date) => setSelectStartingDate2(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period To"
-                      className="w-full"
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Designation"
+                      id={`designation_${index}`}
+                      type="text"
+                      required={false}
+                      register={register(`experiences.${index}.designation` as const)}
+                      error={errors.experiences?.[index]?.designation as any}
+                    />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Period From"
+                      id={`start_date_${index}`}
+                      type="date"
+                      required={false}
+                      register={register(`experiences.${index}.start_date` as const)}
+                      error={errors.experiences?.[index]?.start_date as any}
+                    />
+                  </div>
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
+                      label="Period To"
+                      id={`end_date_${index}`}
+                      type="date"
+                      required={false}
+                      register={register(`experiences.${index}.end_date` as const)}
+                      error={errors.experiences?.[index]?.end_date as any}
                     />
                   </div>
                 </div>
               </div>
+            ))}
+
+            <div className="mb-4">
+              <button
+                type="button"
+                onClick={() => append({ company_name: "", designation: "", start_date: "", end_date: "" })}
+                className="btn btn-outline-primary btn-sm"
+              >
+                <i className="fa-solid fa-plus mr-1"></i> Add More Experience
+              </button>
             </div>
-            <div className="card__wrapper mb-[20px]">
-              <h6 className="card__sub-title mb-2.5">Company Information 2</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Company Name"
-                    id="c2companyName"
-                    type="text"
-                    register={register("c2companyName")}
-                    required={false}
-                    error={errors.c2companyName}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Position"
-                    id="c2position"
-                    type="text"
-                    required={false}
-                    register={register("c2position")}
-                    error={errors.c2position}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period From"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate3}
-                      onChange={(date) => setSelectStartingDate3(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period From"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period To"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate4}
-                      onChange={(date) => setSelectStartingDate4(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period To"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="card__wrapper">
-              <h6 className="card__sub-title mb-2.5">Company Information 3</h6>
-              <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Company Name"
-                    id="c3companyName"
-                    type="text"
-                    required={false}
-                    register={register("c3companyName")}
-                    error={errors.c3companyName}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <InputField
-                    label="Position"
-                    id="c3position"
-                    type="text"
-                    required={false}
-                    register={register("c3position")}
-                    error={errors.c3position}
-                  />
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period From"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate5}
-                      onChange={(date) => setSelectStartingDate5(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period From"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-                <div className="col-span-12 md:col-span-6">
-                  <FormLabel
-                    label="Period To"
-                    id="selectStartDate"
-                    optional={true}
-                  />
-                  <div className="datepicker-style">
-                    <DatePicker
-                      id="selectStartDate"
-                      selected={selectStartingDate6}
-                      onChange={(date) => setSelectStartingDate6(date)}
-                      showYearDropdown
-                      showMonthDropdown
-                      useShortMonthInDropdown
-                      showPopperArrow={false}
-                      peekNextMonth
-                      dropdownMode="select"
-                      isClearable
-                      dateFormat="dd/MM/yyyy"
-                      placeholderText="Period To"
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+
             <div className="submit__btn text-center">
               <button className="btn btn-primary" type="submit">
-                Submit
+                Save Changes
               </button>
             </div>
           </form>

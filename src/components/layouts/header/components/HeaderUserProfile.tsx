@@ -5,6 +5,8 @@ import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
 import UserIcon from '@/svg/header-svg/Profile/UserIcon';
 import AddAccountIcon from '@/svg/header-svg/Profile/AddAccountIcon';
 import LogOut from '@/svg/header-svg/Profile/LogOut';
+import { useAuth } from '@/contexts/AuthContext';
+import { getImageUrl } from '@/lib/utils/imageUrl';
 //types
 type TUserProps = {
   handleShowUserDrowdown: () => void;
@@ -15,17 +17,30 @@ const HeaderUserProfile = ({
   handleShowUserDrowdown,
   isOpenUserDropdown,
 }: TUserProps) => {
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+  };
+
   return (
     <>
       <div className="nav-item relative">
         {/* Clickable profile icon */}
         <Link id="userportfolio" href="#" onClick={handleShowUserDrowdown}>
           <div className="user__portfolio">
-            <div className="user__portfolio-thumb">
-              <Image src={avatarImg} alt="img not found" />
+            <div className="user__portfolio-thumb w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 shadow-sm shrink-0">
+              <Image
+                src={getImageUrl(user?.avatar_url) || avatarImg}
+                alt={user?.name || 'User'}
+                width={40}
+                height={40}
+                priority
+                className="w-full h-full object-cover transition-transform group-hover:scale-110"
+              />
             </div>
             <div className="user__content">
-              <h5>Jhon Smith</h5>
+              <h5>{typeof user?.name === 'object' ? ((user.name as any).name || 'User') : (user?.name || 'User')}</h5>
               <span>online</span>
             </div>
           </div>
@@ -33,12 +48,11 @@ const HeaderUserProfile = ({
         {/* Conditional rendering of the dropdown */}
         {isOpenUserDropdown && (
           <div
-            className={`user__dropdown ${
-              isOpenUserDropdown ? 'user-enable' : ' '
-            }`}
+            className={`user__dropdown ${isOpenUserDropdown ? 'user-enable' : ' '
+              }`}
           >
             <ul>
-              <li>
+              {/* <li>
                 <Link href="/hrm/employee-profile">
                   <UserIcon />
                   Profile
@@ -49,12 +63,12 @@ const HeaderUserProfile = ({
                   <AddAccountIcon />
                   add acount
                 </Link>
-              </li>
+              </li> */}
               <li>
-                <Link href="/auth/signin-basic">
+                <button onClick={handleLogout} className="flex items-center w-full">
                   <LogOut />
                   Log Out
-                </Link>
+                </button>
               </li>
             </ul>
           </div>

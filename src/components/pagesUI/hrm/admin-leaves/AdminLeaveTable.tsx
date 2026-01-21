@@ -21,16 +21,50 @@ import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import Link from "next/link";
 import Image from "next/image";
-import { adminLeaveData } from "@/data/hrm/admin-leave-data";
+import { apiService } from "@/services/apiService";
+import { toast } from "sonner";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
+import { usePermission } from "@/hooks/usePermission";
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+import TableExportButtons from "@/components/common/TableExportButtons";
 
-const AdminLeaveTable = () => {
+interface AdminLeaveTableProps {
+  data: any[];
+  refetch: () => void;
+}
+
+const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
-  const [editData, setEditData] = useState<IAdminLeave | null>(null);
+  const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number>(0);
+  const { checkPermission } = usePermission();
+
+  const canApproveLeave = checkPermission('approve leave');
+  const canRejectLeave = checkPermission('reject leave');
+  const canManageLeave = checkPermission('manage leave');
+
+  const memoizedData = React.useMemo(() => {
+    return (data || []).map((item: any) => ({
+      ...item,
+      employeeName: item.employee?.first_name
+        ? `${item.employee.first_name} ${item.employee.last_name || ""}`
+        : (item?.user?.name || item.employeeName || "N/A"),
+      designation: item.employee?.designation?.name || item.designation || "N/A",
+      leaveType: item.leave_category?.name || item.leaveType || "N/A",
+      leaveDuration: `${item.start_date ? new Date(item.start_date).toLocaleDateString() : ""} - ${item.end_date ? new Date(item.end_date).toLocaleDateString() : ""}`,
+      days: item.total_days || item.days || 0,
+      avatar_url: item.employee?.avatar_url || item.avatar_url,
+      adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
+      status: item.status
+    }));
+  }, [data]);
+
   const {
     order,
     orderBy,
@@ -40,25 +74,110 @@ const AdminLeaveTable = () => {
     searchQuery,
     paginatedRows,
     filteredRows,
-    handleDelete,
+    handleDelete: tableHandleDelete,
     handleRequestSort,
     handleClick,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminLeave | any>(adminLeaveData, 10);
+  } = useMaterialTableHook<IAdminLeave | any>(memoizedData, 10);
+
+  const handleStatusChange = async (id: number, newStatus: string) => {
+    try {
+      let payload = {
+        status: newStatus
+      };
+      const res = await apiService.put(`/tenant/leaves/${id}`, payload);
+      if (res.success) {
+        toast.success(`Leave request ${newStatus.toLowerCase()} successfully`);
+        refetch();
+      }
+    } catch (err: any) {
+      console.error("Status update failed:", err);
+      toast.error(err?.message || "Failed to update status");
+    }
+  };
+
+  const handleExportExcel = () => {
+    const exportData = filteredRows.map((row) => ({
+      "Employee Name": row.employeeName,
+      "Leave Type": row.leaveType,
+      "Leave Duration": row.leaveDuration,
+      "Days": row.days,
+      "Reason": row.reason || "-",
+      "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    }));
+
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Leaves");
+    XLSX.writeFile(workbook, "leave_data.xlsx");
+  };
+
+  const handleExportCSV = () => {
+    const exportData = filteredRows.map((row) => ({
+      "Employee Name": row.employeeName,
+      "Leave Type": row.leaveType,
+      "Leave Duration": row.leaveDuration,
+      "Days": row.days,
+      "Reason": row.reason || "-",
+      "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    }));
+
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
+    const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "leave_data.csv";
+    link.click();
+  };
+
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    const tableColumn = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const tableRows = filteredRows.map((row) => [
+      row.employeeName,
+      row.leaveType,
+      row.leaveDuration,
+      row.days,
+      row.reason || "-",
+      row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    ]);
+
+    // @ts-ignore
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [41, 128, 185] },
+    });
+
+    doc.text("Admin Leave Report", 14, 15);
+    doc.save("leave_data.pdf");
+  };
 
   return (
     <>
       <div className="col-span-12">
         <div className="card__wrapper">
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
+            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+              <TableControls
+                rowsPerPage={rowsPerPage}
+                searchQuery={searchQuery}
+                handleChangeRowsPerPage={handleChangeRowsPerPage}
+                handleSearchChange={handleSearchChange}
+              />
+              <TableExportButtons
+                onExportCSV={handleExportCSV}
+                onExportExcel={handleExportExcel}
+              // onExportPDF={handleExportPDF}
+              />
+            </div>
             <Box sx={{ width: "100%" }} className="table-responsive">
               <Paper sx={{ width: "100%", mb: 2 }}>
                 <TableContainer className="table mb-[20px] hover multiple_tables w-full">
@@ -99,7 +218,8 @@ const AdminLeaveTable = () => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableStatusHook(row?.status);
+                        const statusKey = row?.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "";
+                        const stausClass = useTableStatusHook(statusKey);
                         return (
                           <TableRow
                             key={index}
@@ -110,25 +230,27 @@ const AdminLeaveTable = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.user?.id}`}
                                 >
                                   <Image
                                     className="img-48 border-circle"
-                                    src={row?.adminImg}
+                                    width={48}
+                                    height={48}
+                                    src={getImageUrl(row?.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
                                     alt="User Image"
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.user?.id}`}
                                 >
-                                  {row?.employeeName}
+                                  {row?.user?.name}
                                 </Link>
                               </span>
                             </TableCell>
 
-                            <TableCell className="table__loan-amount">
+                            {/* <TableCell className="table__loan-amount">
                               {row?.designation}
-                            </TableCell>
+                            </TableCell> */}
                             <TableCell className="table__loan-amount">
                               {row?.leaveType}
                             </TableCell>
@@ -144,33 +266,67 @@ const AdminLeaveTable = () => {
                             </TableCell>
 
                             <TableCell className="table__delivery">
-                              <span className={`bd-badge ${stausClass}`}>
-                                {row?.status}
-                              </span>
+                              {(canApproveLeave || canRejectLeave) ? (
+                                <Select
+                                  value={row?.status}
+                                  onChange={(e) => {
+                                    e.stopPropagation();
+                                    handleStatusChange(row.item_id || row.id, e.target.value as string);
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  size="small"
+                                  className={`bd-badge ${stausClass} !text-white border-none h-[30px]`}
+                                  sx={{
+                                    "& .MuiSelect-select": {
+                                      paddingRight: "24px !important",
+                                      paddingLeft: "10px !important",
+                                      color: "white !important",
+                                    },
+                                    "& .MuiOutlinedInput-notchedOutline": {
+                                      border: "none",
+                                    },
+                                    "& .MuiSvgIcon-root": {
+                                      color: "white",
+                                    }
+                                  }}
+                                >
+                                  <MenuItem value="pending">Pending</MenuItem>
+                                  <MenuItem value="approved">Approved</MenuItem>
+                                  <MenuItem value="rejected">Rejected</MenuItem>
+                                </Select>
+                              ) : (
+                                <span className={`bd-badge ${stausClass} !text-white`}>
+                                  {row?.status}
+                                </span>
+                              )}
                             </TableCell>
                             <TableCell className="table__icon-box">
                               <div className="flex items-center justify-start gap-[10px]">
-                                <button
-                                  type="button"
-                                  className="table__icon edit"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setEditData(row);
-                                    setModalOpen(true);
-                                  }}
-                                >
-                                  <i className="fa-sharp fa-light fa-pen"></i>
-                                </button>
-                                <button
-                                  className="removeBtn table__icon delete"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setDeleteId(index);
-                                    setModalDeleteOpen(true);
-                                  }}
-                                >
-                                  <i className="fa-regular fa-trash"></i>
-                                </button>
+                                {canManageLeave && (
+                                  <button
+                                    type="button"
+                                    className="table__icon edit"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setEditData(row);
+                                      setModalOpen(true);
+                                    }}
+                                  >
+                                    <i className="fa-sharp fa-light fa-pen"></i>
+                                  </button>
+                                )}
+                                {canManageLeave && (
+                                  <button
+                                    className="removeBtn table__icon delete"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setDeleteId(row.id);
+                                      setModalDeleteOpen(true);
+                                    }}
+                                  >
+                                    <i className="fa-regular fa-trash"></i>
+                                  </button>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -206,6 +362,7 @@ const AdminLeaveTable = () => {
           open={modalOpen}
           setOpen={setModalOpen}
           editData={editData}
+          refetch={refetch}
         />
       )}
 
@@ -213,7 +370,18 @@ const AdminLeaveTable = () => {
         <DeleteModal
           open={modalDeleteOpen}
           setOpen={setModalDeleteOpen}
-          handleDeleteFunc={handleDelete}
+          handleDeleteFunc={async (id: number) => {
+            try {
+              const res = await apiService.delete(`/tenant/leaves/${id}`);
+              if (res.success) {
+                toast.success("Leave request deleted successfully");
+                refetch();
+              }
+            } catch (err: any) {
+              console.error("Delete failed:", err);
+              toast.error(err?.message || "Failed to delete leave request");
+            }
+          }}
           deleteId={deleteId}
         />
       )}

@@ -246,6 +246,46 @@ export const officeLoanHeadCells: IHeadCell[] = [
   },
 ];
 
+
+export const employeeLeaveHeadCells: IHeadCell[] = [
+  {
+    id: "leaveType",
+    numeric: false,
+    disablePadding: false,
+    label: "Leave Type",
+  },
+  {
+    id: "startDate",
+    numeric: false,
+    disablePadding: false,
+    label: "Start Date",
+  },
+  {
+    id: "endDate",
+    numeric: false,
+    disablePadding: false,
+    label: "End Date",
+  },
+  {
+    id: "days",
+    numeric: false,
+    disablePadding: false,
+    label: "Days",
+  },
+  {
+    id: "reason",
+    numeric: false,
+    disablePadding: false,
+    label: "Reason",
+  },
+  {
+    id: "status",
+    numeric: false,
+    disablePadding: false,
+    label: "Status",
+  },
+];
+
 export const personalLoanHeadCells: IHeadCell[] = [
   {
     id: "employeeName",
@@ -323,7 +363,7 @@ export const payListHeadCells: IHeadCell[] = [
     label: "Email",
   },
   {
-    id: "joiningDate",
+    id: "date_of_join",
     numeric: false,
     disablePadding: false,
     label: "Joining Date",
@@ -743,25 +783,25 @@ export const announcementHeadCells: IHeadCell[] = [
     disablePadding: false,
     label: "Title",
   },
-  {
-    id: "startDate",
-    numeric: false,
-    disablePadding: false,
-    label: "Start Date",
-  },
+  // {
+  //   id: "startDate",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "Start Date",
+  // },
+
+  // {
+  //   id: "endDate",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "End Date",
+  // },
 
   {
-    id: "endDate",
+    id: "content",
     numeric: false,
     disablePadding: false,
-    label: "End Date",
-  },
-
-  {
-    id: "description",
-    numeric: false,
-    disablePadding: false,
-    label: "Description",
+    label: "Content",
   },
 ];
 
@@ -770,14 +810,14 @@ export const adminLeaveHeadCells: IHeadCell[] = [
     id: "employeeName",
     numeric: false,
     disablePadding: false,
-    label: "Admin Name",
+    label: "Employee Name",
   },
-  {
-    id: "designation",
-    numeric: false,
-    disablePadding: false,
-    label: "Designation",
-  },
+  // {
+  //   id: "designation",
+  //   numeric: false,
+  //   disablePadding: false,
+  //   label: "Designation",
+  // },
   {
     id: "leaveType",
     numeric: false,

@@ -1,16 +1,62 @@
+"use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import EmployeeAttendanceSummary from "./EmployeeAttendanceSummary";
 import EmployeeAttendanceTable from "./EmployeeAttendanceTable";
+import EmployeeAttendanceFilter from "./EmployeeAttendanceFilter";
+import { apiService } from "@/services/apiService";
 
 const EmployeeAttendanceMainArea = () => {
+  const [attendanceData, setAttendanceData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    month: "",
+    year: ""
+  });
+
+  const fetchAttendanceData = async (currentFilters = filters) => {
+    setLoading(true);
+    try {
+      // Build query parameters
+      const params = new URLSearchParams();
+      if (currentFilters.month) params.append('month', currentFilters.month);
+      if (currentFilters.year) params.append('year', currentFilters.year);
+
+      const queryString = params.toString();
+      const endpoint = queryString
+        ? `/user/attendance-data?${queryString}`
+        : "/user/attendance-data";
+
+      const result = await apiService.get(endpoint);
+      console.log("Employee Attendance Data:", result);
+
+      if (result && result.data) {
+        setAttendanceData(result.data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch employee attendance data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAttendanceData();
+  }, []);
+
+  const handleFilterChange = (newFilters: { month: string; year: string }) => {
+    setFilters(newFilters);
+    fetchAttendanceData(newFilters);
+  };
+
   return (
     <>
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Employee Attendance" subTitle="Home" />
+        <EmployeeAttendanceFilter onFilterChange={handleFilterChange} />
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <EmployeeAttendanceSummary />
-          <EmployeeAttendanceTable />
+          <EmployeeAttendanceTable attendanceData={attendanceData} loading={loading} />
         </div>
       </div>
     </>

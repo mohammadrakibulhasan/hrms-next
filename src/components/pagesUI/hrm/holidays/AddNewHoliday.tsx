@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
-import { holidayDates } from "@/data/dropdown-data";
+import { holidayDates, holidayTypes } from "@/data/dropdown-data";
 import { IHoliday } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
@@ -10,36 +10,52 @@ import FormLabel from "@/components/elements/SharedInputs/FormLabel";
 import DatePicker from "react-datepicker";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
+import { apiService } from "@/services/apiService";
 
-const AddNewHoliday = ({ open, setOpen }: statePropsType) => {
+const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
   const [selectHolidayDate, setSelectHolidayDate] = useState<Date | null>(
     new Date()
   );
-  const { register, handleSubmit, control, formState: { errors }} = useForm<IHoliday>();
+  const { register, handleSubmit, control, formState: { errors }, reset } = useForm<IHoliday>();
   const handleToggle = () => setOpen(!open);
 
-//handle submit form
+  //handle submit form
   const onSubmit = async (data: IHoliday) => {
     try {
-      // Simulate API call or processing
-      toast.success("Add New holiday successfully!");
-      // Close modal after submission
-      setTimeout(() => setOpen(false), 2000);
+      // Format date as YYYY-MM-DD for the API
+      const formattedDate = selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-CA') : "";
+
+      const payload = {
+        title: data.holidayName,
+        date: formattedDate,
+        day: selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-US', { weekday: 'long' }) : "",
+        type: data.type
+      }
+
+      const response = await apiService.post("/tenant/holidays", payload);
+      if (response.success) {
+        toast.success(response?.message || "Add New holiday successfully!");
+        if (refetch) refetch();
+        reset();
+        setTimeout(() => setOpen(false), 500);
+      } else {
+        toast.error(response?.message || "Failed to add holiday!");
+      }
     } catch (error: any) {
       // Show error toast message
       toast.error(
-        error?.message || "An error occurred while updating the leave. Please try again!");
+        error?.message || "An error occurred while adding the holiday. Please try again!");
     }
   };
 
   return (
     <>
-      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm" 
-      sx={{
-        "& .MuiDialog-paper": {
-          width: "500px",
-        },
-      }}
+      <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm"
+        sx={{
+          "& .MuiDialog-paper": {
+            width: "500px",
+          },
+        }}
       >
         <DialogTitle>
           <div className="flex justify-between">
@@ -84,6 +100,15 @@ const AddNewHoliday = ({ open, setOpen }: statePropsType) => {
                     options={holidayDates}
                     control={control} // Validation rule
                     error={errors.day}
+                  />
+                </div>
+                <div className="col-span-12">
+                  <SelectBox
+                    id="type"
+                    label="Holiday Type"
+                    options={holidayTypes}
+                    control={control}
+                    error={errors.type}
                   />
                 </div>
 

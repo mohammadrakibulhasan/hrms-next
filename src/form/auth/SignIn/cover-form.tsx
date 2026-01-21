@@ -6,10 +6,14 @@ import Link from 'next/link';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
 const SignInCoverForm = () => {
     
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const { login } = useAuth();
+    const router = useRouter();
     const {
         register,
         handleSubmit,
@@ -18,7 +22,13 @@ const SignInCoverForm = () => {
 
     const onSubmit = async (data: ISignInForm) => {
         try {
-            toast.success("Sign In successfully")
+            const success = await login(data.name, data.password);
+            if (success) {
+                toast.success("Sign In successfully");
+                router.push('/');
+            } else {
+                toast.error("Invalid credentials");
+            }
         } catch (error: unknown) {
             if (error instanceof Error) {
                 toast.error(error.message);
@@ -52,7 +62,7 @@ const SignInCoverForm = () => {
                 <div className="from__input-box">
                     <div className="form__input-title flex justify-between">
                         <label htmlFor="passwordInput">Password</label>
-                        <Link href="/auth/auth-forgot-password-basic">
+                        <Link href="/auth/forget-password">
                             <small>Forgot Password?</small>
                         </Link>
                     </div>

@@ -1,16 +1,118 @@
+"use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import AttendanceSummary from "./AttendanceSummary";
 import AdminAttendanceTable from "./AdminAttendanceTable";
+import AttendanceFilter from "./AttendanceFilter";
+import { apiService } from "@/services/apiService";
+import { IAdminAttendance, IAttendanceSummary } from "@/interface/table.interface";
 
 const AttendanceMainArea = () => {
+  const [summaryData, setSummaryData] = useState<IAttendanceSummary | null>(null);
+  const [tableData, setTableData] = useState<IAdminAttendance[]>([]);
+  const [filters, setFilters] = useState({
+    month: "",
+    year: "",
+    department: "",
+    email: ""
+  });
+
+
+  const fetchData = async (currentFilters = filters) => {
+    try {
+      // Build query parameters
+      const params = new URLSearchParams();
+      if (currentFilters.month) params.append('month', currentFilters.month);
+      if (currentFilters.year) params.append('year', currentFilters.year);
+      if (currentFilters.department) params.append('department_id', currentFilters.department);
+      if (currentFilters.email) params.append('email', currentFilters.email);
+
+      const queryString = params.toString();
+      const endpoint = queryString
+        ? `/tenant/attendance-dashboard?${queryString}`
+        : "/tenant/attendance-dashboard";
+
+      const result = await apiService.get(endpoint);
+      // console.log(result);
+      if (result.success) {
+        setSummaryData(result.data.counts);
+
+        // Transform the API response to match the table structure
+        // API returns attendences array with each employee having an attendences array
+        const transformedData = result.data.attendences.map((employee: any) => {
+          const employeeRow: any = {
+            id: employee.user_id,
+            name: employee.name,
+            employeeImg: employee.avatar_url || "/assets/images/avatar/avatar.png", // Default image if not available
+            avatar_url: employee.avatar_url,
+          };
+
+          // Map each attendance record to date1, date2, etc.
+          employee.attendences.forEach((att: any, index: number) => {
+            // Use the status from the API, or determine based on attendance/holiday/leave
+            let status = att.status;
+
+            // Map API status to display status (capitalize for useAttendanceHook)
+            let displayStatus = "";
+            switch (status) {
+              case "present":
+                displayStatus = "Present";
+                break;
+              case "absent":
+                displayStatus = "Absent";
+                break;
+              case "holiday":
+                displayStatus = "Day Off";
+                break;
+              case "leave":
+                displayStatus = "On Leave";
+                break;
+              case "late":
+                displayStatus = "Late";
+                break;
+              case "half_day":
+                displayStatus = "Half Day";
+                break;
+              case "weekend":
+                displayStatus = "Holiday";
+                break;
+              case 'upcoming':
+                displayStatus = "Upcoming";
+                break;
+              default:
+                displayStatus = status || "";
+            }
+
+            employeeRow[`date${index + 1}`] = displayStatus;
+          });
+
+          return employeeRow;
+        });
+
+        setTableData(transformedData);
+      }
+    } catch (error) {
+      console.error("Failed to fetch attendance data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleFilterChange = (newFilters: { month: string; year: string; department: string; email: string }) => {
+    setFilters(newFilters);
+    fetchData(newFilters);
+  };
+
   return (
     <>
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Attendance" subTitle="Home" />
+        <AttendanceFilter onFilterChange={handleFilterChange} />
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
-          <AttendanceSummary />
-          <AdminAttendanceTable />
+          <AttendanceSummary data={summaryData} />
+          <AdminAttendanceTable data={tableData} />
         </div>
       </div>
     </>

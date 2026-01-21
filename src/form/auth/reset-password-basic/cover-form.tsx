@@ -1,7 +1,9 @@
 "use client"
 import ErrorMessage from '@/components/error-message/ErrorMessage';
 import { IResetPasswordForm } from '@/interface';
+import { authService } from '@/services/authService';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -10,18 +12,49 @@ const ResetPasswordCoverForm = () => {
     const [isPasswordVisible, setIsPasswordVisible] = useState(false);
     const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const token = searchParams.get('token');
+    const email = searchParams.get('email');
+
     const {
         register,
         handleSubmit,
         watch,
-        formState: { errors },
+        setError,
+        formState: { errors, isSubmitting },
     } = useForm<IResetPasswordForm>();
 
     const onSubmit = async (data: IResetPasswordForm) => {
+        if (!token || !email) {
+            toast.error("Invalid password reset link.");
+            return;
+        }
+
         try {
+            await authService.resetPassword({
+                token,
+                email,
+                password: data.password,
+                password_confirmation: data.password2,
+            });
             toast.success("Password reset successfully");
-        } catch (error: unknown) {
-            if (error instanceof Error) {
+            setTimeout(() => {
+                router.push('/auth/sign-in');
+            }, 2000);
+        } catch (error: any) {
+            if (error.response && error.response.data) {
+                const errorData = error.response.data;
+                if (errorData.errors) {
+                    Object.keys(errorData.errors).forEach((key) => {
+                        setError(key as keyof IResetPasswordForm, {
+                            type: "server",
+                            message: errorData.errors[key][0]
+                        });
+                    });
+                }
+                toast.error(errorData.message || "Something went wrong!");
+            } else if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error("Something went wrong!");
@@ -83,7 +116,7 @@ const ResetPasswordCoverForm = () => {
                     <button className="btn btn-primary w-full" type="submit">Set new password</button>
                 </div>
                 <div className="text-center">
-                    <Link href="/auth/signin-basic">Back to login</Link>
+                    <Link href="/auth/sign-in">Back to login</Link>
                 </div>
             </form>
         </>

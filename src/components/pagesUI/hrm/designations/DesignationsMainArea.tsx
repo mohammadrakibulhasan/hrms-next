@@ -3,9 +3,19 @@ import Link from "next/link";
 import React, { useState } from "react";
 import AddNewDesignationModal from "./AddNewDesignationModal";
 import DesignationsTable from "./DesignationsTable";
+import { usePermission } from "@/hooks/usePermission";
 
 const DesignationsMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { checkPermission } = usePermission();
+
+  const handleRefresh = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
+
+  const canCreateDesignation = checkPermission('create designations');
+
   return (
     <>
       <div className="app__slide-wrapper">
@@ -21,20 +31,26 @@ const DesignationsMainArea = () => {
             </ol>
           </nav>
           <div className="breadcrumb__btn">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Add Designation
-            </button>
+            {canCreateDesignation && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setModalOpen(true)}
+              >
+                Add Designation
+              </button>
+            )}
           </div>
         </div>
         {/* table */}
-        <DesignationsTable />
+        <DesignationsTable refreshKey={refreshKey} />
 
         {modalOpen && (
-          <AddNewDesignationModal open={modalOpen} setOpen={setModalOpen} />
+          <AddNewDesignationModal
+            open={modalOpen}
+            setOpen={setModalOpen}
+            refetch={handleRefresh}
+          />
         )}
       </div>
     </>

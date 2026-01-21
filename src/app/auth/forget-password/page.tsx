@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import React from 'react';
+// import logoSvg from '../../../../../public/assets/images/logo/logo.svg';
+// import logoWhite from '../../../../../public/assets/images/logo/logo-white.svg';
+import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
+import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import Image from 'next/image';
+import passwordimg from '../../../../public/assets/images/sign/forget.png';
 import ForgotCoverForm from '@/form/auth/forgot-password/cover-form';
 
 const ForgotPasswordCoverPage = () => {
@@ -12,7 +17,7 @@ const ForgotPasswordCoverPage = () => {
           <div className=" hidden md:flex col-span-6 lg:col-span-7 p-0">
             <div className="authentication-image flex justify-center items-center">
               <Image
-                src='/assets/images/sign/forget.png'
+                src={passwordimg}
                 style={{ width: 'auto', height: 'auto' }}
                 priority
                 alt="image"
@@ -28,14 +33,14 @@ const ForgotPasswordCoverPage = () => {
                 <Link href="#" className="authentication-logo logo-black">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src='/assets/images/logo/logo.svg'
+                    src={sidebarMainLogo}
                     alt="logo"
                   />
                 </Link>
                 <Link href="#" className="authentication-logo logo-white">
                   <Image
                     style={{ width: '100%', height: 'auto' }}
-                    src='/assets/images/logo/logo-white.svg'
+                    src={sidebarDarkLogo}
                     alt="logo"
                   />
                 </Link>

@@ -52,33 +52,65 @@ export interface IPersonalLoan {
   reason?: string;
 }
 // Define an interface for the employee leave
+// Define an interface for the employee leave
 export interface IEmployeeLeave {
-  leaveType: string; // Type of leave (e.g., "Bereavement Leave")
-  leaveDuration: string; // Duration of leave (e.g., "01 September 2024 - 03 September 2024")
-  days: number; // Number of days
+  id: number;
+  title?: string;
+  description?: string;
+  total_days: number;
+  is_govt_related: boolean;
+  govt_document_path?: string | null;
+  is_active: boolean;
+  start_date: string;
+  end_date: string;
+  status: "pending" | "approved" | "rejected";
+  user_id: number;
+  leave_category_id: number;
   reason: string;
-  startDate?: string;
-  endDate?: string;
-  status: "Approved" | "Pending"; // Leave status
+  approved_by?: number | null;
+  approved_at?: string | null;
+  rejected_by?: number | null;
+  rejected_at?: string | null;
+  rejection_reason?: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
+  leave_category: {
+    id: number;
+    name: string;
+    description?: string;
+    days_per_year: number;
+    is_paid: boolean;
+    requires_documentation: boolean;
+    is_active: boolean;
+  };
+  employee?: any; // Keeping optional for backward compatibility if needed temporarily
 }
 // Define an interface for the admin leave
 export interface IAdminLeave {
+  id: number;
   employeeName: string;
   designation: string;
   leaveType: string;
+  leaveCategory: string;
   leaveDuration: string;
   days: number;
   reason: string;
   status: "Approved" | "Pending";
+  avatar_url?: string;
   adminImg?: StaticImageData;
-  startDate?: string;
-  endDate?: string;
+  start_date?: string;
+  end_date?: string;
 }
 // Define an interface for the holiday
 export interface IHoliday {
+  id?: number | string;
   date: string; // Date of the holiday (e.g., "1 December 2024")
-  day: string; // Day of the week (e.g., "Sunday")
-  holidayName: string; // Name of the holiday (e.g., "World AIDS Day")
+  day?: string; // Day of the week (e.g., "Sunday") - optional as we might derive it
+  holidayName?: string; // Name of the holiday (e.g., "World AIDS Day") - old field
+  title?: string; // New field from API
+  description?: string;
+  type?: string;
 }
 // Define an interface for the time sheet
 export interface ITimeSheet {
@@ -153,7 +185,7 @@ export interface IDeal {
   owner: string;
   phone: string;
   chances: string;
-  description?:string;
+  description?: string;
   status: "Won" | "Open" | "Lost";
 }
 // Define an interface for the deal statistic
@@ -195,7 +227,7 @@ export interface IPaylist {
   earlyLeaving?: string;
   bonusAllowance?: string;
   email: string;
-  joiningDate: string;
+  date_of_join: string;
   salaryMonthly: number;
   status: "Paid" | "Unpaid";
   employeeImg?: StaticImageData;
@@ -338,46 +370,31 @@ export interface IPDocument {
 }
 // Define an interface for the announcement
 export interface IAnnouncement {
+  id?: number | string;
   title: string;
-  startDate: string;
-  endDate: string;
-  description: string;
+  // startDate: string;
+  // endDate: string;
+  content: string;
 }
 // Define an interface for the admin attendance
 export interface IAdminAttendance {
-  employeeImg?: StaticImageData;
+  id?: number;
+  employeeId?: number;
+  employeeImg?: string | StaticImageData;
   name: string;
-  date1: string;
-  date2: string;
-  date3: string;
-  date4: string;
-  date5: string;
-  date6: string;
-  date7: string;
-  date8: string;
-  date9: string;
-  date10: string;
-  date11: string;
-  date12: string;
-  date13: string;
-  date14: string;
-  date15: string;
-  date16: string;
-  date17: string;
-  date18: string;
-  date19: string;
-  date20: string;
-  date21: string;
-  date22: string;
-  date23: string;
-  date24: string;
-  date25: string;
-  date26: string;
-  date27: string;
-  date28: string;
-  date29: string;
-  date30: string;
-  date31: string;
+  avatar_url?: string;
+  [key: string]: any; // Allow dynamic date keys like date1, date2, etc.
+}
+
+export interface IAttendanceSummary {
+  total_employee: number;
+  total_present: number;
+  total_half_day: number;
+  total_leaves: number;
+  total_employee_diff?: number;
+  total_present_diff?: number;
+  total_half_day_diff?: number;
+  total_leaves_diff?: number;
 }
 // Define an interface for the invoice
 export interface IInvoice {
@@ -419,3 +436,31 @@ export interface ICreateProject {
   priority: string;
   status: string;
 }
+
+export interface IPermission {
+  id: number;
+  name: string;
+  guard_name?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+
+export interface IRole {
+  id: number;
+  name: string;
+  guard_name: string;
+  is_protected: boolean;
+  permissions: IPermission[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ILeaveCategory {
+  id: number;
+  name: string;
+  description?: string;
+  days: number;
+  is_active: boolean;
+}
+

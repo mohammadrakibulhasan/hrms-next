@@ -16,15 +16,22 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import AttendanceTypeIcons from "./AttendanceTypeIcons";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  adminAttendanceData,
-  dateKeys,
-} from "@/data/hrm/admin-attendance-data";
 import { IAdminAttendance } from "@/interface/table.interface";
 import { useAttendanceHook } from "@/hooks/use-condition-class";
 import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
-import TableControls from "@/components/elements/SharedInputs/TableControls";
-const AdminAttendanceTable = () => {
+import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
+import { dateKeys } from "@/data/hrm/admin-attendance-data";
+import { getImageUrl } from "@/lib/utils/imageUrl";
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+import TableExportButtons from "@/components/common/TableExportButtons";
+
+interface AdminAttendanceTableProps {
+  data: IAdminAttendance[];
+}
+
+const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
   const {
     order,
     orderBy,
@@ -39,7 +46,73 @@ const AdminAttendanceTable = () => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminAttendance | any>(adminAttendanceData, 10);
+  } = useMaterialTableHook<IAdminAttendance | any>(data || [], 10);
+
+  const handleExportExcel = () => {
+    const exportData = filteredRows.map((row) => {
+      const rowData: any = {
+        "Employee": row.name,
+      };
+      dateKeys.forEach((key, index) => {
+        rowData[`${index + 1}`] = row[key] || "-";
+      });
+      return rowData;
+    });
+
+    const headers = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Attendance");
+    XLSX.writeFile(workbook, "attendance_data.xlsx");
+  };
+
+  const handleExportCSV = () => {
+    const exportData = filteredRows.map((row) => {
+      const rowData: any = {
+        "Employee": row.name,
+      };
+      dateKeys.forEach((key, index) => {
+        rowData[`${index + 1}`] = row[key] || "-";
+      });
+      return rowData;
+    });
+
+    const headers = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
+    const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "attendance_data.csv";
+    link.click();
+  };
+
+  const handleExportPDF = () => {
+    const doc = new jsPDF("l", "mm", "a4"); // Landscape orientation for better fit
+    const tableColumn = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const tableRows: any[] = [];
+
+    filteredRows.forEach((row) => {
+      const rowData = [row.name];
+      dateKeys.forEach((key) => {
+        rowData.push(row[key] || "-");
+      });
+      tableRows.push(rowData);
+    });
+
+    // @ts-ignore
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+      styles: { fontSize: 6, cellPadding: 1 }, // Reduce font size for 31 days
+      headStyles: { fillColor: [22, 160, 133] },
+      columnStyles: { 0: { cellWidth: 20 } }, // Give Employee column some space
+    });
+
+    doc.text("Admin Attendance Report", 14, 15);
+    doc.save("attendance_data.pdf");
+  };
 
   return (
     <>
@@ -47,12 +120,19 @@ const AdminAttendanceTable = () => {
         <div className="card__wrapper">
           <AttendanceTypeIcons />
           <div className="manaz-common-mat-list mat-list-without-checkbox w-full table__wrapper">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
+            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+              <TableControls
+                rowsPerPage={rowsPerPage}
+                searchQuery={searchQuery}
+                handleChangeRowsPerPage={handleChangeRowsPerPage}
+                handleSearchChange={handleSearchChange}
+              />
+              <TableExportButtons
+                onExportCSV={handleExportCSV}
+                onExportExcel={handleExportExcel}
+                // onExportPDF={handleExportPDF}
+              />
+            </div>
 
             <Box
               className="table-search-box mb-[20px] multiple_tables dataTable no-footer table-responsive"
@@ -96,6 +176,7 @@ const AdminAttendanceTable = () => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
+                        console.table(row);
                         // Use map to loop through date keys and render the cells
                         return (
                           <TableRow
@@ -107,16 +188,18 @@ const AdminAttendanceTable = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="me-2.5 avatar-img"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
                                 >
                                   <Image
                                     className=" border-circle"
-                                    src={row?.employeeImg}
+                                    src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
                                     alt="User Image"
+                                    width={40}
+                                    height={40}
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
                                   className="avatar-name"
                                 >
                                   {row?.name}

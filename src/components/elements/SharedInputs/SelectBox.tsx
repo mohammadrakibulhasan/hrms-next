@@ -1,6 +1,7 @@
 import React from "react";
 import { Controller, FieldError } from "react-hook-form";
-import { FormControl, Select, MenuItem, FormHelperText } from "@mui/material";
+import { FormControl, Select, MenuItem } from "@mui/material";
+import ErrorMessage from "@/components/error-message/ErrorMessage";
 
 interface SelectBoxProps {
   id: string;
@@ -11,6 +12,7 @@ interface SelectBoxProps {
   error?: FieldError; // Validation error feedback
   className?: string;
   defaultValue?: string | number; // Default selected value
+  rules?: any; // Validation rules
 }
 
 const SelectBox: React.FC<SelectBoxProps> = ({
@@ -22,6 +24,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
   error,
   className = "form-select",
   defaultValue = "", // Default to an empty string
+  rules = {},
 }) => {
   return (
     <div className="from__input-box select-wrapper">
@@ -37,27 +40,33 @@ const SelectBox: React.FC<SelectBoxProps> = ({
             name={id}
             control={control}
             defaultValue={defaultValue}
-            render={({ field }) => (
-              <Select
-                {...field}
-                displayEmpty
-                className={`${className} ${error ? "is-invalid" : ""}`}
-                MenuProps={{
-                  disableScrollLock: true,
-                }}
-                renderValue={(selected) =>
-                  selected === "" ? `Select ${label}` : selected
-                }
-              >
-                {options.map((option, index) => (
-                  <MenuItem key={index} value={option.value} className="menu-item" >
-                    {option.value}
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
+            rules={rules}
+            render={({ field }) => {
+              const value = (field.value === null || field.value === undefined) ? "" : field.value;
+              return (
+                <Select
+                  {...field}
+                  value={value}
+                  displayEmpty
+                  className={`${className} ${error ? "is-invalid" : ""}`}
+                  MenuProps={{
+                    disableScrollLock: true,
+                  }}
+                  renderValue={(selected) => {
+                    const selectedOption = options.find(option => option.value == selected);
+                    return selected === "" ? `Select ${label}` : selectedOption?.label || selected;
+                  }}
+                >
+                  {options.map((option, index) => (
+                    <MenuItem key={index} value={option.value} className="menu-item" >
+                      {option.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              );
+            }}
           />
-          {error && <FormHelperText>{error.message}</FormHelperText>}
+          {error && <ErrorMessage error={error} />}
         </FormControl>
       </div>
     </div>

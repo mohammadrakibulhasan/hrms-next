@@ -6,16 +6,24 @@ import { IDesignationsData, statePropsType } from "@/interface/common.interface"
 import { toast } from "sonner";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { employeeDesignationData } from "@/data/dropdown-data";
+import { apiService } from "@/services/apiService";
 
-const AddNewDesignationModal = ({ open, setOpen }: statePropsType) => {
-  const { register, handleSubmit,control, formState: { errors }, } = useForm<IDesignationsData>();
+const AddNewDesignationModal = ({ open, setOpen, refetch }: statePropsType) => {
+  const { register, handleSubmit, control, formState: { errors }, reset } = useForm<IDesignationsData>();
   const handleToggle = () => setOpen(!open);
 
   //handle submit form
   const onSubmit = async (data: IDesignationsData) => {
     try {
-      toast.success("Designation added successfully! 🎉");
-      setTimeout(() => setOpen(false), 2000);
+      const response = await apiService.post("/tenant/designations", data);
+      if (response.success) {
+        toast.success(response.message || "Designation added successfully! 🎉");
+        if (refetch) refetch();
+        reset();
+        setTimeout(() => setOpen(false), 500);
+      } else {
+        toast.error(response.message || "Failed to add designation. Please try again.");
+      }
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Failed to add designation. Please try again.";
       toast.error(errorMessage);
@@ -25,7 +33,7 @@ const AddNewDesignationModal = ({ open, setOpen }: statePropsType) => {
   return (
     <>
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm"
-        sx={{"& .MuiDialog-paper": { width: "500px" }}}>
+        sx={{ "& .MuiDialog-paper": { width: "500px" } }}>
         <DialogTitle>
           <div className="flex justify-between">
             <h5 className="modal-title">Add New Designation</h5>
@@ -42,7 +50,7 @@ const AddNewDesignationModal = ({ open, setOpen }: statePropsType) => {
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="card__wrapper">
               <div className="grid grid-cols-12 items-center justify-center gap-y-3 gap-x-3">
-                <div className="col-span-12">
+                {/* <div className="col-span-12">
                   <InputField
                     label="Department"
                     id="department "
@@ -53,13 +61,16 @@ const AddNewDesignationModal = ({ open, setOpen }: statePropsType) => {
                     error={errors.department}
                   />
                 </div>
+                */}
                 <div className="col-span-12">
-                <SelectBox
-                    id="designation"
-                    label="Designation"
-                    options={employeeDesignationData}
-                    control={control}
-                    error={errors.designation}
+                  <InputField
+                    label="Name"
+                    id="name"
+                    type="text"
+                    register={register("name", {
+                      required: "Name is required",
+                    })}
+                    error={errors.name}
                   />
                 </div>
               </div>

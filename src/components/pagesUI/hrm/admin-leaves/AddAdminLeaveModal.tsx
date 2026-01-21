@@ -9,7 +9,11 @@ import DatePicker from "react-datepicker";
 import { statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
 
-const AddAdminLeaveModal = ({ open, setOpen }: statePropsType) => {
+interface AddAdminLeaveModalProps extends statePropsType {
+  refetch: () => void;
+}
+
+const AddAdminLeaveModal = ({ open, setOpen, refetch }: AddAdminLeaveModalProps) => {
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
   );
@@ -25,14 +29,18 @@ const AddAdminLeaveModal = ({ open, setOpen }: statePropsType) => {
   const onSubmit = async (data: IAdminLeave) => {
     try {
       // Simulate API call or processing
+      // In a real scenario, you would call an API here
+      // const res = await apiService.post("/tenant/leave-requests", { ...data, start_date: selectStartDate, end_date: selectEndDate });
+
       toast.success("Admin Leave Add successfully!");
+      refetch();
       // Close modal after submission
       setTimeout(() => setOpen(false), 2000);
     } catch (error: any) {
       // Show error toast message
       toast.error(
         error?.message ||
-          "An error occurred while updating the leave. Please try again!"
+        "An error occurred while updating the leave. Please try again!"
       );
     }
   };
