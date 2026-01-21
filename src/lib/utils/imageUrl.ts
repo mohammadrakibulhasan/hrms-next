@@ -5,7 +5,7 @@ export const getImageUrl = (path: string | File | null | undefined) => {
         return path;
     }
 
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://test.localhost:81/api';
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://nh-hrms.vercel.app/api';
     // Standard Laravel storage path resolution
     // Remove /api and any trailing slash from the backend URL
     const baseUrl = backendUrl.replace(/\/api\/?$/, '').replace(/\/+$/, '');

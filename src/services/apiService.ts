@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://test.localhost:81/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://nh-hrms.vercel.app/api';
 
 class ApiService {
   private baseURL: string;
