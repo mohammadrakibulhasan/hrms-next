@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://nh.riseo-hrms.hellonotionhive.com/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://riseo-hrms.hellonotionhive.com/api';
 
 class ApiService {
   private baseURL: string;

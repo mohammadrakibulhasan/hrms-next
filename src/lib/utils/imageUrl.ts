@@ -5,7 +5,7 @@ export const getImageUrl = (path: string | File | null | undefined) => {
         return path;
     }
 
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://nh.riseo-hrms.hellonotionhive.com/api';
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://riseo-hrms.hellonotionhive.com/api';
     // Standard Laravel storage path resolution
     // Remove /api and any trailing slash from the backend URL
     const baseUrl = backendUrl.replace(/\/api\/?$/, '').replace(/\/+$/, '');
