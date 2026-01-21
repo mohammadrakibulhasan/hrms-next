@@ -142,7 +142,7 @@ const AddRoleModal = ({ open, setOpen, refreshData }: AddRoleModalProps) => {
                                                         />
                                                     }
                                                     label="Select All"
-                                                    className="mr-0 text-white"
+                                                    className="mr-0"
                                                 />
                                             </div>
                                         </div>

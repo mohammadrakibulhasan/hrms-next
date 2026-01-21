@@ -5,6 +5,7 @@ import Link from 'next/link';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { authService } from '@/services/authService';
 
 const ForgotCoverForm = () => {
     const {
@@ -15,9 +16,13 @@ const ForgotCoverForm = () => {
 
     const onSubmit = async (data: IForgotForm) => {
         try {
+            await authService.forgotPassword(data.email);
             toast.success("Reset link sent successfully");
-        } catch (error: unknown) {
-            if (error instanceof Error) {
+        } catch (error: any) {
+            console.error(error);
+            if (error?.response?.data?.message) {
+                toast.error(error.response.data.message);
+            } else if (error instanceof Error) {
                 toast.error(error.message);
             } else {
                 toast.error("Something went wrong!");
@@ -32,7 +37,7 @@ const ForgotCoverForm = () => {
                         <label htmlFor="email">Email</label>
                     </div>
                     <div className="form__input">
-                    <input
+                        <input
                             className="form-control"
                             id="email"
                             type="email"
@@ -51,7 +56,7 @@ const ForgotCoverForm = () => {
                     <button className="btn btn-primary w-full" type="submit">Send Reset Link</button>
                 </div>
                 <div className="text-center">
-                    <Link className="back-to-btn" href="/auth/signin-cover">Back to login</Link>
+                    <Link className="back-to-btn" href="/auth/sign-in">Back to login</Link>
                 </div>
             </form>
         </>

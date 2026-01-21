@@ -1,0 +1,171 @@
+"use client";
+import React, { useState } from "react";
+import Box from "@mui/material/Box";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import Pagination from "@mui/material/Pagination";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import Avatar from '@mui/material/Avatar';
+import LinearProgress from '@mui/material/LinearProgress';
+import Link from "next/link";
+import { getImageUrl } from "@/lib/utils/imageUrl";
+import TableControls from "@/components/elements/SharedInputs/TableControls";
+import { ILeaveCategory } from "@/interface/table.interface";
+
+interface LeaveBalanceTableProps {
+    data: any[];
+    categories: ILeaveCategory[];
+    loading: boolean;
+}
+
+const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps) => {
+    const [page, setPage] = useState(1);
+    const [rowsPerPage, setRowsPerPage] = useState(10);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const handleChangePage = (newPage: number) => {
+        setPage(newPage);
+    };
+
+    const handleChangeRowsPerPage = (val: any) => {
+        setRowsPerPage(parseInt(val, 10));
+        setPage(1);
+    };
+
+    const handleSearchChange = (query: string) => {
+        setSearchQuery(query);
+        setPage(1);
+    };
+
+    // Filter Data
+    const filteredRows = data.filter((row) =>
+        row.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        row.user.email?.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    // Pagination
+    const paginatedRows = filteredRows.slice(
+        (page - 1) * rowsPerPage,
+        (page - 1) * rowsPerPage + rowsPerPage
+    );
+
+    if (loading) {
+        return <div className="text-center py-10">Loading leave balances...</div>;
+    }
+
+    return (
+        <div className="card__wrapper">
+            <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
+                <TableControls
+                    rowsPerPage={rowsPerPage}
+                    searchQuery={searchQuery}
+                    handleChangeRowsPerPage={handleChangeRowsPerPage}
+                    handleSearchChange={handleSearchChange}
+                />
+                <Box sx={{ width: "100%" }} className="table-responsive">
+                    <Paper sx={{ width: "100%", mb: 2 }}>
+                        <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+                            <Table className="whitespace-nowrap">
+                                <TableHead>
+                                    <TableRow className="table__title">
+                                        <TableCell className="table__title">Employee</TableCell>
+                                        {categories.map((cat) => (
+                                            <TableCell key={cat.id} className="table__title" align="center">
+                                                {cat.name} <br />
+                                                <span className="text-xs text-gray-400 font-normal">(Used / Total)</span>
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                </TableHead>
+                                <TableBody className="table__body">
+                                    {paginatedRows.length > 0 ? (
+                                        paginatedRows.map((row, index) => (
+                                            <TableRow key={index} className="hover:bg-gray-50 transition-colors">
+                                                <TableCell>
+                                                    <div className="flex items-center gap-3">
+                                                        <Link href={`/hrm/employee-profile/${row.user.id}`}>
+                                                            <Avatar
+                                                                alt={row.user.name}
+                                                                src={getImageUrl(row.user.avatar_url) || undefined}
+                                                                sx={{ width: 40, height: 40 }}
+                                                            />
+                                                        </Link>
+                                                        <div>
+                                                            <Link href={`/hrm/employee-profile/${row.user.id}`} className="font-medium ">
+                                                                {row.user.name}
+                                                            </Link>
+                                                            <div className="text-xs text-gray-500">{row.user.designation?.name || "Employee"}</div>
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                {categories.map((cat) => {
+                                                    const balance = row.balances.find((b: any) => b.categoryId === cat.id);
+                                                    const used = balance?.used || 0;
+                                                    const total = balance?.total || 0;
+                                                    const percentage = total > 0 ? Math.min((used / total) * 100, 100) : 0;
+
+                                                    return (
+                                                        <TableCell key={cat.id} align="center">
+                                                            <div className="w-[120px] mx-auto">
+                                                                <div className="flex justify-between text-xs mb-1">
+                                                                    <span className={`font-semibold ${used > total ? 'text-red-500' : 'text-gray-400'}`}>
+                                                                        {used}
+                                                                    </span>
+                                                                    <span className="text-gray-400">/ {total}</span>
+                                                                </div>
+                                                                <LinearProgress
+                                                                    variant="determinate"
+                                                                    value={percentage}
+                                                                    sx={{
+                                                                        height: 6,
+                                                                        borderRadius: 3,
+                                                                        backgroundColor: '#f3f4f6',
+                                                                        '& .MuiLinearProgress-bar': {
+                                                                            backgroundColor: used > total ? '#ef4444' : '#3b82f6',
+                                                                        },
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </TableCell>
+                                                    );
+                                                })}
+                                            </TableRow>
+                                        ))
+                                    ) : (
+                                        <TableRow>
+                                            <TableCell colSpan={categories.length + 1} align="center" className="py-8 text-gray-500">
+                                                No employees found.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </Paper>
+                </Box>
+                <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
+                    <Box>
+                        {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
+                            page * rowsPerPage,
+                            filteredRows.length
+                        )} of ${filteredRows.length} entries`}
+                    </Box>
+                    <Pagination
+                        count={Math.ceil(filteredRows.length / rowsPerPage)}
+                        page={page}
+                        onChange={(e, value) => handleChangePage(value)}
+                        variant="outlined"
+                        shape="rounded"
+                        className="manaz-pagination-button"
+                    />
+                </Box>
+            </div>
+        </div>
+    );
+};
+
+export default LeaveBalanceTable;

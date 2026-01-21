@@ -14,6 +14,27 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ForgotPasswordResponse {
+  message: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface ChangePasswordRequest {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
 export interface Permission {
   id: number;
   name: string;
@@ -55,6 +76,36 @@ export const authService = {
       return response;
     } catch (error: any) {
       console.error('Login failed:', error);
+      throw error;
+    }
+  },
+
+  async forgotPassword(email: string): Promise<ForgotPasswordResponse> {
+    try {
+      const response = await apiService.post('/tenant/auth/forgot-password', { email });
+      return response;
+    } catch (error: any) {
+      console.error('Forgot password request failed:', error);
+      throw error;
+    }
+  },
+
+  async resetPassword(data: ResetPasswordRequest): Promise<any> {
+    try {
+      const response = await apiService.post('/tenant/auth/reset-password', data);
+      return response;
+    } catch (error: any) {
+      console.error('Reset password failed:', error);
+      throw error;
+    }
+  },
+
+  async changePassword(data: ChangePasswordRequest): Promise<any> {
+    try {
+      const response = await apiService.post('/tenant/auth/change-password', data);
+      return response;
+    } catch (error: any) {
+      console.error('Change password failed:', error);
       throw error;
     }
   },

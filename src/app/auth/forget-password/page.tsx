@@ -5,7 +5,7 @@ import React from 'react';
 import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
 import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 import Image from 'next/image';
-import passwordimg from '../../../../../public/assets/images/sign/forget.png';
+import passwordimg from '../../../../public/assets/images/sign/forget.png';
 import ForgotCoverForm from '@/form/auth/forgot-password/cover-form';
 
 const ForgotPasswordCoverPage = () => {

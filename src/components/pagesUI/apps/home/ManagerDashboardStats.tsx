@@ -14,6 +14,7 @@ import TableRow from "@mui/material/TableRow";
 import Paper from "@mui/material/Paper";
 import Avatar from "@mui/material/Avatar";
 import avatarImg from "../../../../../public/assets/images/avatar/avatar.png";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const ManagerDashboardStats = () => {
     const { user } = useAuth();
@@ -139,11 +140,13 @@ const ManagerDashboardStats = () => {
                                     </TableRow>
                                 </TableHead>
                                 <TableBody>
+
                                     {subordinates.map((row) => (
+                                        // console.log(row),
                                         <TableRow key={row.id} hover>
                                             <TableCell>
                                                 <div className="flex items-center gap-3">
-                                                    <Avatar src={row.avatar} sx={{ width: 32, height: 32 }} />
+                                                    <Avatar src={getImageUrl(row.avatar) || "/assets/images/avatar/avatar.png"} sx={{ width: 32, height: 32 }} />
                                                     <span className="font-medium">{row.name}</span>
                                                 </div>
                                             </TableCell>

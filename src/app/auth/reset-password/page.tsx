@@ -8,7 +8,7 @@ import React from 'react';
 import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
 import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
 
-import passwordimg from '../../../../../public/assets/images/sign/my-passward.png';
+import passwordimg from '../../../../public/assets/images/sign/my-passward.png';
 
 const ResetPasswordCoverPage = () => {
   return (
@@ -47,7 +47,7 @@ const ResetPasswordCoverPage = () => {
                   />
                 </Link>
                 <h4 className="mb-[15px]">Reset Password</h4>
-                <p className="mb-[15px]">for nairamuskan@manez.com</p>
+                {/* <p className="mb-[15px]">for nairamuskan@manez.com</p> */}
               </div>
               {/* reset form */}
               <ResetPasswordCoverForm />

@@ -45,6 +45,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const [designations, setDesignations] = useState<any[]>([]);
   const [departments, setDepartments] = useState<any[]>([]);
   const [managers, setManagers] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
 
   const methods = useForm<IEmployee>({
     mode: "all",
@@ -54,6 +55,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       official_email: "",
       personal_email: "",
       phone: "",
+      password: "",
       phone_alternate: "",
       username: "",
       employee_id: "",
@@ -62,6 +64,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       address: "",
       designation_id: "",
       department_id: "",
+      role: "",
       status: "active",
       line_manager_id: "",
       lead_id: "",
@@ -112,10 +115,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       setIsLoading(true);
       try {
         // Step 1: Fetch Dropdown Data (always needed)
-        const [desRes, depRes, userRes] = await Promise.all([
+        const [desRes, depRes, userRes, roleRes] = await Promise.all([
           apiService.get("/tenant/designations"),
           apiService.get("/tenant/departments"),
-          apiService.get("/tenant/users")
+          apiService.get("/tenant/users"),
+          apiService.get("/tenant/roles")
         ]);
 
         if (desRes) {
@@ -132,6 +136,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             value: u.id,
             label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name
           })));
+        }
+        if (roleRes) {
+          const data = Array.isArray(roleRes) ? roleRes : (roleRes.data || []);
+          setRoles(data.map((r: any) => ({ value: r.name, label: r.name }))); // Assuming passing role name is preferred
         }
 
         // Step 2: Fetch Employee Data if Editing
@@ -183,6 +191,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             bank_accounts: userData.bank_accounts || [],
             increments: userData.increments || [],
             social_links: userData.social_links || userData.social_profile || {},
+            role: userData.roles && userData.roles.length > 0 ? userData.roles[0].name : "",
           });
         } else {
           // Reset for "Add" mode
@@ -200,6 +209,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             address: "",
             designation_id: "",
             department_id: "",
+            role: "",
             status: "active",
             line_manager_id: "",
             lead_id: "",
@@ -300,6 +310,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       formData.append('last_name', data.last_name || "");
       formData.append('email', data.official_email || "");
       formData.append('phone', data.phone || "");
+      if (data.password) formData.append('password', data.password);
       if (data.username) formData.append('username', data.username);
       if (data.employee_id) formData.append('employee_id', data.employee_id);
       if (data.date_of_join) {
@@ -308,6 +319,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       if (data.address) formData.append('address', data.address);
       if (data.designation_id) formData.append('designation_id', String(data.designation_id));
       if (data.department_id) formData.append('department_id', String(data.department_id));
+      if (data.role) formData.append('role', data.role);
       if (data.status) formData.append('status', data.status);
       if (data.line_manager_id) formData.append('line_manager_id', String(data.line_manager_id));
       if (data.lead_id) formData.append('lead_id', String(data.lead_id));
@@ -526,6 +538,12 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Official Email" id="official_email" type="email" register={register("official_email", { required: "Official Email is required" })} error={errors.official_email} />
                 </div>
+                {!editId && <div className="col-span-12 md:col-span-6">
+                  <InputField label="Password" id="password" type="password" register={register("password", { required: "Password is required" })} error={errors.password} />
+                </div>}
+                {editId && <div className="col-span-12 md:col-span-6">
+                  <InputField label="Password (Leave blank to keep current)" id="password" type="password" register={register("password")} error={errors.password} required={false} />
+                </div>}
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Personal Email" id="personal_email" type="email" register={register("personal_email")} required={false} />
                 </div>
@@ -561,6 +579,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} isRequired={false} />
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <SelectBox id="role" label="Role" options={roles} control={control} error={errors.role} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} error={errors.status} isRequired={false} />

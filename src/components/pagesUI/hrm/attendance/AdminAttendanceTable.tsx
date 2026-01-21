@@ -22,6 +22,10 @@ import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
 import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
 import { dateKeys } from "@/data/hrm/admin-attendance-data";
 import { getImageUrl } from "@/lib/utils/imageUrl";
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+import TableExportButtons from "@/components/common/TableExportButtons";
 
 interface AdminAttendanceTableProps {
   data: IAdminAttendance[];
@@ -44,18 +48,91 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
     handleSearchChange,
   } = useMaterialTableHook<IAdminAttendance | any>(data || [], 10);
 
+  const handleExportExcel = () => {
+    const exportData = filteredRows.map((row) => {
+      const rowData: any = {
+        "Employee": row.name,
+      };
+      dateKeys.forEach((key, index) => {
+        rowData[`${index + 1}`] = row[key] || "-";
+      });
+      return rowData;
+    });
+
+    const headers = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Attendance");
+    XLSX.writeFile(workbook, "attendance_data.xlsx");
+  };
+
+  const handleExportCSV = () => {
+    const exportData = filteredRows.map((row) => {
+      const rowData: any = {
+        "Employee": row.name,
+      };
+      dateKeys.forEach((key, index) => {
+        rowData[`${index + 1}`] = row[key] || "-";
+      });
+      return rowData;
+    });
+
+    const headers = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
+    const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "attendance_data.csv";
+    link.click();
+  };
+
+  const handleExportPDF = () => {
+    const doc = new jsPDF("l", "mm", "a4"); // Landscape orientation for better fit
+    const tableColumn = ["Employee", ...dateKeys.map((_, i) => `${i + 1}`)];
+    const tableRows: any[] = [];
+
+    filteredRows.forEach((row) => {
+      const rowData = [row.name];
+      dateKeys.forEach((key) => {
+        rowData.push(row[key] || "-");
+      });
+      tableRows.push(rowData);
+    });
+
+    // @ts-ignore
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+      styles: { fontSize: 6, cellPadding: 1 }, // Reduce font size for 31 days
+      headStyles: { fillColor: [22, 160, 133] },
+      columnStyles: { 0: { cellWidth: 20 } }, // Give Employee column some space
+    });
+
+    doc.text("Admin Attendance Report", 14, 15);
+    doc.save("attendance_data.pdf");
+  };
+
   return (
     <>
       <div className="col-span-12">
         <div className="card__wrapper">
           <AttendanceTypeIcons />
           <div className="manaz-common-mat-list mat-list-without-checkbox w-full table__wrapper">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
+            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+              <TableControls
+                rowsPerPage={rowsPerPage}
+                searchQuery={searchQuery}
+                handleChangeRowsPerPage={handleChangeRowsPerPage}
+                handleSearchChange={handleSearchChange}
+              />
+              <TableExportButtons
+                onExportCSV={handleExportCSV}
+                onExportExcel={handleExportExcel}
+                // onExportPDF={handleExportPDF}
+              />
+            </div>
 
             <Box
               className="table-search-box mb-[20px] multiple_tables dataTable no-footer table-responsive"

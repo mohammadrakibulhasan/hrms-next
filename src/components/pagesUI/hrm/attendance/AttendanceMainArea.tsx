@@ -62,7 +62,7 @@ const AttendanceMainArea = () => {
                 displayStatus = "Absent";
                 break;
               case "holiday":
-                displayStatus = "Holiday";
+                displayStatus = "Day Off";
                 break;
               case "leave":
                 displayStatus = "On Leave";
@@ -74,7 +74,7 @@ const AttendanceMainArea = () => {
                 displayStatus = "Half Day";
                 break;
               case "weekend":
-                displayStatus = "Day Off";
+                displayStatus = "Holiday";
                 break;
               case 'upcoming':
                 displayStatus = "Upcoming";

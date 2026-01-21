@@ -122,7 +122,8 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableStatusHook(row?.status);
+                        const statusKey = row?.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "";
+                        const stausClass = useTableStatusHook(statusKey);
                         return (
                           <TableRow
                             key={index}

@@ -85,6 +85,7 @@ export interface IEmployee {
   status?: string;
   line_manager_id?: number | string;
   lead_id?: number | string;
+  role?: string;
 
   // New Fields
   official_email?: string;
@@ -99,6 +100,7 @@ export interface IEmployee {
   separation_date?: string;
   separation_reason?: string;
   separation_destination?: string;
+  password?: string;
 
   // Relations
   social_links?: ISocialLinks;

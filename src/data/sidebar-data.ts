@@ -60,8 +60,17 @@ const sidebarData: SidebarCategory[] = [
         link: '/admin-leaves',
         permissions: ['view leave'],
       },
+      {
+        id: 7.5,
+        label: 'Leave Balance',
+        icon: 'icon-file',
+        link: '/admin-leave-balance',
+        permissions: ['view leave'],
+      },
     ],
   },
+
+
   {
     id: 3,
     category: 'Events & Holidays',

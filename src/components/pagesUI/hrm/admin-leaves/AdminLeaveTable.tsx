@@ -28,6 +28,10 @@ import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
 import { usePermission } from "@/hooks/usePermission";
+import * as XLSX from "xlsx";
+import jsPDF from "jspdf";
+import "jspdf-autotable";
+import TableExportButtons from "@/components/common/TableExportButtons";
 
 interface AdminLeaveTableProps {
   data: any[];
@@ -50,7 +54,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       ...item,
       employeeName: item.employee?.first_name
         ? `${item.employee.first_name} ${item.employee.last_name || ""}`
-        : (item.employeeName || "N/A"),
+        : (item?.user?.name || item.employeeName || "N/A"),
       designation: item.employee?.designation?.name || item.designation || "N/A",
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
       leaveDuration: `${item.start_date ? new Date(item.start_date).toLocaleDateString() : ""} - ${item.end_date ? new Date(item.end_date).toLocaleDateString() : ""}`,
@@ -94,17 +98,86 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
     }
   };
 
+  const handleExportExcel = () => {
+    const exportData = filteredRows.map((row) => ({
+      "Employee Name": row.employeeName,
+      "Leave Type": row.leaveType,
+      "Leave Duration": row.leaveDuration,
+      "Days": row.days,
+      "Reason": row.reason || "-",
+      "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    }));
+
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Leaves");
+    XLSX.writeFile(workbook, "leave_data.xlsx");
+  };
+
+  const handleExportCSV = () => {
+    const exportData = filteredRows.map((row) => ({
+      "Employee Name": row.employeeName,
+      "Leave Type": row.leaveType,
+      "Leave Duration": row.leaveDuration,
+      "Days": row.days,
+      "Reason": row.reason || "-",
+      "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    }));
+
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
+    const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "leave_data.csv";
+    link.click();
+  };
+
+  const handleExportPDF = () => {
+    const doc = new jsPDF();
+    const tableColumn = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const tableRows = filteredRows.map((row) => [
+      row.employeeName,
+      row.leaveType,
+      row.leaveDuration,
+      row.days,
+      row.reason || "-",
+      row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
+    ]);
+
+    // @ts-ignore
+    doc.autoTable({
+      head: [tableColumn],
+      body: tableRows,
+      startY: 20,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [41, 128, 185] },
+    });
+
+    doc.text("Admin Leave Report", 14, 15);
+    doc.save("leave_data.pdf");
+  };
+
   return (
     <>
       <div className="col-span-12">
         <div className="card__wrapper">
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
+            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+              <TableControls
+                rowsPerPage={rowsPerPage}
+                searchQuery={searchQuery}
+                handleChangeRowsPerPage={handleChangeRowsPerPage}
+                handleSearchChange={handleSearchChange}
+              />
+              <TableExportButtons
+                onExportCSV={handleExportCSV}
+                onExportExcel={handleExportExcel}
+              // onExportPDF={handleExportPDF}
+              />
+            </div>
             <Box sx={{ width: "100%" }} className="table-responsive">
               <Paper sx={{ width: "100%", mb: 2 }}>
                 <TableContainer className="table mb-[20px] hover multiple_tables w-full">

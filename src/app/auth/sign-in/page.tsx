@@ -59,12 +59,12 @@ const SignInCoverPage = () => {
               {/* Sign in cover form */}
               <SignInCoverForm />
               {/* Sign in cover form end */}
-              <p className="text-center">
+              {/* <p className="text-center">
                 <span>New on our platform? </span>
                 <Link href="/auth/signup-basic">
                   <span>Create an account</span>
                 </Link>
-              </p>
+              </p> */}
               <div className="divider mb-2.5 text-center">
                 {/* <div className="divider-text">or</div> */}
               </div>

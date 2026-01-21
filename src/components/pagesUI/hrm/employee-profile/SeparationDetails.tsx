@@ -15,8 +15,8 @@ const SeparationDetails = ({ data }: propsType) => {
     // }
 
     return (
-        <div className="col-span-12 md:col-span-4">
-            <div className="card__wrapper">
+        <div className="col-span-12 md:col-span-6 xl:col-span-4">
+            <div className="card__wrapper h-full">
                 <div className="card__title-wrap flex align-center justify-between mb-[15px]">
                     <h5 className="card__heading-title">Separation Details</h5>
                 </div>

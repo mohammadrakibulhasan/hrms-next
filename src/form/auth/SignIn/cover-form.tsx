@@ -62,7 +62,7 @@ const SignInCoverForm = () => {
                 <div className="from__input-box">
                     <div className="form__input-title flex justify-between">
                         <label htmlFor="passwordInput">Password</label>
-                        <Link href="/auth/auth-forgot-password-basic">
+                        <Link href="/auth/forget-password">
                             <small>Forgot Password?</small>
                         </Link>
                     </div>

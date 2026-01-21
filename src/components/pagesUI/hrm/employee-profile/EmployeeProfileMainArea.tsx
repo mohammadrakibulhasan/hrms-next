@@ -11,11 +11,15 @@ import SocialProfile from "./SocialProfile";
 import Passport from "./Passport";
 import SalaryHistory from "./SalaryHistory";
 import SeparationDetails from "./SeparationDetails";
+import ChangePassword from "./ChangePassword";
 import { authService } from "@/services/authService";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 const EmployeeProfileMainArea = ({ id }: idType) => {
+  const { user: authUser, checkRole } = useAuth();
+
   const [user, setUser] = React.useState<any>(null);
   const [departments, setDepartments] = React.useState<any[]>([]);
   const [designations, setDesignations] = React.useState<any[]>([]);
@@ -131,7 +135,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
     <>
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Employee Profile" subTitle="Home" />
-        <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
+        <div className="grid grid-cols-12 gap-x-6 gap-y-6 maxXs:gap-x-0">
           <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={fetchData} />
           <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={fetchData} />
           <SalaryHistory salary={user?.salary} increments={user?.increments || []} />
@@ -141,6 +145,9 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
           {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={fetchData} />
           <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={fetchData} /> */}
           <SeparationDetails data={user} />
+          {(checkRole("Tenant Admin") || Number(authUser?.id) === Number(user?.id)) && (
+            <ChangePassword />
+          )}
         </div>
       </div>
     </>
