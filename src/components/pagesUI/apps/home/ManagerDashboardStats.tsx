@@ -126,7 +126,7 @@ const ManagerDashboardStats = () => {
                 </div>
             ))}
 
-            <div className="col-span-12 mt-6">
+            {/* <div className="col-span-12 mt-6">
                 <div className="card__wrapper">
                     <h5 className="card__heading-title mb-4">Team Attendance Status</h5>
                     <div className="table__wrapper table-responsive">
@@ -166,7 +166,7 @@ const ManagerDashboardStats = () => {
                         </TableContainer>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </>
     );
 };

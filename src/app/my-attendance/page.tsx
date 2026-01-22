@@ -1,18 +1,18 @@
 import Wrapper from '@/components/layouts/DefaultWrapper';
-import MyAttandanceMainArea from '@/components/pagesUI/dashboard/employee-dashboard/AttendanceLeaves';
+import MyattendanceMainArea from '@/components/pagesUI/dashboard/employee-dashboard/AttendanceLeaves';
 import MetaData from '@/hooks/useMetaData';
 import React from 'react';
 
-const MyAttandancePage = () => {
+const MyattendancePage = () => {
   return (
     <>
       <MetaData pageTitle="Holidays">
         <Wrapper>
-          <MyAttandanceMainArea />
+          <MyattendanceMainArea />
         </Wrapper>
       </MetaData>
     </>
   );
 };
 
-export default MyAttandancePage;
+export default MyattendancePage;

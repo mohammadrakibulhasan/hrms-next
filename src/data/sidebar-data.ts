@@ -30,20 +30,20 @@ const sidebarData: SidebarCategory[] = [
   },
   {
     id: 2,
-    category: 'Attandance & Leave',
+    category: 'attendance & Leave',
     items: [
       {
         id: 4,
-        label: 'My Attandance',
+        label: 'My attendance',
         icon: 'icon-table-list',
-        link: '/my-attandance',
+        link: '/my-attendance',
         permissions: ['view own attendance'],
       },
       {
         id: 5,
-        label: 'Admin Attandance',
+        label: 'Admin attendance',
         icon: 'icon-table-list',
-        link: '/admin-attandance',
+        link: '/admin-attendance',
         permissions: ['view attendance'],
       },
       {

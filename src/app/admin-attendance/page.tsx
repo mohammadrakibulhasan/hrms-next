@@ -3,7 +3,7 @@ import AttendanceMainArea from '@/components/pagesUI/hrm/attendance/AttendanceMa
 import MetaData from '@/hooks/useMetaData';
 import React from 'react';
 
-const AdminAttandancePage = () => {
+const AdminattendancePage = () => {
   return (
     <>
       <MetaData pageTitle="Attendance">
@@ -15,4 +15,4 @@ const AdminAttandancePage = () => {
   );
 };
 
-export default AdminAttandancePage;
+export default AdminattendancePage;
