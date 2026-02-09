@@ -13,23 +13,31 @@ import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 
 const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
-  const [selectHolidayDate, setSelectHolidayDate] = useState<Date | null>(
-    new Date()
-  );
+  const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([new Date(), null]);
+  const [startDate, endDate] = dateRange;
   const { register, handleSubmit, control, formState: { errors }, reset } = useForm<IHoliday>();
   const handleToggle = () => setOpen(!open);
 
   //handle submit form
   const onSubmit = async (data: IHoliday) => {
     try {
-      // Format date as YYYY-MM-DD for the API
-      const formattedDate = selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-CA') : "";
+      if (!startDate) {
+        toast.error("Please select a date.");
+        return;
+      }
+
+      const formattedStartDate = startDate.toLocaleDateString('en-CA');
+      const formattedEndDate = endDate ? endDate.toLocaleDateString('en-CA') : formattedStartDate;
+
 
       const payload = {
         title: data.holidayName,
-        date: formattedDate,
-        day: selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-US', { weekday: 'long' }) : "",
-        type: data.type
+        date: startDate.getTime() === (endDate?.getTime() || startDate.getTime()) 
+          ? formattedStartDate 
+          : `${formattedStartDate} to ${formattedEndDate}`,
+        type: data.type,
+        start_date: formattedStartDate,
+        end_date: formattedEndDate,
       }
 
       const response = await apiService.post("/tenant/holidays", payload);
@@ -74,12 +82,13 @@ const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
             <div className="card__wrapper">
               <div className="grid grid-cols-12 items-center justify-center gap-y-6 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
-                  <FormLabel label="Holiday Date" id="selectHolidayDate" />
+                  <FormLabel label="Holiday Date Range" id="dateRange" />
                   <div className="datepicker-style">
                     <DatePicker
-                      id="selectHolidayDate"
-                      selected={selectHolidayDate}
-                      onChange={(date) => setSelectHolidayDate(date)}
+                      selectsRange={true}
+                      startDate={startDate}
+                      endDate={endDate}
+                      onChange={(update) => setDateRange(update)}
                       showYearDropdown
                       showMonthDropdown
                       useShortMonthInDropdown
@@ -88,19 +97,10 @@ const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
                       dropdownMode="select"
                       isClearable
                       dateFormat="dd/MM/yyyy"
-                      placeholderText="Holiday date"
+                      placeholderText="Select holiday date or range"
                       className="w-full"
                     />
                   </div>
-                </div>
-                <div className="col-span-12">
-                  <SelectBox
-                    id="holidayDay"
-                    label="Holiday Day"
-                    options={holidayDates}
-                    control={control} // Validation rule
-                    error={errors.day}
-                  />
                 </div>
                 <div className="col-span-12">
                   <SelectBox

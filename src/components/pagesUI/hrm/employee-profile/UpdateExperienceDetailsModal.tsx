@@ -19,10 +19,16 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
     control,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<{ experiences: any[] }>({
     defaultValues: {
-      experiences: data && data.length > 0 ? data : [{ company_name: "", designation: "", start_date: null, end_date: null }]
+      experiences: data && data.length > 0 ? data.map((exp: any) => ({
+        ...exp,
+        company: exp.company || exp.company_name || "",
+        start_date: exp.start_date ? exp.start_date.split('T')[0] : "",
+        end_date: exp.end_date ? exp.end_date.split('T')[0] : "",
+      })) : [{ company: "", designation: "", start_date: "", end_date: "" }]
     }
   });
 
@@ -34,10 +40,13 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
   const handleToggle = () => setOpen(!open);
 
   const onSubmit = async (formData: { experiences: any[] }) => {
+    clearErrors();
     try {
       const payload = {
+        employee_id: employeeId,
         experiences: formData.experiences.map((exp: any) => ({
-          ...exp,
+          company: exp.company,
+          designation: exp.designation,
           start_date: exp.start_date,
           end_date: exp.end_date,
         }))
@@ -53,9 +62,15 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
 
       if (error?.response?.data?.errors) {
         Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Clean up the error message by removing "experiences.X." prefix
+          let cleanedMessage = Array.isArray(messages) ? messages.join(', ') : String(messages);
+          cleanedMessage = cleanedMessage
+            .replace(/experiences\.\d+\./g, '')
+            .replace(/The\s+(\w+)\s+field/gi, 'The $1 field');
+
           setError(field as any, {
             type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            message: cleanedMessage
           });
         });
         errorMessage = "Please fix the validation errors.";
@@ -87,7 +102,10 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
           </div>
         </DialogTitle>
         <DialogContent className="common-scrollbar max-h-screen overflow-y-auto">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, (err) => {
+            console.error("Validation Errors:", err);
+            toast.error("Please fix the validation errors.");
+          })}>
             {fields.map((field, index) => (
               <div key={field.id} className="card__wrapper mb-[20px] relative">
                 <div className="flex justify-between items-center mb-2.5">
@@ -102,11 +120,10 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                   <div className="col-span-12 md:col-span-6">
                     <InputField
                       label="Company Name"
-                      id={`company_name_${index}`}
+                      id={`company_${index}`}
                       type="text"
-                      required={false}
-                      register={register(`experiences.${index}.company_name` as const)}
-                      error={(errors.experiences as any)?.[index]?.company_name}
+                      register={register(`experiences.${index}.company` as const, { required: "Company Name is required" })}
+                      error={(errors.experiences as any)?.[index]?.company}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
@@ -114,8 +131,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       label="Designation"
                       id={`designation_${index}`}
                       type="text"
-                      required={false}
-                      register={register(`experiences.${index}.designation` as const)}
+                      register={register(`experiences.${index}.designation` as const, { required: "Designation is required" })}
                       error={(errors.experiences as any)?.[index]?.designation}
                     />
                   </div>
@@ -124,8 +140,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
                       label="Period From"
                       id={`start_date_${index}`}
                       type="date"
-                      required={false}
-                      register={register(`experiences.${index}.start_date` as const)}
+                      register={register(`experiences.${index}.start_date` as const, { required: "Start Date is required" })}
                       error={(errors.experiences as any)?.[index]?.start_date}
                     />
                   </div>
@@ -146,7 +161,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
             <div className="mb-4">
               <button
                 type="button"
-                onClick={() => append({ company_name: "", designation: "", start_date: "", end_date: "" })}
+                onClick={() => append({ company: "", designation: "", start_date: "", end_date: "" })}
                 className="btn btn-outline-primary btn-sm"
               >
                 <i className="fa-solid fa-plus mr-1"></i> Add More Experience
@@ -154,7 +169,7 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
             </div>
 
             <div className="submit__btn text-center">
-              <button className="btn btn-primary" type="submit">
+              <button className="btn btn-primary" type="submit" onClick={() => clearErrors()}>
                 Save Changes
               </button>
             </div>

@@ -111,6 +111,8 @@ export interface IHoliday {
   title?: string; // New field from API
   description?: string;
   type?: string;
+  start_date?: string;
+  end_date?: string;
 }
 // Define an interface for the time sheet
 export interface ITimeSheet {
@@ -460,7 +462,9 @@ export interface ILeaveCategory {
   id: number;
   name: string;
   description?: string;
-  days: number;
+  days_per_year: number;
+  is_paid: boolean;
+  requires_documentation: boolean;
   is_active: boolean;
 }
 

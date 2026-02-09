@@ -17,7 +17,7 @@ const AdminLeaveSummary: React.FC<AdminLeaveSummaryProps> = ({ data }) => {
     },
     {
       iconClass: "fa-light fa-badge-check",
-      title: "Approve",
+      title: "Approved",
       value: data?.approved_leave || "0",
       description: "",
       percentageChange: "",

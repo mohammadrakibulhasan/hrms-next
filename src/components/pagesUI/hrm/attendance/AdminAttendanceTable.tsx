@@ -176,7 +176,7 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        console.table(row);
+                        // console.table(row);
                         // Use map to loop through date keys and render the cells
                         return (
                           <TableRow

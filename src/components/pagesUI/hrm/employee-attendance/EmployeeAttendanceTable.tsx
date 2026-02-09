@@ -51,8 +51,8 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
       switch (record.status) {
         case 'present': displayStatus = "Present"; break;
         case 'absent': displayStatus = "Absent"; break;
-        case 'weekend': displayStatus = "Day Off"; break;
-        case 'holiday': displayStatus = "Holiday"; break;
+        case 'weekend': displayStatus = "Holiday"; break;
+        case 'holiday': displayStatus = "Day Off"; break;
         case 'leave': displayStatus = "On Leave"; break;
         case 'late': displayStatus = "Late"; break;
         case 'half_day': displayStatus = "Half Day"; break;

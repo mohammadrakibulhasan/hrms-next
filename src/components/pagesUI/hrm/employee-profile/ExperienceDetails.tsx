@@ -9,11 +9,22 @@ interface propsType {
   refetch?: () => void;
 }
 
+const formatDate = (dateString: string) => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return dateString;
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};
+
 const ExperienceDetails = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
-      <div className="col-span-12 md:col-span-6 xl:col-span-4">
+      <div className="col-span-12 md:col-span-6 xl:col-span-6">
         <div className="card__wrapper h-full">
           <div className="employee__profile-single-box relative">
             <div className="card__title-wrap flex align-center justify-between mb-[15px]">
@@ -33,11 +44,11 @@ const ExperienceDetails = ({ data, employeeId, refetch }: propsType) => {
                       <div className="education__content">
                         <div className="timeline-content">
                           <Link href="#" className="name">
-                            {exp.company_name || "Company Name Not Available"}
+                            {exp.company || exp.company_name || "Company Name Not Available"}
                           </Link>
                           <span className="degree">{exp.designation || "Designation Not Available"}</span>
                           <span className="year">
-                            {exp.start_date || "Start"} - {exp.end_date || "Present"}
+                            {formatDate(exp.start_date) || "Start"} - {formatDate(exp.end_date) || "Present"}
                           </span>
                         </div>
                       </div>

@@ -84,8 +84,11 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
 
   const handleStatusChange = async (id: number, newStatus: string) => {
     try {
+      // Find the leave request to get the user_id
+      const leaveRequest = data.find(item => item.id === id);
       let payload = {
-        status: newStatus
+        status: newStatus,
+        user_id: leaveRequest?.user_id || leaveRequest?.employee?.id
       };
       const res = await apiService.put(`/tenant/leaves/${id}`, payload);
       if (res.success) {

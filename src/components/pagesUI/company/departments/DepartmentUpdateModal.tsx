@@ -91,6 +91,28 @@ const DepartmentUpdateModal = ({
                                         error={errors.description}
                                     />
                                 </div>
+                                <div className="col-span-12">
+                                    <InputField
+                                        label="In Time"
+                                        id="in_time"
+                                        type="time"
+                                        required={false}
+                                        defaultValue={editData?.in_time}
+                                        register={register("in_time")}
+                                        error={errors.in_time}
+                                    />
+                                </div>
+                                <div className="col-span-12">
+                                    <InputField
+                                        label="Out Time"
+                                        id="out_time"
+                                        type="time"
+                                        required={false}
+                                        defaultValue={editData?.out_time}
+                                        register={register("out_time")}
+                                        error={errors.out_time}
+                                    />
+                                </div>
                             </div>
                         </div>
                         <div className="submit__btn text-center">

@@ -18,14 +18,29 @@ const CalendarMainArea = () => {
         const response = await apiService.get("/tenant/holidays");
         let fetchedEvents: any[] = [];
 
-        if (response && Array.isArray(response.data)) {
-          fetchedEvents = response.data.map((holiday: any) => ({
-            title: holiday.title || holiday.holidayName,
-            start: holiday.date,
-            allDay: true,
-            backgroundColor: "#dc3545", // Red for holidays
-            borderColor: "#dc3545",
-          }));
+        if (response && response.data && Array.isArray(response.data)) {
+          fetchedEvents = response.data.map((holiday: any) => {
+            const startDate = new Date(holiday.start_date);
+            let endDate = holiday.end_date ? new Date(holiday.end_date) : null;
+            
+            // Add one day to end date to make FullCalendar include the end date
+            if (endDate) {
+              endDate.setDate(endDate.getDate() + 1);
+            }
+
+            console.log("holiday", holiday);
+            console.log("startDate", startDate);
+            console.log("endDate", endDate);
+            
+            return {
+              title: holiday.title || holiday.holidayName,
+              start: startDate,
+              end: endDate,
+              allDay: true,
+              backgroundColor: "#dc3545", // Red for holidays
+              borderColor: "#dc3545",
+            };
+          });
         }
 
         // Add Friday and Saturday as weekend (background color)

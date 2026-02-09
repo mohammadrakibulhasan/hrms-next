@@ -26,8 +26,11 @@ export interface IEducation {
   id?: number;
   institution: string;
   degree: string;
-  start_date: string;
-  end_date: string;
+  start_date?: string;
+  end_date?: string;
+  start_year?: string;
+  end_year?: string;
+  type?: string;
 }
 
 export interface IWorkExperience {

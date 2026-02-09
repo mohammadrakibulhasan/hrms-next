@@ -52,20 +52,20 @@ const HeaderUserProfile = ({
               }`}
           >
             <ul>
-              {/* <li>
-                <Link href="/hrm/employee-profile">
+              <li>
+                <Link href="/my-profile">
                   <UserIcon />
                   Profile
                 </Link>
               </li>
-              <li>
+              {/* <li>
                 <Link href="/auth/signup-basic">
                   <AddAccountIcon />
                   add acount
                 </Link>
               </li> */}
               <li>
-                <button onClick={handleLogout} className="flex items-center w-full">
+                <button onClick={handleLogout} className="flex items-center w-full gap-2">
                   <LogOut />
                   Log Out
                 </button>

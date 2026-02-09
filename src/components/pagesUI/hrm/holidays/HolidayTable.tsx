@@ -38,12 +38,19 @@ const HolidayTable = ({ refreshKey, canEditHoliday, canDeleteHoliday }: { refres
       const response = await apiService.get("/tenant/holidays");
 
       if (response && Array.isArray(response.data)) {
-        const mappedData = response.data.map((item: any) => ({
-          ...item,
-          holidayName: item.title,
-          day: new Date(item.date).toLocaleDateString('en-US', { weekday: 'long' }),
-          date: new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-        }));
+        const mappedData = response.data.map((item: any) => {
+          const startDate = item.start_date || item.date;
+          const endDate = item.end_date || item.start_date || item.date;
+          
+          const formatDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+          
+          return {
+            ...item,
+            holidayName: item.title,
+            day: item.day, // Use the day provided by API (which we now send correctly as a range or single day)
+            date: startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} - ${formatDate(endDate)}`
+          };
+        });
         setApiData(mappedData);
       } else if (Array.isArray(response)) {
         setApiData(response);
@@ -163,9 +170,9 @@ const HolidayTable = ({ refreshKey, canEditHoliday, canDeleteHoliday }: { refres
                           <TableCell className="table__designation">
                             {row?.date}
                           </TableCell>
-                          <TableCell className="table__designation">
+                          {/* <TableCell className="table__designation">
                             {row?.day}
-                          </TableCell>
+                          </TableCell> */}
                           <TableCell className="table__department">
                             {row?.holidayName}
                           </TableCell>

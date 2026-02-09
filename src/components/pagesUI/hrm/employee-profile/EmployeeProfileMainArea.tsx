@@ -138,7 +138,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
         <div className="grid grid-cols-12 gap-x-6 gap-y-6 maxXs:gap-x-0">
           <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={fetchData} />
           <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={fetchData} />
-          <SalaryHistory salary={user?.salary} increments={user?.increments || []} />
+          {/* <SalaryHistory salary={user?.salary} increments={user?.increments || []} /> */}
           <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={fetchData} />
           <ExperienceDetails data={user?.experiences || []} employeeId={Number(id)} refetch={fetchData} />
           <BankAccount data={user?.bank_accounts || []} employeeId={Number(id)} refetch={fetchData} />

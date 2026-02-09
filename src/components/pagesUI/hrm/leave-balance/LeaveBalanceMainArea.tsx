@@ -38,7 +38,7 @@ const LeaveBalanceMainArea = () => {
                         .filter((leave: IEmployeeLeave) => leave.leave_category_id === cat.id)
                         .reduce((sum: number, leave: IEmployeeLeave) => sum + Number(leave.total_days), 0);
 
-                    const total = (cat as any).days_per_year || cat.days || 0;
+                    const total = (cat as any).days_per_year || (cat as any).days || 0;
 
                     return {
                         categoryId: cat.id,

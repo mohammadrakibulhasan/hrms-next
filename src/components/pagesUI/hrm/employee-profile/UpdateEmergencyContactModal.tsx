@@ -43,6 +43,7 @@ const UpdateEmergencyContactModal = ({
     try {
       // Prepare the payload with both primary and secondary contacts
       const payload = {
+        employee_id: employeeId,
         emergency_contacts: [
           {
             type: 'primary',
@@ -90,9 +91,15 @@ const UpdateEmergencyContactModal = ({
                             field === 'emergency_contacts.1.email' ? 'secondaryEmailAddress' :
                               field === 'emergency_contacts.1.address' ? 'secondaryAddress' : field;
 
+          // Clean up the error message by removing "emergency_contacts.0." or "emergency_contacts.1." prefix
+          let cleanedMessage = Array.isArray(messages) ? messages.join(', ') : String(messages);
+          cleanedMessage = cleanedMessage
+            .replace(/emergency_contacts\.\d+\./g, '')
+            .replace(/The\s+field/g, 'This field');
+
           setError(fieldName as any, {
             type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            message: cleanedMessage
           });
         });
         errorMessage = "Please fix the validation errors.";
@@ -141,8 +148,7 @@ const UpdateEmergencyContactModal = ({
                     label="Full Name"
                     id="fullName"
                     type="text"
-                    required={false}
-                    register={register("fullName")}
+                    register={register("fullName", { required: "Full Name is required" })}
                     error={errors.fullName as any}
                     defaultValue={emergencyContacts?.fullName || ""}
                   />
@@ -152,8 +158,7 @@ const UpdateEmergencyContactModal = ({
                     label="Relationship"
                     id="relationship"
                     type="text"
-                    required={false}
-                    register={register("relationship")}
+                    register={register("relationship", { required: "Relationship is required" })}
                     error={errors.relationship as any}
                     defaultValue={emergencyContacts?.relationship || ""}
                   />
@@ -163,8 +168,7 @@ const UpdateEmergencyContactModal = ({
                     label="Phone"
                     id="Phone"
                     type="text"
-                    required={false}
-                    register={register("phoneNumber")}
+                    register={register("phoneNumber", { required: "Phone is required" })}
                     error={errors.phoneNumber as any}
                     defaultValue={emergencyContacts?.phoneNumber || ""}
                   />
@@ -174,7 +178,6 @@ const UpdateEmergencyContactModal = ({
                     label="Email Address"
                     id="emailAddress"
                     type="email"
-                    required={false}
                     register={register("emailAddress")}
                     error={errors.emailAddress as any}
                     defaultValue={emergencyContacts?.emailAddress || ""}
@@ -215,7 +218,6 @@ const UpdateEmergencyContactModal = ({
                     id="secondaryFullName"
                     type="text"
                     register={register("secondaryFullName")}
-                    required={false}
                     error={errors.secondaryFullName as any}
                     defaultValue={emergencyContacts?.secondaryFullName || ""}
                   />
@@ -226,7 +228,6 @@ const UpdateEmergencyContactModal = ({
                     id="secondaryRelationship"
                     type="text"
                     register={register("secondaryRelationship")}
-                    required={false}
                     error={errors.secondaryRelationship as any}
                     defaultValue={emergencyContacts?.secondaryRelationship || ""}
                   />
@@ -236,7 +237,6 @@ const UpdateEmergencyContactModal = ({
                     label="Phone"
                     id="secondaryPhoneNumber"
                     type="text"
-                    required={false}
                     register={register("secondaryPhoneNumber")}
                     error={errors.secondaryPhoneNumber as any}
                     defaultValue={emergencyContacts?.secondaryPhoneNumber || ""}
@@ -257,6 +257,7 @@ const UpdateEmergencyContactModal = ({
                     label="Address"
                     id="secondaryAddress"
                     type="text"
+                    required={false}
                     register={register("secondaryAddress")}
                     error={errors.secondaryAddress as any}
                     defaultValue={emergencyContacts?.secondaryAddress || ""}

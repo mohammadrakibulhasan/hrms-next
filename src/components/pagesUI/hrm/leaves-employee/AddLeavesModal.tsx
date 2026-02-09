@@ -60,7 +60,7 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
           : "",
         end_date: endDate
           ? endDate.toLocaleDateString("en-CA")
-          : "",
+          : (startDate ? startDate.toLocaleDateString("en-CA") : ""),
         reason: data.reason,
       };
 
@@ -77,15 +77,37 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
       console.log(error);
       let errorMessage = 'Failed Creation';
 
-      if (error?.response?.data?.errors) {
-        // Handle validation errors
-        Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
-          setError(field as any, {
-            type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
-          });
-        });
-        errorMessage = "validation errors.";
+      if (error?.response?.data) {
+        // Handle specific balance error message from response body
+        if (error.response.data.message) {
+             setError('dates' as any, {
+                type: 'server',
+                message: error.response.data.message
+             });
+             toast.error(error.response.data.message);
+             return; // Stop further error processing
+        }
+
+        if (error.response.data.errors) {
+            // Handle validation errors
+            Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+              const message = Array.isArray(messages) ? messages.join(', ') : String(messages);
+              if (field === 'start_date' || field === 'end_date') {
+                 setError('dates' as any, {
+                    type: 'server',
+                    message: message
+                 });
+              } else {
+                 setError(field as any, {
+                   type: 'server',
+                   message: message
+                 });
+              }
+            });
+            errorMessage = error.response.data.message || "Validation failed";
+        } else {
+            errorMessage = error.response.data.message || errorMessage;
+        }
       }
 
       toast.error(errorMessage);

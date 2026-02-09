@@ -20,6 +20,7 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<IBankAccount>({
     defaultValues: {
@@ -34,8 +35,10 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
 
   //handle submit form
   const onSubmit = async (formData: IBankAccount) => {
+    clearErrors();
     try {
       const payload = {
+        employee_id: employeeId,
         bank_accounts: [formData]
       };
       await apiService.put(`/tenant/users/${employeeId}`, payload);
@@ -55,9 +58,15 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
             formField = field.replace('bank_accounts.0.', '');
           }
 
+          // Clean up the error message by removing "bank_accounts.0." prefix
+          let cleanedMessage = Array.isArray(messages) ? messages.join(', ') : String(messages);
+          cleanedMessage = cleanedMessage
+            .replace(/bank_accounts\.\d+\./gi, '')
+            .replace(/The\s+(\w+)\s+field/gi, 'The $1 field');
+
           setError(formField as any, {
             type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            message: cleanedMessage
           });
         });
         errorMessage = "Please fix the validation errors.";
@@ -91,8 +100,7 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
                     label="Account Holder Name"
                     id="account_holder"
                     type="text"
-                    required={false}
-                    register={register("account_holder")}
+                    register={register("account_holder", { required: "Account Holder Name is required" })}
                     error={errors.account_holder as any}
                   />
                 </div>
@@ -101,8 +109,7 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
                     label="Account Number"
                     id="account_number"
                     type="text"
-                    required={false}
-                    register={register("account_number")}
+                    register={register("account_number", { required: "Account Number is required" })}
                     error={errors.account_number as any}
                   />
                 </div>
@@ -111,8 +118,7 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
                     label="Bank Name"
                     id="bank_name"
                     type="text"
-                    required={false}
-                    register={register("bank_name")}
+                    register={register("bank_name", { required: "Bank Name is required" })}
                     error={errors.bank_name as any}
                   />
                 </div>
@@ -139,7 +145,7 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
               </div>
             </div>
             <div className="submit__btn text-center">
-              <button className="btn btn-primary" type="submit">
+              <button className="btn btn-primary" type="submit" onClick={() => clearErrors()}>
                 Submit
               </button>
             </div>

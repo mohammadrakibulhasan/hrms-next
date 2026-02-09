@@ -14,9 +14,11 @@ import { holidayStatePropsType } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
 
 const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePropsType) => {
-  const [selectHolidayDate, setSelectHolidayDate] = useState<Date | null>(
-    new Date()
-  );
+  const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([
+    editData?.start_date ? new Date(editData.start_date) : (editData?.date ? new Date(editData.date) : new Date()),
+    editData?.end_date ? new Date(editData.end_date) : null
+  ]);
+  const [startDate, endDate] = dateRange;
   const { register, handleSubmit, control, formState: { errors } } = useForm<IHoliday>();
   const handleToggle = () => setOpen(!open);
 
@@ -24,15 +26,19 @@ const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePr
   const onSubmit = async (data: IHoliday) => {
     try {
       if (editData?.id) {
-        // Format date as YYYY-MM-DD for the API
-        const formattedDate = selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-CA') : "";
+        const formattedStartDate = startDate ? startDate.toLocaleDateString('en-CA') : "";
+        const formattedEndDate = endDate ? endDate.toLocaleDateString('en-CA') : formattedStartDate;
+
 
         const payload = {
           title: data.holidayName,
-          date: formattedDate,
-          day: selectHolidayDate ? selectHolidayDate.toLocaleDateString('en-US', { weekday: 'long' }) : "",
+          date: startDate && endDate && startDate.getTime() !== endDate.getTime()
+            ? `${formattedStartDate} to ${formattedEndDate}`
+            : formattedStartDate,
           id: editData.id,
-          type: data.type
+          type: data.type,
+          start_date: formattedStartDate,
+          end_date: formattedEndDate,
         }
         const response = await apiService.put(`/tenant/holidays/${editData.id}`, payload);
 
@@ -79,12 +85,13 @@ const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePr
             <div className="card__wrapper">
               <div className="grid grid-cols-12 items-center justify-center gap-y-6 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
-                  <FormLabel label="Holiday Date" id="selectHolidayDate" optional />
+                  <FormLabel label="Holiday Date Range" id="dateRange" optional />
                   <div className="datepicker-style">
                     <DatePicker
-                      id="selectHolidayDate"
-                      selected={selectHolidayDate}
-                      onChange={(date) => setSelectHolidayDate(date)}
+                      selectsRange={true}
+                      startDate={startDate}
+                      endDate={endDate}
+                      onChange={(update) => setDateRange(update)}
                       showYearDropdown
                       showMonthDropdown
                       useShortMonthInDropdown
@@ -93,21 +100,10 @@ const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePr
                       dropdownMode="select"
                       isClearable
                       dateFormat="dd/MM/yyyy"
-                      placeholderText="Holiday date"
+                      placeholderText="Select holiday date or range"
                       className="w-full"
                     />
                   </div>
-                </div>
-                <div className="col-span-12">
-                  <SelectBox
-                    id="holidayDay"
-                    label="Holiday Day"
-                    isRequired={false}
-                    defaultValue={editData?.day}
-                    options={holidayDates}
-                    control={control}
-                    error={errors.day}
-                  />
                 </div>
                 <div className="col-span-12">
                   <SelectBox

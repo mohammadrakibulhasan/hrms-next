@@ -84,12 +84,16 @@ export interface IDepartment {
   id?: number | string;
   name: string;
   description?: string;
+  in_time?: string;
+  out_time?: string;
 }
+
 //Define an interface for the toast props
 export interface IToastProps {
   open: boolean;
   setOpen: (value: boolean) => void;
 }
+
 // Define an interface for the modal state props
 export interface statePropsType {
   open: boolean;

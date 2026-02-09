@@ -41,7 +41,7 @@ const sidebarData: SidebarCategory[] = [
       },
       {
         id: 5,
-        label: 'Admin attendance',
+        label: 'Team attendance',
         icon: 'icon-table-list',
         link: '/admin-attendance',
         permissions: ['view attendance'],
@@ -55,10 +55,17 @@ const sidebarData: SidebarCategory[] = [
       },
       {
         id: 7,
-        label: 'Admin Leaves',
+        label: 'Team Leaves',
         icon: 'icon-house-person-leave',
         link: '/admin-leaves',
         permissions: ['view leave'],
+      },
+      {
+        id: 7.2,
+        label: 'Leave Category',
+        icon: 'icon-table-list', // Changed to a valid existing icon
+        link: '/admin-leave-category',
+        permissions: ['manage leave categories'],
       },
       {
         id: 7.5,

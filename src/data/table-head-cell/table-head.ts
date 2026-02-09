@@ -249,25 +249,25 @@ export const officeLoanHeadCells: IHeadCell[] = [
 
 export const employeeLeaveHeadCells: IHeadCell[] = [
   {
-    id: "leaveType",
+    id: "leave_category_id", // Changed to match data key, will sort by ID
     numeric: false,
     disablePadding: false,
     label: "Leave Type",
   },
   {
-    id: "startDate",
+    id: "start_date",
     numeric: false,
     disablePadding: false,
     label: "Start Date",
   },
   {
-    id: "endDate",
+    id: "end_date",
     numeric: false,
     disablePadding: false,
     label: "End Date",
   },
   {
-    id: "days",
+    id: "total_days",
     numeric: false,
     disablePadding: false,
     label: "Days",
@@ -1188,12 +1188,6 @@ export const holidayHeadCells: IHeadCell[] = [
     numeric: false,
     disablePadding: false,
     label: "Date",
-  },
-  {
-    id: "day",
-    numeric: false,
-    disablePadding: false,
-    label: "Day",
   },
   {
     id: "holidayName",

@@ -40,7 +40,7 @@ const EmployeeQuickStats = () => {
                 return {
                     category: cat.name,
                     used,
-                    total: (cat as any).days_per_year || cat.days || 0
+                    total: (cat as any).days_per_year || (cat as any).days || 0
                 };
             });
             setLeaveStats(stats);

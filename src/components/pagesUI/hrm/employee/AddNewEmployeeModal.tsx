@@ -12,6 +12,7 @@ import DatePicker from "react-datepicker";
 import ErrorMessage from "@/components/error-message/ErrorMessage";
 import { employeeDesignationData } from "@/data/dropdown-data"; // We might need dynamic designation data later
 import { getImageUrl } from "@/lib/utils/imageUrl";
+import Image from "next/image";
 
 // Tab Panel Component
 interface TabPanelProps {
@@ -186,7 +187,12 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             lead_id: userData.lead_id || userData.team_lead_id || "",
             status: userData.status || "active",
             emergency_contacts: eContacts,
-            educations: userData.educations || [],
+            educations: userData.educations ? userData.educations.map((edu: any) => ({
+              ...edu,
+              start_year: edu.start_year || (edu.start_date ? new Date(edu.start_date).getFullYear().toString() : ""),
+              end_year: edu.end_year || (edu.end_date ? new Date(edu.end_date).getFullYear().toString() : ""),
+              type: edu.type || "academic", 
+            })) : [],
             experiences: userData.experiences || [],
             bank_accounts: userData.bank_accounts || [],
             increments: userData.increments || [],
@@ -241,7 +247,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
     };
 
     loadAllData();
-  }, [open, editId, reset]);
+  }, [open, editId, reset, setOpen]);
 
 
   // Field Arrays for dynamic sections
@@ -377,8 +383,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       data.educations?.forEach((edu, index) => {
         formData.append(`educations[${index}][institution]`, edu.institution || "");
         formData.append(`educations[${index}][degree]`, edu.degree || "");
-        formData.append(`educations[${index}][start_date]`, edu.start_date || "");
-        formData.append(`educations[${index}][end_date]`, edu.end_date || "");
+        formData.append(`educations[${index}][start_year]`, edu.start_year || "");
+        formData.append(`educations[${index}][end_year]`, edu.end_year || "");
+        formData.append(`educations[${index}][type]`, edu.type || "academic");
       });
 
       data.experiences?.forEach((exp, index) => {
@@ -667,7 +674,14 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     <div className="relative group cursor-pointer" onClick={() => document.getElementById('imageUpload')?.click()}>
                       <div className="w-32 h-32 rounded-full border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex items-center justify-center bg-gray-100 shrink-0 transition-transform group-hover:scale-[1.02]">
                         {avatarPreview ? (
-                          <img src={getImageUrl(avatarPreview) || "/assets/images/avatar/avatar.png"} alt="Preview" className="w-full h-full object-cover" />
+                          <Image 
+                            src={getImageUrl(avatarPreview) || "/assets/images/avatar/avatar.png"} 
+                            alt="Preview" 
+                            width={128} 
+                            height={128} 
+                            className="w-full h-full object-cover" 
+                            unoptimized 
+                          />
                         ) : (
                           <div className="flex flex-col items-center">
                             <i className="fa-solid fa-user-plus text-4xl text-gray-300 mb-1"></i>
@@ -759,25 +773,24 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     </button>
                     <div className="grid grid-cols-12 gap-4">
                       <div className="col-span-12 md:col-span-6">
+                        <InputField label="Type" id={`educations.${index}.type`} type="text" register={register(`educations.${index}.type` as any, { required: "Required" })} error={errors?.educations?.[index]?.type as any} defaultValue="academic" />
+                      </div>
+                      <div className="col-span-12 md:col-span-6">
                         <InputField label="Institution" id={`educations.${index}.institution`} type="text" register={register(`educations.${index}.institution` as any, { required: "Required" })} error={errors?.educations?.[index]?.institution as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
                         <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} error={errors?.educations?.[index]?.degree as any} required={false} />
                       </div>
-                      <div className="col-span-12 md:col-span-6 col-span-6">
-                        <label className="block text-sm font-medium mb-1">Start Date</label>
-                        <input type="date" className="form-control w-full" {...register(`educations.${index}.start_date` as any)} required={false} />
-                        <ErrorMessage error={errors?.educations?.[index]?.start_date} />
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="Start Year" id={`educations.${index}.start_year`} type="text" register={register(`educations.${index}.start_year` as any, { required: "Required" })} error={errors?.educations?.[index]?.start_year as any} />
                       </div>
-                      <div className="col-span-12 md:col-span-6 col-span-6">
-                        <label className="block text-sm font-medium mb-1">End Date</label>
-                        <input type="date" className="form-control w-full" {...register(`educations.${index}.end_date` as any)} required={false} />
-                        <ErrorMessage error={errors?.educations?.[index]?.end_date} />
+                      <div className="col-span-12 md:col-span-6">
+                        <InputField label="End Year" id={`educations.${index}.end_year`} type="text" register={register(`educations.${index}.end_year` as any)} error={errors?.educations?.[index]?.end_year as any} required={false} />
                       </div>
                     </div>
                   </div>
                 ))}
-                <button type="button" className="btn btn-outline-primary" onClick={() => appendEducation({ institution: "", degree: "", start_date: "", end_date: "" })}>
+                <button type="button" className="btn btn-outline-primary" onClick={() => appendEducation({ institution: "", degree: "", start_year: "", end_year: "", type: "academic" })}>
                   + Add Education
                 </button>
               </div>

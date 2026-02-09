@@ -20,10 +20,16 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
     control,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<{ educations: any[] }>({
     defaultValues: {
-      educations: data && data.length > 0 ? data : [{ institution: "", degree: "", start_date: "", end_date: "" }]
+      educations: data && data.length > 0 ? data.map((edu: any) => ({
+        ...edu,
+        start_year: edu.start_year || (edu.start_date ? new Date(edu.start_date).getFullYear().toString() : ""),
+        end_year: edu.end_year || (edu.end_date ? new Date(edu.end_date).getFullYear().toString() : ""),
+        type: edu.type || "academic",
+      })) : [{ institution: "", degree: "", start_year: "", end_year: "", type: "academic" }]
     }
   });
 
@@ -35,12 +41,16 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
   const handleToggle = () => setOpen(!open);
 
   const onSubmit = async (formData: { educations: any[] }) => {
+    clearErrors();
     try {
       const payload = {
+        employee_id: employeeId,
         educations: formData.educations.map((edu: any) => ({
-          ...edu,
-          start_date: edu.start_date,
-          end_date: edu.end_date,
+          institution: edu.institution || '',
+          degree: edu.degree || '',
+          start_year: edu.start_year || '',
+          end_year: edu.end_year || '',
+          type: edu.type || 'academic',
         }))
       };
 
@@ -54,9 +64,15 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
 
       if (error?.response?.data?.errors) {
         Object.entries(error.response.data.errors).forEach(([field, messages]: [string, any]) => {
+          // Clean up the error message by removing "educations.X." prefix
+          let cleanedMessage = Array.isArray(messages) ? messages.join(', ') : String(messages);
+          cleanedMessage = cleanedMessage
+            .replace(/educations\.\d+\./g, '')
+            .replace(/The\s+(\w+)\s+field/gi, 'The $1 field');
+
           setError(field as any, {
             type: 'server',
-            message: Array.isArray(messages) ? messages.join(', ') : String(messages)
+            message: cleanedMessage
           });
         });
         errorMessage = "Please fix the validation errors.";
@@ -88,7 +104,10 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
           </div>
         </DialogTitle>
         <DialogContent className="common-scrollbar max-h-screen overflow-y-auto">
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmit(onSubmit, (err) => {
+            console.error("Validation Errors:", err);
+            toast.error("Please fix the validation errors.");
+          })}>
             {fields.map((field, index) => (
               <div key={field.id} className="card__wrapper mb-[20px] relative">
                 <div className="flex justify-between items-center mb-2.5">
@@ -102,10 +121,20 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                 <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-y-6">
                   <div className="col-span-12 md:col-span-6">
                     <InputField
+                      label="Type"
+                      id={`type_${index}`}
+                      type="text"
+                      register={register(`educations.${index}.type` as const, { required: "Type is required" })}
+                      error={(errors.educations as any)?.[index]?.type}
+                      defaultValue="academic"
+                    />
+                  </div>
+                  
+                  <div className="col-span-12 md:col-span-6">
+                    <InputField
                       label="Institution Name"
                       id={`institution_${index}`}
                       type="text"
-                      required={false}
                       register={register(`educations.${index}.institution` as const)}
                       error={(errors.educations as any)?.[index]?.institution}
                     />
@@ -115,29 +144,26 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       label="Degree"
                       id={`degree_${index}`}
                       type="text"
-                      required={false}
                       register={register(`educations.${index}.degree` as const)}
                       error={(errors.educations as any)?.[index]?.degree}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField
-                      label="Starting Date"
-                      id={`start_date_${index}`}
-                      type="date"
-                      required={false}
-                      register={register(`educations.${index}.start_date` as const)}
-                      error={(errors.educations as any)?.[index]?.start_date}
+                      label="Start Year"
+                      id={`start_year_${index}`}
+                      type="text"
+                      register={register(`educations.${index}.start_year` as const, { required: "Start Year is required" })}
+                      error={(errors.educations as any)?.[index]?.start_year}
                     />
                   </div>
                   <div className="col-span-12 md:col-span-6">
                     <InputField
-                      label="Ending Date"
-                      id={`end_date_${index}`}
-                      type="date"
-                      required={false}
-                      register={register(`educations.${index}.end_date` as const)}
-                      error={(errors.educations as any)?.[index]?.end_date}
+                      label="End Year"
+                      id={`end_year_${index}`}
+                      type="text"
+                      register={register(`educations.${index}.end_year` as const)}
+                      error={(errors.educations as any)?.[index]?.end_year}
                     />
                   </div>
                 </div>
@@ -147,7 +173,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
             <div className="mb-4">
               <button
                 type="button"
-                onClick={() => append({ institution: "", degree: "", start_date: "", end_date: "" })}
+                onClick={() => append({ institution: "", degree: "", start_year: "", end_year: "", type: "academic" })}
                 className="btn btn-outline-primary btn-sm"
               >
                 <i className="fa-solid fa-plus mr-1"></i> Add More Education
@@ -155,7 +181,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
             </div>
 
             <div className="submit__btn text-center">
-              <button className="btn btn-primary" type="submit">
+              <button className="btn btn-primary" type="submit" onClick={() => clearErrors()}>
                 Save Changes
               </button>
             </div>

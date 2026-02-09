@@ -1,6 +1,6 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import AttendanceSummary from "./AttendanceSummary";
 import AdminAttendanceTable from "./AdminAttendanceTable";
 import AttendanceFilter from "./AttendanceFilter";
@@ -18,7 +18,7 @@ const AttendanceMainArea = () => {
   });
 
 
-  const fetchData = async (currentFilters = filters) => {
+  const fetchData = useCallback(async (currentFilters = filters) => {
     try {
       // Build query parameters
       const params = new URLSearchParams();
@@ -33,7 +33,7 @@ const AttendanceMainArea = () => {
         : "/tenant/attendance-dashboard";
 
       const result = await apiService.get(endpoint);
-      // console.log(result);
+      console.table(result);
       if (result.success) {
         setSummaryData(result.data.counts);
 
@@ -94,11 +94,11 @@ const AttendanceMainArea = () => {
     } catch (error) {
       console.error("Failed to fetch attendance data:", error);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const handleFilterChange = (newFilters: { month: string; year: string; department: string; email: string }) => {
     setFilters(newFilters);

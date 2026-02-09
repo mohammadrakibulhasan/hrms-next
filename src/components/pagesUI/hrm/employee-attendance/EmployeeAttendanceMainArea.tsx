@@ -1,6 +1,6 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import EmployeeAttendanceSummary from "./EmployeeAttendanceSummary";
 import EmployeeAttendanceTable from "./EmployeeAttendanceTable";
 import EmployeeAttendanceFilter from "./EmployeeAttendanceFilter";
@@ -14,7 +14,7 @@ const EmployeeAttendanceMainArea = () => {
     year: ""
   });
 
-  const fetchAttendanceData = async (currentFilters = filters) => {
+  const fetchAttendanceData = useCallback(async (currentFilters = filters) => {
     setLoading(true);
     try {
       // Build query parameters
@@ -38,11 +38,11 @@ const EmployeeAttendanceMainArea = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
   useEffect(() => {
     fetchAttendanceData();
-  }, []);
+  }, [fetchAttendanceData]);
 
   const handleFilterChange = (newFilters: { month: string; year: string }) => {
     setFilters(newFilters);
