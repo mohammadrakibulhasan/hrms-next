@@ -6,10 +6,13 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import AddEventModal from "./AddEventModal";
+import ViewEventModal from "./ViewEventModal";
 import { apiService } from "@/services/apiService";
 
 const CalendarMainArea = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
 
   useEffect(() => {
@@ -33,12 +36,18 @@ const CalendarMainArea = () => {
             console.log("endDate", endDate);
             
             return {
+              id: holiday.id,
               title: holiday.title || holiday.holidayName,
               start: startDate,
               end: endDate,
               allDay: true,
               backgroundColor: "#dc3545", // Red for holidays
               borderColor: "#dc3545",
+              extendedProps: {
+                description: holiday.description,
+                type: holiday.type,
+                holiday: holiday
+              }
             };
           });
         }
@@ -69,8 +78,27 @@ const CalendarMainArea = () => {
     fetchHolidays();
   }, []);
 
+  const handleEventClick = (clickInfo: any) => {
+    // Prevent clicking on background events (weekends)
+    if (clickInfo.event.display === 'background') return;
+
+    setSelectedEvent(clickInfo.event);
+    setViewModalOpen(true);
+  };
+
   return (
     <>
+      <style jsx global>{`
+        .fc-event-title {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          cursor: pointer;
+        }
+        .fc-event {
+          cursor: pointer;
+        }
+      `}</style>
       {/* -- App side area start -- */}
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Calendar" subTitle="Home" />
@@ -96,6 +124,8 @@ const CalendarMainArea = () => {
                 editable={true}
                 selectable={true}
                 events={events}
+                eventClick={handleEventClick}
+                dayMaxEvents={true}
               />
             </div>
           </div>
@@ -103,6 +133,13 @@ const CalendarMainArea = () => {
       </div>
       {/* -- App side area end -- */}
       {modalOpen && <AddEventModal open={modalOpen} setOpen={setModalOpen} />}
+      {viewModalOpen && selectedEvent && (
+        <ViewEventModal 
+          open={viewModalOpen} 
+          setOpen={setViewModalOpen} 
+          event={selectedEvent} 
+        />
+      )}
     </>
   );
 };

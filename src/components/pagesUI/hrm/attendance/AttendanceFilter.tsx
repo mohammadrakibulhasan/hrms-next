@@ -5,7 +5,7 @@ import { apiService } from "@/services/apiService";
 import { IDepartment } from "@/interface/common.interface";
 
 interface AttendanceFilterProps {
-    onFilterChange: (filters: { month: string; year: string; department: string; email: string }) => void;
+    onFilterChange: (filters: { month: string; year: string; department: string; email: string; day: string }) => void;
 }
 
 const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
@@ -15,7 +15,8 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
         month: "",
         year: "",
         department: "",
-        email: ""
+        email: "",
+        day: ""
     });
 
     // Generate month options
@@ -33,6 +34,9 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
         { value: "11", label: "November" },
         { value: "12", label: "December" }
     ];
+
+    // Generate day options (1-31)
+    const days = Array.from({ length: 31 }, (_, i) => String(i + 1));
 
     // Generate year options (current year ± 5 years)
     const currentYear = new Date().getFullYear();
@@ -67,7 +71,47 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
     return (
         <>
             <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 mb-[20px]">
-                <div className="col-span-12 md:col-span-6 xxl:col-span-3">
+
+
+                <div className="col-span-12 md:col-span-6 xxl:col-span-2">
+                    <div className="card__wrapper">
+                        <div className="from__input-box select-wrapper">
+                            <div className="mz-default-select">
+                                <FormControl sx={{ m: 1, minWidth: '100%' }}>
+                                    <Select
+                                        displayEmpty
+                                        value={filters.day}
+                                        onChange={(e) => handleSelectChange(e, "day")}
+                                        renderValue={(selected) => {
+                                            if (selected.length === 0) {
+                                                return <span className="text-gray-400">Day</span>;
+                                            }
+                                            return selected;
+                                        }}
+                                        MenuProps={{
+                                            disableScrollLock: true,
+                                        }}
+                                        sx={{
+                                            '.MuiSelect-select': {
+                                                padding: '10px 14px',
+                                            }
+                                        }}
+                                    >
+                                        <MenuItem value="">
+                                            <em>All Days</em>
+                                        </MenuItem>
+                                        {days.map((day) => (
+                                            <MenuItem key={day} value={day} className="menu-item">
+                                                {day}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div className="col-span-12 md:col-span-6 xxl:col-span-2">
                     <div className="card__wrapper">
                         <div className="from__input-box select-wrapper">
                             <div className="mz-default-select">
@@ -78,7 +122,7 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
                                         onChange={(e) => handleSelectChange(e, "month")}
                                         renderValue={(selected) => {
                                             if (selected.length === 0) {
-                                                return <span className="text-gray-400">Select Month</span>;
+                                                return <span className="text-gray-400">Month</span>;
                                             }
                                             const selectedMonth = months.find(m => m.value === selected);
                                             return selectedMonth ? selectedMonth.label : selected;
@@ -107,7 +151,9 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
                     </div>
                 </div>
 
-                <div className="col-span-12 md:col-span-6 xxl:col-span-3">
+
+
+                <div className="col-span-12 md:col-span-6 xxl:col-span-2">
                     <div className="card__wrapper">
                         <div className="from__input-box select-wrapper">
                             <div className="mz-default-select">
@@ -118,7 +164,7 @@ const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
                                         onChange={(e) => handleSelectChange(e, "year")}
                                         renderValue={(selected) => {
                                             if (selected.length === 0) {
-                                                return <span className="text-gray-400">Select Year</span>;
+                                                return <span className="text-gray-400">Year</span>;
                                             }
                                             return selected;
                                         }}

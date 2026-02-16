@@ -6,9 +6,12 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import { dropdownItems } from "@/data/dropdown-data";
 import CustomDropdown from "@/components/dropdown/CustomDropdown";
 import { apiService } from "@/services/apiService";
+import ViewEventModal from "../calendar/ViewEventModal";
 
 const CalanderSection = () => {
   const [events, setEvents] = useState<any[]>([]);
+  const [viewModalOpen, setViewModalOpen] = useState(false);
+  const [selectedEvent, setSelectedEvent] = useState<any>(null);
 
   useEffect(() => {
     const fetchHolidays = async () => {
@@ -27,12 +30,18 @@ const CalanderSection = () => {
             }
             
             return {
+              id: holiday.id,
               title: holiday.title || holiday.holidayName,
               start: startDate,
               end: endDate,
               allDay: true,
               backgroundColor: "#dc3545", // Red for holidays
               borderColor: "#dc3545",
+              extendedProps: {
+                description: holiday.description,
+                type: holiday.type,
+                holiday: holiday
+              }
             };
           });
         }
@@ -63,8 +72,27 @@ const CalanderSection = () => {
     fetchHolidays();
   }, []);
 
+  const handleEventClick = (clickInfo: any) => {
+    // Prevent clicking on background events (weekends)
+    if (clickInfo.event.display === 'background') return;
+
+    setSelectedEvent(clickInfo.event);
+    setViewModalOpen(true);
+  };
+
   return (
     <>
+      <style jsx global>{`
+        .fc-event-title {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          cursor: pointer;
+        }
+        .fc-event {
+          cursor: pointer;
+        }
+      `}</style>
       <div className="col-span-12 xxl:col-span-6">
         <div className="card__wrapper">
           <div className="card__title-wrap flex items-center justify-between mb-5">
@@ -90,10 +118,18 @@ const CalanderSection = () => {
               aspectRatio={2}
               dayMaxEvents={true}
               handleWindowResize={true}
+              eventClick={handleEventClick}
             />
           </div>
         </div>
       </div>
+      {viewModalOpen && selectedEvent && (
+        <ViewEventModal 
+          open={viewModalOpen} 
+          setOpen={setViewModalOpen} 
+          event={selectedEvent} 
+        />
+      )}
     </>
   );
 };

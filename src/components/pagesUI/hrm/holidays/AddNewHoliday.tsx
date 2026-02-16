@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 
 const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
-  const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([new Date(), null]);
+  const [dateRange, setDateRange] = useState<[Date | null, Date | null]>([null, null]);
   const [startDate, endDate] = dateRange;
   const { register, handleSubmit, control, formState: { errors }, reset } = useForm<IHoliday>();
   const handleToggle = () => setOpen(!open);

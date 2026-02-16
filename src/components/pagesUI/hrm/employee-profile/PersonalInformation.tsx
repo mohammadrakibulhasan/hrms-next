@@ -46,7 +46,7 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                 </div>
                 <div className="profile-info">
                   <h3 className="user-name mb-[15px]">
-                    {data?.name && typeof data.name === 'object' ? (data.name.name || data.name.label || 'Not available') : (data?.name || 'Not available')}
+                    {data?.first_name && data?.last_name ? `${data.first_name} ${data.last_name}` : data?.name || 'Not available'}
                   </h3>
                   <h6 className="text-muted mb-[5px]">
                     {data?.position && typeof data.position === 'object' ? (data.position.name || data.position.label || 'Not available') : (data?.position || 'Not available')}

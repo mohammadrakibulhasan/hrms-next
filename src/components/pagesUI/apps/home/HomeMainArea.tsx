@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import MettingSchedule from "./MettingSchedule";
 import CalanderSection from "./CalanderSection";
 import OrderOverview from "./OrderOverview";
@@ -14,14 +14,48 @@ import QuickTeamAccess from "./QuickTeamAccess";
 import AdminStats from "./AdminStats";
 import AdminCharts from "./AdminCharts";
 import HRReminders from "./HRReminders";
+import { apiService } from "@/services/apiService";
+import { useAuth } from "@/contexts/AuthContext";
 
 import ManagerDashboardStats from "./ManagerDashboardStats";
 
 const HomeMainArea = () => {
+  const { user } = useAuth();
   const { checkPermission, hasAnyRole } = usePermission();
+  const [attendanceData, setAttendanceData] = useState<any>(null);
+  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [loadingAttendance, setLoadingAttendance] = useState(true);
+
+  const fetchAttendance = async () => {
+    try {
+      setLoadingAttendance(true);
+      const todayStr = new Date().toLocaleDateString('en-CA');
+      const response = await apiService.put('/user/my-attendence', {});
+      const data = response?.data || [];
+      const todayRecord = data.find((record: any) => record.date === todayStr);
+
+      setAttendanceData(todayRecord);
+      if (todayRecord?.attendance && !todayRecord?.attendance?.end_datetime) {
+        setIsCheckedIn(true);
+      } else {
+        setIsCheckedIn(false);
+      }
+    } catch (error) {
+      console.error("Failed to fetch attendance:", error);
+    } finally {
+      setLoadingAttendance(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      fetchAttendance();
+    }
+  }, [user]);
 
   const isRestrictedUser = hasAnyRole(['Employee']);
   const isManager = hasAnyRole(['Line Manager']);
+  const notAdmin = !hasAnyRole(['Tenant Admin', 'Super Admin']);
 
   return (
     <>
@@ -31,6 +65,24 @@ const HomeMainArea = () => {
           {!isRestrictedUser ? (
             <>
               {/* Admin / HR Dashboard */}
+              {notAdmin && (
+                <>
+                  <DailyStatusHeader
+                    isCheckedIn={isCheckedIn}
+                    attendanceData={attendanceData}
+                  />
+                  <div className="col-span-12 xl:col-span-8">
+                    <EmployeeQuickStats
+                      isCheckedInProp={isCheckedIn}
+                      todayAttendanceProp={attendanceData}
+                      refetchAttendance={fetchAttendance}
+                    />
+                  </div>
+                  <div className="col-span-12 xl:col-span-4">
+                    <QuickTeamAccess />
+                  </div>
+                </>
+              )}
               <AdminStats />
               <ManagerDashboardStats />
               {!isManager && (
@@ -52,9 +104,16 @@ const HomeMainArea = () => {
           ) : (
             <>
               {/* Employee Dashboard */}
-              <DailyStatusHeader />
+              <DailyStatusHeader
+                isCheckedIn={isCheckedIn}
+                attendanceData={attendanceData}
+              />
               <div className="col-span-12 xl:col-span-8">
-                <EmployeeQuickStats />
+                <EmployeeQuickStats
+                  isCheckedInProp={isCheckedIn}
+                  todayAttendanceProp={attendanceData}
+                  refetchAttendance={fetchAttendance}
+                />
               </div>
               <div className="col-span-12 xl:col-span-4">
                 <QuickTeamAccess />

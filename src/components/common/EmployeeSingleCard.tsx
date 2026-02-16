@@ -42,7 +42,7 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
               <div className="employee__meta mb-[15px]">
                 <h4 className="mb-2">
                   <Link href={`/hrm/employee-profile/${employee.id}`}>
-                    {employee.name}
+                    {employee.first_name && employee.last_name ? `${employee.first_name} ${employee.last_name}` : employee.name}
                   </Link>
                 </h4>
                 {/* <p>{employee.position || (employee.designation_id ? "Designation ID: " + employee.designation_id : "Employee")}</p> */}

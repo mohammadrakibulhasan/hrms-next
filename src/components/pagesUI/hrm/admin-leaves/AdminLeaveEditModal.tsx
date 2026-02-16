@@ -59,7 +59,7 @@ const AdminLeaveEditModal = ({
       };
 
       const result = await apiService.put(
-        `/tenant/leave-requests/${editData.id}`,
+        `/tenant/leaves/${editData.id}`,
         payload
       );
 

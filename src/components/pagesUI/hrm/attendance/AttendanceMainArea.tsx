@@ -14,7 +14,8 @@ const AttendanceMainArea = () => {
     month: "",
     year: "",
     department: "",
-    email: ""
+    email: "",
+    day: ""
   });
 
 
@@ -26,6 +27,7 @@ const AttendanceMainArea = () => {
       if (currentFilters.year) params.append('year', currentFilters.year);
       if (currentFilters.department) params.append('department_id', currentFilters.department);
       if (currentFilters.email) params.append('email', currentFilters.email);
+      if (currentFilters.day) params.append('day', currentFilters.day);
 
       const queryString = params.toString();
       const endpoint = queryString
@@ -33,7 +35,6 @@ const AttendanceMainArea = () => {
         : "/tenant/attendance-dashboard";
 
       const result = await apiService.get(endpoint);
-      console.table(result);
       if (result.success) {
         setSummaryData(result.data.counts);
 
@@ -51,6 +52,11 @@ const AttendanceMainArea = () => {
           employee.attendences.forEach((att: any, index: number) => {
             // Use the status from the API, or determine based on attendance/holiday/leave
             let status = att.status;
+
+            // Fix for data inconsistency: If user is marked absent but has a check-in time, mark as present
+            // if (status === 'absent' && att.checkin_time) {
+            //   status = 'present';
+            // }
 
             // Map API status to display status (capitalize for useAttendanceHook)
             let displayStatus = "";
@@ -83,7 +89,11 @@ const AttendanceMainArea = () => {
                 displayStatus = status || "";
             }
 
-            employeeRow[`date${index + 1}`] = displayStatus;
+            employeeRow[`date${index + 1}`] = {
+              status: displayStatus,
+              checkIn: att.checkin_time,
+              toString: () => displayStatus
+            };
           });
 
           return employeeRow;
@@ -100,7 +110,7 @@ const AttendanceMainArea = () => {
     fetchData();
   }, [fetchData]);
 
-  const handleFilterChange = (newFilters: { month: string; year: string; department: string; email: string }) => {
+  const handleFilterChange = (newFilters: { month: string; year: string; department: string; email: string, day: string }) => {
     setFilters(newFilters);
     fetchData(newFilters);
   };

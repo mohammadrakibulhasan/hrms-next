@@ -11,6 +11,8 @@ import Pagination from "@mui/material/Pagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
+import Popover from "@mui/material/Popover";
+import Typography from "@mui/material/Typography";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import Image from "next/image";
@@ -30,6 +32,22 @@ interface IEmployeeAttendanceTableProps {
 }
 
 const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanceTableProps) => {
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+  const [popoverContent, setPopoverContent] = React.useState<string>("");
+
+  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>, content: string) => {
+    if (!content) return;
+    setAnchorEl(event.currentTarget);
+    setPopoverContent(content);
+  };
+
+  const handlePopoverClose = () => {
+    setAnchorEl(null);
+    setPopoverContent("");
+  };
+
+  const open = Boolean(anchorEl);
+
   // Transform personal attendance data into the grid format (date1, date2, etc.)
   const dynamicRows = React.useMemo(() => {
     if (!attendanceData || attendanceData.length === 0) return [];
@@ -60,7 +78,11 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
         default: displayStatus = record.status;
       }
 
-      row[`date${day}`] = displayStatus;
+      row[`date${day}`] = {
+        status: displayStatus,
+        checkIn: record.checkin_time,
+        toString: () => displayStatus
+      };
     });
 
     return [row];
@@ -176,14 +198,26 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
                               </span>
                             </TableCell> */}
                             {dateKeys.map((dateKey) => {
+                              const cellData = row?.[dateKey];
+                              const status = cellData?.status || cellData;
+                              const checkIn = cellData?.checkIn;
+                              
                               // Dynamically call the useAttendanceHook for each dateKey
                               const attendanceStatus = useAttendanceHook(
-                                row?.[dateKey]
+                                status
                               );
 
                               return (
                                 <TableCell key={dateKey}>
-                                  <button>
+                                  <button
+                                    onClick={(e) => {
+                                        if (checkIn) {
+                                            e.stopPropagation();
+                                            handlePopoverOpen(e, checkIn);
+                                        }
+                                    }}
+                                    style={{ cursor: checkIn ? 'pointer' : 'default' }}
+                                  >
                                     <i className={attendanceStatus}></i>
                                   </button>
                                 </TableCell>
@@ -216,6 +250,26 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
           </div>
         </div>
       </div>
+      <Popover
+        id="mouse-over-popover"
+        sx={{
+          // pointerEvents: 'none',
+        }}
+        open={open}
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+        onClose={handlePopoverClose}
+        disableRestoreFocus
+      >
+        <Typography sx={{ p: 1 }}>Check In: {popoverContent}</Typography>
+      </Popover>
     </>
   );
 };

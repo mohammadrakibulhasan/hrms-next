@@ -9,23 +9,25 @@ import avatarImg from '../../../../../public/assets/images/avatar/avatar.png'; /
 import LinearProgress from '@mui/material/LinearProgress';
 import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
 
-const EmployeeQuickStats = () => {
+interface EmployeeQuickStatsProps {
+    isCheckedInProp?: boolean;
+    todayAttendanceProp?: any;
+    refetchAttendance?: () => void;
+}
+
+const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAttendance }: EmployeeQuickStatsProps) => {
     const { user } = useAuth();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
     const [leaveStats, setLeaveStats] = useState<{ category: string; used: number; total: number }[]>([]);
     const [loadingStats, setLoadingStats] = useState(true);
-    const [isCheckedIn, setIsCheckedIn] = useState(false);
-    const [todayAttendance, setTodayAttendance] = useState<any>(null);
 
     const fetchData = async () => {
         try {
             setLoadingStats(true);
-            const todayStr = new Date().toLocaleDateString('en-CA');
 
-            const [categoriesResponse, leaveDataResponse, attendanceResponse] = await Promise.all([
+            const [categoriesResponse, leaveDataResponse] = await Promise.all([
                 apiService.get("/user/leave-categories/available"),
                 apiService.get("/user/leave-data"),
-                apiService.put('/user/my-attendence', {})
             ]);
 
             const categories: ILeaveCategory[] = categoriesResponse?.success ? categoriesResponse.data : [];
@@ -44,17 +46,6 @@ const EmployeeQuickStats = () => {
                 };
             });
             setLeaveStats(stats);
-
-            // Calculate Attendance Status
-            const attendanceData = attendanceResponse?.data || [];
-            const todayRecord = attendanceData.find((record: any) => record.date === todayStr);
-            setTodayAttendance(todayRecord);
-
-            if (todayRecord?.attendance?.clock_in && !todayRecord?.attendance?.clock_out) {
-                setIsCheckedIn(true);
-            } else {
-                setIsCheckedIn(false);
-            }
 
         } catch (error) {
             console.error("Error loading stats", error);
@@ -76,12 +67,12 @@ const EmployeeQuickStats = () => {
                 time: new Date().toLocaleTimeString('en-GB', { hour12: false }),
             };
 
-            const response = await apiService.post("/tenant/attendances", payload);
+            const response = await apiService.post("/user/punch", payload);
 
             if (response.success) {
                 toast.success(response?.message || `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
                 // Refresh data to update button state
-                fetchData();
+                if (refetchAttendance) refetchAttendance();
             } else {
                 toast.error(response?.message || `Failed to mark ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
             }
@@ -93,6 +84,7 @@ const EmployeeQuickStats = () => {
     };
 
     const userImage = user?.avatar_url || avatarImg.src;
+    const isCheckedIn = isCheckedInProp ?? false;
 
     return (
         <div className="card__wrapper mb-6">
@@ -108,7 +100,11 @@ const EmployeeQuickStats = () => {
                         />
                         <div>
                             <h4 className="card__title text-lg">{user?.name || 'Employee'}</h4>
-                            <p className="text-gray-500 text-sm">Welcome to your dashboard</p>
+                            <p className="text-gray-500 text-sm">
+                                {isCheckedIn && todayAttendanceProp?.checkin_time
+                                    ? `Clocked in at ${todayAttendanceProp.checkin_time}`
+                                    : "Welcome to your dashboard"}
+                            </p>
                         </div>
                     </div>
 

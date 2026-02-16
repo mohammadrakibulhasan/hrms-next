@@ -11,6 +11,8 @@ import Pagination from "@mui/material/Pagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
+import Popover from "@mui/material/Popover";
+import Typography from "@mui/material/Typography";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import AttendanceTypeIcons from "./AttendanceTypeIcons";
@@ -48,13 +50,30 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
     handleSearchChange,
   } = useMaterialTableHook<IAdminAttendance | any>(data || [], 10);
 
+  const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+  const [popoverContent, setPopoverContent] = React.useState<string>("");
+
+  const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>, content: string) => {
+    if (!content) return;
+    setAnchorEl(event.currentTarget);
+    setPopoverContent(content);
+  };
+
+  const handlePopoverClose = () => {
+    setAnchorEl(null);
+    setPopoverContent("");
+  };
+
+  const open = Boolean(anchorEl);
+
   const handleExportExcel = () => {
     const exportData = filteredRows.map((row) => {
       const rowData: any = {
         "Employee": row.name,
       };
       dateKeys.forEach((key, index) => {
-        rowData[`${index + 1}`] = row[key] || "-";
+        const cellData = row[key];
+        rowData[`${index + 1}`] = (typeof cellData === 'object' && cellData !== null) ? cellData.status : (cellData || "-");
       });
       return rowData;
     });
@@ -72,7 +91,8 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
         "Employee": row.name,
       };
       dateKeys.forEach((key, index) => {
-        rowData[`${index + 1}`] = row[key] || "-";
+        const cellData = row[key];
+        rowData[`${index + 1}`] = (typeof cellData === 'object' && cellData !== null) ? cellData.status : (cellData || "-");
       });
       return rowData;
     });
@@ -95,7 +115,9 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
     filteredRows.forEach((row) => {
       const rowData = [row.name];
       dateKeys.forEach((key) => {
-        rowData.push(row[key] || "-");
+        const cellData = row[key];
+        const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : (cellData || "-");
+        rowData.push(status);
       });
       tableRows.push(rowData);
     });
@@ -207,14 +229,26 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                               </span>
                             </TableCell>
                             {dateKeys.map((dateKey) => {
+                              const cellData = row?.[dateKey];
+                              const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : cellData;
+                              const checkIn = (typeof cellData === 'object' && cellData !== null) ? cellData.checkIn : null;
+
                               // Dynamically call the useAttendanceHook for each dateKey
                               const attendanceStatus = useAttendanceHook(
-                                row?.[dateKey]
+                                status
                               );
 
                               return (
                                 <TableCell key={dateKey}>
-                                  <button>
+                                  <button
+                                    onClick={(e) => {
+                                        if (checkIn) {
+                                            e.stopPropagation();
+                                            handlePopoverOpen(e, checkIn);
+                                        }
+                                    }}
+                                    style={{ cursor: checkIn ? 'pointer' : 'default' }}
+                                  >
                                     <i className={attendanceStatus}></i>
                                   </button>
                                 </TableCell>
@@ -247,6 +281,26 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
           </div>
         </div>
       </div>
+      <Popover
+        id="mouse-over-popover"
+        sx={{
+          // pointerEvents: 'none',
+        }}
+        open={open}
+        anchorEl={anchorEl}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'center',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'center',
+        }}
+        onClose={handlePopoverClose}
+        disableRestoreFocus
+      >
+        <Typography sx={{ p: 1 }}>Check In: {popoverContent}</Typography>
+      </Popover>
     </>
   );
 };
