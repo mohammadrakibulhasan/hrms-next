@@ -16,6 +16,7 @@ import { authService } from "@/services/authService";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import Preloader from "@/common/Preloader/Preloader";
 
 const EmployeeProfileMainArea = ({ id }: idType) => {
   const { user: authUser, checkRole } = useAuth();
@@ -26,12 +27,17 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
   const [emergencyContacts, setEmergencyContacts] = React.useState<any[]>([]);
 
   const [isLoading, setIsLoading] = React.useState(true);
+  const [isSilentLoading, setIsSilentLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const fetchCount = React.useRef(0);
 
-  const fetchData = React.useCallback(async () => {
+  const fetchData = React.useCallback(async (isSilent = false) => {
     if (!id) return;
-    setIsLoading(true);
+    if (isSilent) {
+      setIsSilentLoading(true);
+    } else {
+      setIsLoading(true);
+    }
     setError(null);
 
     try {
@@ -69,6 +75,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
       toast.error("Failed to load profile details");
     } finally {
       setIsLoading(false);
+      setIsSilentLoading(false);
     }
   }, [id]);
 
@@ -133,17 +140,18 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
 
   return (
     <>
+      {isSilentLoading && <Preloader />}
       <div className="app__slide-wrapper">
         <Breadcrumb breadTitle="Employee Profile" subTitle="Home" />
         <div className="grid grid-cols-12 gap-x-6 gap-y-6 maxXs:gap-x-0">
-          <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={fetchData} />
-          <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={fetchData} />
+          <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={() => fetchData(true)} />
+          <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={() => fetchData(true)} />
           {/* <SalaryHistory salary={user?.salary} increments={user?.increments || []} /> */}
-          <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={fetchData} />
-          <ExperienceDetails data={user?.experiences || []} employeeId={Number(id)} refetch={fetchData} />
-          <BankAccount data={user?.bank_accounts || []} employeeId={Number(id)} refetch={fetchData} />
-          {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={fetchData} />
-          <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={fetchData} /> */}
+          <EducationQualification data={user?.educations || []} employeeId={Number(id)} refetch={() => fetchData(true)} />
+          <ExperienceDetails data={user?.experiences || []} employeeId={Number(id)} refetch={() => fetchData(true)} />
+          <BankAccount data={user?.bank_accounts || []} employeeId={Number(id)} refetch={() => fetchData(true)} />
+          {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={() => fetchData(true)} />
+          <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={() => fetchData(true)} /> */}
           <SeparationDetails data={user} />
           {(checkRole("Tenant Admin") || Number(authUser?.id) === Number(user?.id)) && (
             <ChangePassword />

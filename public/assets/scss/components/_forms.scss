@@ -967,7 +967,7 @@ li.MuiMenuItem-root.Mui-selected:hover {
 li.menu-item {
 	@apply text-[16px] h-[30px] font-normal leading-normal text-headingLightest capitalize bg-transparent px-[15px] py-[5px];
 	&:hover {
-		@apply bg-primary text-white;
+		@apply bg-bgBody dark:bg-bgBody-dark text-headingLightest;
 	}
 	&.Mui-selected {
 		@apply bg-primary dark:bg-primary text-white dark:text-white;

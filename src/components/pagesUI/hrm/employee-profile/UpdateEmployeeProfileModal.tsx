@@ -413,7 +413,7 @@ const UpdateEmployeeProfileModal = ({
               </div> */}
               <div className="col-span-12 md:col-span-6">
                 <InputField
-                  label="Personality (16Personalities Link)"
+                  label="Personality (16 Personalities Link)"
                   id="personality_type"
                   type="text"
                   register={register("personality_type")}

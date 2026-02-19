@@ -49,13 +49,13 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                     {data?.first_name && data?.last_name ? `${data.first_name} ${data.last_name}` : data?.name || 'Not available'}
                   </h3>
                   <h6 className="text-muted mb-[5px]">
-                    {data?.position && typeof data.position === 'object' ? (data.position.name || data.position.label || 'Not available') : (data?.position || 'Not available')}
+                    {data?.designation && typeof data.designation === 'object' ? (data.designation.name || data.designation.label || 'Not available') : (data?.designation || 'Not available')}
                   </h6>
                   <span className="block text-muted">
                     {data?.department && typeof data.department === 'object' ? (data.department.name || data.department.label || 'Not available') : (data?.department || 'Not available')}
                   </span>
                   <h6 className="small employee-id text-black mb-[5px] mt-[5px]">
-                    Employee ID : {data?.employeeId && typeof data.employeeId === 'object' ? (data.employeeId.id || data.employeeId.name || 'Not available') : (data?.employeeId || 'Not available')}
+                    Employee ID : {data?.employee_id && typeof data.employee_id === 'object' ? (data.employee_id.id || data.employee_id.name || 'Not available') : (data?.employee_id || 'Not available')}
                   </h6>
                   <span className="block text-muted">
                     Date of Join : {data?.date_of_join ? new Date(data.date_of_join).toLocaleDateString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not Available'}

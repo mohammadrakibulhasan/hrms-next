@@ -53,7 +53,7 @@ const DeleteModal = ({
           <button onClick={handleCancel} className="btn bg-gray-200">
             Cancel
           </button>
-          <button onClick={handleDelete} className="btn btn-primary !m-0">
+          <button onClick={handleDelete} className="btn btn-danger !m-0">
             Yes, delete it!
           </button>
         </div>

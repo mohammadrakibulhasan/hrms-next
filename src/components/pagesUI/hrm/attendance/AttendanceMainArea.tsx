@@ -89,7 +89,20 @@ const AttendanceMainArea = () => {
                 displayStatus = status || "";
             }
 
-            employeeRow[`date${index + 1}`] = {
+            // Determine the correct column index (date1, date2, etc.)
+            // Logic:
+            // 1. If att.date exists, use the day from the date (e.g., "2024-05-04" -> 4).
+            // 2. If filtering by a specific day (filters.day), use that day.
+            // 3. Fallback to index + 1 (original behavior), mainly for full-month views where array is sequential.
+            let day = index + 1;
+            if (att.date) {
+               // Assuming att.date is a valid date string (e.g., YYYY-MM-DD or ISO)
+               day = new Date(att.date).getDate();
+            } else if (filters.day) {
+               day = parseInt(filters.day);
+            }
+
+            employeeRow[`date${day}`] = {
               status: displayStatus,
               checkIn: att.checkin_time,
               toString: () => displayStatus

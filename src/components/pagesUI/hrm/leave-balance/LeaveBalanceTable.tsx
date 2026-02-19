@@ -76,7 +76,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                         {categories.map((cat) => (
                                             <TableCell key={cat.id} className="table__title" align="center">
                                                 {cat.name} <br />
-                                                <span className="text-xs text-gray-400 font-normal">(Used / Total)</span>
+                                                <span className="text-xs font-normal text-black dark:text-white">(Used / Total)</span>
                                             </TableCell>
                                         ))}
                                     </TableRow>
@@ -84,7 +84,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                 <TableBody className="table__body">
                                     {paginatedRows.length > 0 ? (
                                         paginatedRows.map((row, index) => (
-                                            <TableRow key={index} className="hover:bg-gray-50 transition-colors">
+                                            <TableRow key={index}>
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
                                                         <Link href={`/hrm/employee-profile/${row.user.id}`}>
@@ -95,10 +95,10 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                                             />
                                                         </Link>
                                                         <div>
-                                                            <Link href={`/hrm/employee-profile/${row.user.id}`} className="font-medium ">
+                                                            <Link href={`/hrm/employee-profile/${row.user.id}`} className="font-medium text-black dark:text-white">
                                                                 {row.user.name}
                                                             </Link>
-                                                            <div className="text-xs text-gray-500">{row.user.designation?.name || "Employee"}</div>
+                                                            <div className="text-xs text-black dark:text-white">{row.user.designation?.name || "Employee"}</div>
                                                         </div>
                                                     </div>
                                                 </TableCell>
@@ -112,10 +112,10 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                                         <TableCell key={cat.id} align="center">
                                                             <div className="w-[120px] mx-auto">
                                                                 <div className="flex justify-between text-xs mb-1">
-                                                                    <span className={`font-semibold ${used > total ? 'text-red-500' : 'text-gray-400'}`}>
+                                                                    <span className={`font-semibold ${used > total ? 'text-red-500' : 'text-black dark:text-white'}`}>
                                                                         {used}
                                                                     </span>
-                                                                    <span className="text-gray-400">/ {total}</span>
+                                                                    <span className="text-black dark:text-white">/ {total}</span>
                                                                 </div>
                                                                 <LinearProgress
                                                                     variant="determinate"
@@ -123,7 +123,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                                                     sx={{
                                                                         height: 6,
                                                                         borderRadius: 3,
-                                                                        backgroundColor: '#f3f4f6',
+                                                                        backgroundColor: 'rgba(128, 128, 128, 0.2)',
                                                                         '& .MuiLinearProgress-bar': {
                                                                             backgroundColor: used > total ? '#ef4444' : '#3b82f6',
                                                                         },
@@ -137,7 +137,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                         ))
                                     ) : (
                                         <TableRow>
-                                            <TableCell colSpan={categories.length + 1} align="center" className="py-8 text-gray-500">
+                                            <TableCell colSpan={categories.length + 1} align="center" className="py-8 text-black dark:text-white">
                                                 No employees found.
                                             </TableCell>
                                         </TableRow>

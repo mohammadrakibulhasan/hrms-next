@@ -163,10 +163,10 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             onClick={() => handleClick(index)}
                           >
                             <TableCell>{row?.title}</TableCell>
-                            <TableCell>
-                              {row?.content?.length > 100
-                                ? `${row.content.substring(0, 100)}...`
-                                : row?.content}
+                            <TableCell sx={{ minWidth: 250, maxWidth: 500 }}>
+                              <div style={{ whiteSpace: "normal", overflowWrap: "break-word" }}>
+                                {row?.content}
+                              </div>
                             </TableCell>
                             <TableCell className="table__icon-box">
                                 <div className="flex items-center justify-start gap-[10px]">

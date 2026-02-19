@@ -117,6 +117,7 @@ const CalendarMainArea = () => {
                   center: 'title',
                   right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
                 }}
+                allDayText="All-Day"
                 navLinks={true}
                 businessHours={{
                   daysOfWeek: [0, 1, 2, 3, 4], // Sunday - Thursday

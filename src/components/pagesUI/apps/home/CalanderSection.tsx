@@ -108,6 +108,7 @@ const CalanderSection = () => {
                 center: "title",
                 right: "dayGridMonth,timeGridWeek,timeGridDay",
               }}
+              allDayText="All-Day"
               events={events}
               weekends={true}
               businessHours={{

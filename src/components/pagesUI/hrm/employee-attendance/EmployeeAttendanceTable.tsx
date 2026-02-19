@@ -114,12 +114,12 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
         <div className="card__wrapper">
           <AttendanceTypeIcons />
           <div className="manaz-common-mat-list mat-list-without-checkbox w-full table__wrapper">
-            <TableControls
+            {/* <TableControls
               rowsPerPage={rowsPerPage}
               searchQuery={searchQuery}
               handleChangeRowsPerPage={handleChangeRowsPerPage}
               handleSearchChange={handleSearchChange}
-            />
+            /> */}
 
             <Box
               className="table-search-box mb-[20px] multiple_tables dataTable no-footer table-responsive"
@@ -135,28 +135,10 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
                       <TableRow className="table__title">
                         {adminAttendanceHeadCells.map((headCell: any) => (
                           <TableCell
-                            className="table__title table_head_custom"
+                            className="table__title table_head_custom text-center"
                             key={headCell.id}
-                            sortDirection={
-                              orderBy === headCell.id ? order : false
-                            }
                           >
-                            <TableSortLabel
-                              active={orderBy === headCell.id}
-                              direction={
-                                orderBy === headCell.id ? order : "asc"
-                              }
-                              onClick={() => handleRequestSort(headCell.id)}
-                            >
-                              {headCell.label}
-                              {orderBy === headCell.id ? (
-                                <Box component="span" sx={visuallyHidden}>
-                                  {order === "desc"
-                                    ? "sorted descending"
-                                    : "sorted ascending"}
-                                </Box>
-                              ) : null}
-                            </TableSortLabel>
+                             {headCell.label}
                           </TableCell>
                         ))}
                       </TableRow>
