@@ -99,7 +99,11 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             sx={{ width: 56, height: 56 }}
                         />
                         <div>
-                            <h4 className="card__title text-lg">{user?.name || 'Employee'}</h4>
+                            <h4 className="card__title text-lg">
+                                {user?.first_name || user?.last_name
+                                    ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
+                                    : (typeof user?.name === 'object' ? (user.name as any)?.name : user?.name) || 'User'}
+                            </h4>
                             <p className="text-gray-500 text-sm">
                                 {isCheckedIn && todayAttendanceProp?.checkin_time
                                     ? `Clocked in at ${todayAttendanceProp.checkin_time}`

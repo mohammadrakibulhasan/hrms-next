@@ -40,7 +40,11 @@ const HeaderUserProfile = ({
               />
             </div>
             <div className="user__content">
-              <h5>{typeof user?.name === 'object' ? ((user.name as any).name || 'User') : (user?.name || 'User')}</h5>
+              <h5>
+                {user?.first_name || user?.last_name
+                  ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
+                  : (typeof user?.name === 'object' ? (user.name as any)?.name : user?.name) || 'User'}
+              </h5>
               <span>online</span>
             </div>
           </div>
