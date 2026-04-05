@@ -15,6 +15,7 @@ import {
     isCasualCategoryName,
     approvedHalfDaySummary,
 } from "@/lib/leaveBalance";
+import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
 
 interface EmployeeQuickStatsProps {
     isCheckedInProp?: boolean;
@@ -24,6 +25,7 @@ interface EmployeeQuickStatsProps {
 
 const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAttendance }: EmployeeQuickStatsProps) => {
     const { user } = useAuth();
+    const isWeeklyHoliday = useCompanyWeeklyHoliday();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
     const [leaveStats, setLeaveStats] = useState<
         { category: string; used: number; total: number; remaining: number; halfDayDetail?: string }[]
@@ -144,33 +146,37 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                     ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                                     : (typeof user?.name === 'object' ? (user.name as any)?.name : user?.name) || 'User'}
                             </h4>
-                            <p className="text-gray-500 text-sm">
-                                {isCheckedIn && todayAttendanceProp?.checkin_time
-                                    ? `Clocked in at ${todayAttendanceProp.checkin_time}`
-                                    : "Welcome to your dashboard"}
+                            <p className="text-gray-500 dark:text-gray-400 text-sm">
+                                {isWeeklyHoliday
+                                    ? "Today is a company holiday (Friday/Saturday). No check-in required."
+                                    : isCheckedIn && todayAttendanceProp?.checkin_time
+                                      ? `Clocked in at ${todayAttendanceProp.checkin_time}`
+                                      : "Welcome to your dashboard"}
                             </p>
                         </div>
                     </div>
 
                     {/* Quick Actions */}
                     <div className="flex items-center gap-3">
-                        {!isCheckedIn ? (
-                            <button
-                                className="btn btn-primary btn-sm"
-                                onClick={() => handleMarkAttendance("clock_in")}
-                                disabled={attendanceLoading}
-                            >
-                                <i className="fa-light fa-clock mr-2"></i> Check In
-                            </button>
-                        ) : (
-                            <button
-                                className="btn btn-danger btn-sm"
-                                onClick={() => handleMarkAttendance("clock_out")}
-                                disabled={attendanceLoading}
-                            >
-                                <i className="fa-light fa-clock mr-2"></i> Check Out
-                            </button>
-                        )}
+                        {!isWeeklyHoliday ? (
+                            !isCheckedIn ? (
+                                <button
+                                    className="btn btn-primary btn-sm"
+                                    onClick={() => handleMarkAttendance("clock_in")}
+                                    disabled={attendanceLoading}
+                                >
+                                    <i className="fa-light fa-clock mr-2"></i> Check In
+                                </button>
+                            ) : (
+                                <button
+                                    className="btn btn-danger btn-sm"
+                                    onClick={() => handleMarkAttendance("clock_out")}
+                                    disabled={attendanceLoading}
+                                >
+                                    <i className="fa-light fa-clock mr-2"></i> Check Out
+                                </button>
+                            )
+                        ) : null}
 
                         <Link href="/my-profile" className="btn btn-outline-secondary btn-sm">
                             View Profile

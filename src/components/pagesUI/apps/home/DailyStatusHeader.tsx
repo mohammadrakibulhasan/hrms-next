@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { apiService } from "@/services/apiService";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
 
 interface DailyStatusHeaderProps {
     isCheckedIn?: boolean;
@@ -10,6 +10,7 @@ interface DailyStatusHeaderProps {
 
 const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderProps) => {
     const { user } = useAuth();
+    const isWeeklyHoliday = useCompanyWeeklyHoliday();
     const [statusMessage, setStatusMessage] = useState({
         title: "Welcome back!",
         subTitle: "Have a productive day.",
@@ -18,6 +19,9 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
 
     useEffect(() => {
         const setStatus = () => {
+            if (isWeeklyHoliday) {
+                return;
+            }
             if (isCheckedIn && attendanceData?.attendance) {
                 setStatusMessage({
                     title: "You are clocked in!",
@@ -48,7 +52,11 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
         if (user) {
             setStatus();
         }
-    }, [user, isCheckedIn, attendanceData]);
+    }, [user, isCheckedIn, attendanceData, isWeeklyHoliday]);
+
+    if (isWeeklyHoliday) {
+        return null;
+    }
 
     return (
         <div className="col-span-12 mb-6">
