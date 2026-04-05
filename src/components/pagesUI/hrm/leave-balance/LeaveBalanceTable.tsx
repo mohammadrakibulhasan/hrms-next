@@ -15,6 +15,7 @@ import Link from "next/link";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { ILeaveCategory } from "@/interface/table.interface";
+import { formatBalanceNumber, isCasualCategoryName, isHalfDayCategoryName } from "@/lib/leaveBalance";
 
 interface LeaveBalanceTableProps {
     data: any[];
@@ -76,7 +77,13 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                         {categories.map((cat) => (
                                             <TableCell key={cat.id} className="table__title" align="center">
                                                 {cat.name} <br />
-                                                <span className="text-xs font-normal text-black dark:text-white">(Used / Total)</span>
+                                                <span className="text-xs font-normal text-black dark:text-white">
+                                                    {isCasualCategoryName(cat.name)
+                                                        ? "(casual days used / pool — half-days at ½)"
+                                                        : isHalfDayCategoryName(cat.name)
+                                                          ? "(half-day sessions / max — 2 sessions = 1 casual day)"
+                                                          : "(Used / Total)"}
+                                                </span>
                                             </TableCell>
                                         ))}
                                     </TableRow>
@@ -107,15 +114,17 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                                     const used = balance?.used || 0;
                                                     const total = balance?.total || 0;
                                                     const percentage = total > 0 ? Math.min((used / total) * 100, 100) : 0;
+                                                    const usedStr = formatBalanceNumber(Number(used));
+                                                    const totalStr = formatBalanceNumber(Number(total));
 
                                                     return (
                                                         <TableCell key={cat.id} align="center">
                                                             <div className="w-[120px] mx-auto">
                                                                 <div className="flex justify-between text-xs mb-1">
                                                                     <span className={`font-semibold ${used > total ? 'text-red-500' : 'text-black dark:text-white'}`}>
-                                                                        {used}
+                                                                        {usedStr}
                                                                     </span>
-                                                                    <span className="text-black dark:text-white">/ {total}</span>
+                                                                    <span className="text-black dark:text-white">/ {totalStr}</span>
                                                                 </div>
                                                                 <LinearProgress
                                                                     variant="determinate"

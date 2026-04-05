@@ -16,7 +16,8 @@ import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
-import { IAdminLeave } from "@/interface/table.interface";
+import { IAdminLeave, IEmployeeLeave } from "@/interface/table.interface";
+import { formatLeaveDaysWithCasual } from "@/lib/leaveBalance";
 import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import Link from "next/link";
@@ -60,6 +61,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
       leaveDuration: formatLeaveDurationDhaka(item.start_date, item.end_date),
       days: item.total_days || item.days || 0,
+      daysDisplay: formatLeaveDaysWithCasual(item as IEmployeeLeave),
       avatar_url: item.employee?.avatar_url || item.avatar_url,
       adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
       status: item.status
@@ -107,7 +109,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
       "Leave Duration": row.leaveDuration,
-      "Days": row.days,
+      "Days": row.daysDisplay ?? row.days,
       "Reason": row.reason || "-",
       "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     }));
@@ -124,7 +126,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
       "Leave Duration": row.leaveDuration,
-      "Days": row.days,
+      "Days": row.daysDisplay ?? row.days,
       "Reason": row.reason || "-",
       "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     }));
@@ -146,7 +148,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       row.employeeName,
       row.leaveType,
       row.leaveDuration,
-      row.days,
+      row.daysDisplay ?? row.days,
       row.reason || "-",
       row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     ]);
@@ -263,7 +265,9 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
                               {row?.leaveDuration}
                             </TableCell>
                             <TableCell className="table__loan-created">
-                              {row?.days}
+                              <span className="whitespace-normal max-w-[140px] inline-block">
+                                {row?.daysDisplay ?? row?.days}
+                              </span>
                             </TableCell>
                             <TableCell className="table__loan-created">
                               {row?.reason}

@@ -270,7 +270,7 @@ export const employeeLeaveHeadCells: IHeadCell[] = [
     id: "total_days",
     numeric: false,
     disablePadding: false,
-    label: "Days",
+    label: "Days (casual eq.)",
   },
   {
     id: "reason",
@@ -834,7 +834,7 @@ export const adminLeaveHeadCells: IHeadCell[] = [
     id: "days",
     numeric: false,
     disablePadding: false,
-    label: "Days",
+    label: "Days (casual eq.)",
   },
   {
     id: "reason",

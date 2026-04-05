@@ -8,6 +8,13 @@ import Avatar from '@mui/material/Avatar';
 import avatarImg from '../../../../../public/assets/images/avatar/avatar.png'; // Fallback
 import LinearProgress from '@mui/material/LinearProgress';
 import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
+import {
+    usedDaysForLeaveCategory,
+    formatBalanceNumber,
+    isHalfDayCategoryName,
+    isCasualCategoryName,
+    approvedHalfDaySummary,
+} from "@/lib/leaveBalance";
 
 interface EmployeeQuickStatsProps {
     isCheckedInProp?: boolean;
@@ -18,7 +25,9 @@ interface EmployeeQuickStatsProps {
 const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAttendance }: EmployeeQuickStatsProps) => {
     const { user } = useAuth();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
-    const [leaveStats, setLeaveStats] = useState<{ category: string; used: number; total: number }[]>([]);
+    const [leaveStats, setLeaveStats] = useState<
+        { category: string; used: number; total: number; remaining: number; halfDayDetail?: string }[]
+    >([]);
     const [loadingStats, setLoadingStats] = useState(true);
 
     const fetchData = async () => {
@@ -33,18 +42,49 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
             const categories: ILeaveCategory[] = categoriesResponse?.success ? categoriesResponse.data : [];
             const leaveRequests: IEmployeeLeave[] = leaveDataResponse?.success ? leaveDataResponse.data.leave_requests : [];
 
-            // Calculate Leave Stats
-            const stats = categories.map(cat => {
-                const used = leaveRequests
-                    .filter(req => req.leave_category_id === cat.id && req.status === 'approved')
-                    .reduce((sum, req) => sum + Number(req.total_days), 0);
+            const approved = leaveRequests.filter((req) => req.status === "approved");
+            const halfDayYtd = approvedHalfDaySummary(approved);
 
-                return {
-                    category: cat.name,
-                    used,
-                    total: (cat as any).days_per_year || (cat as any).days || 0
-                };
-            });
+            const stats = categories
+                .filter((cat: ILeaveCategory) => !isHalfDayCategoryName(cat.name))
+                .map((cat: ILeaveCategory) => {
+                    const total = cat.days_per_year ?? 0;
+                    const apiUsed = cat.used_days;
+                    const apiRemaining = cat.remaining_days;
+
+                    let row: {
+                        category: string;
+                        used: number;
+                        total: number;
+                        remaining: number;
+                        halfDayDetail?: string;
+                    };
+
+                    if (apiUsed !== undefined && apiRemaining !== undefined) {
+                        row = {
+                            category: cat.name,
+                            used: apiUsed,
+                            total,
+                            remaining: apiRemaining,
+                        };
+                    } else {
+                        const used = usedDaysForLeaveCategory(approved, cat);
+                        row = {
+                            category: cat.name,
+                            used,
+                            total,
+                            remaining: Math.max(0, total - used),
+                        };
+                    }
+
+                    if (isCasualCategoryName(cat.name) && halfDayYtd.requestCount > 0) {
+                        const n = halfDayYtd.requestCount;
+                        const eq = formatBalanceNumber(halfDayYtd.casualEquivalentDays);
+                        row.halfDayDetail = `${n} half-day leave${n === 1 ? "" : "s"} this year → ${eq} casual day${halfDayYtd.casualEquivalentDays === 1 ? "" : "s"} from those`;
+                    }
+
+                    return row;
+                });
             setLeaveStats(stats);
 
         } catch (error) {
@@ -139,7 +179,10 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                 </div>
 
                 <div className="border-t pt-4">
-                    <h5 className="text-base font-semibold mb-3">Leave Balance</h5>
+                    <h5 className="text-base font-semibold mb-1">Leave Balance</h5>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                        Half-day leave shares your casual balance (each half-day = 0.5 casual day).
+                    </p>
                     {loadingStats ? (
                         <p className="text-sm text-gray-500">Loading leave data...</p>
                     ) : (
@@ -148,11 +191,13 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                 <div key={index} className="bg-gray-50 p-3 rounded-md">
                                     <div className="flex justify-between items-center mb-1">
                                         <span className="text-sm font-medium text-gray-700">{stat.category}</span>
-                                        <span className="text-xs font-semibold text-gray-500">{stat.used} / {stat.total} Days</span>
+                                        <span className="text-xs font-semibold text-gray-500">
+                                            {formatBalanceNumber(stat.used)} / {formatBalanceNumber(stat.total)} days
+                                        </span>
                                     </div>
                                     <LinearProgress
                                         variant="determinate"
-                                        value={Math.min((stat.used / stat.total) * 100, 100)}
+                                        value={stat.total > 0 ? Math.min((stat.used / stat.total) * 100, 100) : 0}
                                         sx={{
                                             height: 6,
                                             borderRadius: 3,
@@ -162,6 +207,11 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                             }
                                         }}
                                     />
+                                    {stat.halfDayDetail ? (
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-snug">
+                                            {stat.halfDayDetail}
+                                        </p>
+                                    ) : null}
                                 </div>
                             ))}
                             {leaveStats.length === 0 && (

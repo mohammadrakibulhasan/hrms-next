@@ -27,6 +27,7 @@ import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { formatLeaveDaysWithCasual } from "@/lib/leaveBalance";
 
 interface LeavesTableProps {
   data: IEmployeeLeave[];
@@ -140,7 +141,9 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                               {row?.end_date ? new Date(row.end_date).toLocaleDateString() : ""}
                             </TableCell>
                             <TableCell className="table__loan-created">
-                              {row?.total_days}
+                              <span className="whitespace-normal max-w-[140px] inline-block">
+                                {formatLeaveDaysWithCasual(row)}
+                              </span>
                             </TableCell>
                             <TableCell className="table__loan-created">
                               {row?.reason}

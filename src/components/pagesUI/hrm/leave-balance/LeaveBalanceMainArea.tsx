@@ -5,6 +5,7 @@ import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import LeaveBalanceTable from "./LeaveBalanceTable";
 import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
+import { usedDaysForLeaveCategory, isHalfDayCategoryName } from "@/lib/leaveBalance";
 
 const LeaveBalanceMainArea = () => {
     const [loading, setLoading] = useState(true);
@@ -34,18 +35,18 @@ const LeaveBalanceMainArea = () => {
                 const userLeaves = leaveRequests.filter((leave: IEmployeeLeave) => leave.user_id === user.id && leave.status === 'approved');
 
                 const balances = fetchedCategories.map((cat: ILeaveCategory) => {
-                    const used = userLeaves
-                        .filter((leave: IEmployeeLeave) => leave.leave_category_id === cat.id)
-                        .reduce((sum: number, leave: IEmployeeLeave) => sum + Number(leave.total_days), 0);
-
-                    const total = (cat as any).days_per_year || (cat as any).days || 0;
+                    const used = usedDaysForLeaveCategory(userLeaves, cat);
+                    let total = (cat as any).days_per_year || (cat as any).days || 0;
+                    if (isHalfDayCategoryName(cat.name)) {
+                        total = total * 2;
+                    }
 
                     return {
                         categoryId: cat.id,
                         categoryName: cat.name,
                         used,
                         total,
-                        remaining: total - used
+                        remaining: Math.max(0, total - used)
                     };
                 });
 

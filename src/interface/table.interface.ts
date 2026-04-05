@@ -85,6 +85,9 @@ export interface IEmployeeLeave {
     is_active: boolean;
   };
   employee?: any; // Keeping optional for backward compatibility if needed temporarily
+  /** From API: half day = 0.5 × total_days against casual pool */
+  casual_pool_equivalent_days?: number | null;
+  deducts_from_casual_leave?: boolean;
 }
 // Define an interface for the admin leave
 export interface IAdminLeave {
@@ -466,5 +469,12 @@ export interface ILeaveCategory {
   is_paid: boolean;
   requires_documentation: boolean;
   is_active: boolean;
+  /** From GET /user/leave-categories/available */
+  used_days?: number;
+  remaining_days?: number;
+  deducts_from_casual_leave?: boolean;
+  includes_half_day_leave?: boolean;
+  remaining_half_day_slots?: number;
+  casual_leave_configured?: boolean;
 }
 
