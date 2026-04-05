@@ -18,6 +18,8 @@ TestTabile.tsx
 # production
 /build
 
+/sql
+
 # misc
 .DS_Store
 *.pem

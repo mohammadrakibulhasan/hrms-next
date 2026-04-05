@@ -9,6 +9,7 @@ import DatePicker from "react-datepicker";
 import { adminLeaveStatePropsType } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
+import { datePickerDateFromBackend } from "@/lib/utils/calendarDate";
 
 interface AdminLeaveEditModalProps extends adminLeaveStatePropsType {
   refetch: () => void;
@@ -38,8 +39,14 @@ const AdminLeaveEditModal = ({
   // Sync editData with state
   useEffect(() => {
     if (editData) {
-      if (editData.start_date) setSelectStartDate(new Date(editData.start_date));
-      if (editData.end_date) setSelectEndDate(new Date(editData.end_date));
+      if (editData.start_date) {
+        const d = datePickerDateFromBackend(editData.start_date);
+        if (d) setSelectStartDate(d);
+      }
+      if (editData.end_date) {
+        const d = datePickerDateFromBackend(editData.end_date);
+        if (d) setSelectEndDate(d);
+      }
     }
   }, [editData]);
 

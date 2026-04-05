@@ -6,13 +6,15 @@ import EmployeeAttendanceTable from "./EmployeeAttendanceTable";
 import EmployeeAttendanceFilter from "./EmployeeAttendanceFilter";
 import { apiService } from "@/services/apiService";
 
+const getDefaultMyAttendanceFilters = () => {
+  const n = new Date();
+  return { month: String(n.getMonth() + 1), year: String(n.getFullYear()) };
+};
+
 const EmployeeAttendanceMainArea = () => {
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({
-    month: "",
-    year: ""
-  });
+  const [filters, setFilters] = useState(getDefaultMyAttendanceFilters);
 
   const fetchAttendanceData = useCallback(async (currentFilters = filters) => {
     setLoading(true);

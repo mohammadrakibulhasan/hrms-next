@@ -16,7 +16,7 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   return (
     <>
-      <div className="col-span-12 xl:col-span-8">
+      <div className="col-span-12 xl:col-span-7">
         <div className="card__wrapper h-full">
           <div className="employee__profile-single-box relative">
             <div className="card__title-wrap flex items-center justify-between mb-[15px]">

@@ -40,8 +40,8 @@ const UpdatePassportModal = ({ open, setOpen, data, employeeId, refetch }: Updat
       const payload = {
         passport: {
           ...formData,
-          issue_date: selectIssueDate ? selectIssueDate.toISOString().split('T')[0] : null,
-          expiry_date: selectExpiryDate ? selectExpiryDate.toISOString().split('T')[0] : null,
+          issue_date: selectIssueDate ? selectIssueDate.toLocaleDateString("en-CA") : null,
+          expiry_date: selectExpiryDate ? selectExpiryDate.toLocaleDateString("en-CA") : null,
         }
       };
       await apiService.put(`/tenant/users/${employeeId}`, payload);

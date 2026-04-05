@@ -23,7 +23,7 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
         <div className="card__wrapper">
           <div className="employee__wrapper text-center">
             <div className="employee__thumb mb-[15px] flex justify-center">
-              <Link href={`/hrm/employee-profile/${employee.id}`}>
+              {/* <Link href={`/hrm/employee-profile/${employee.id}`}> */}
                 <div className="w-[100px] h-[100px] rounded-full overflow-hidden border-2 border-primary">
                   <Image
                     src={getImageUrl(employee?.avatar_url) || "/assets/images/avatar/avatar.png"}
@@ -36,14 +36,14 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
                     }}
                   />
                 </div>
-              </Link>
+              {/* </Link> */}
             </div>
             <div className="employee__content">
               <div className="employee__meta mb-[15px]">
                 <h4 className="mb-2">
-                  <Link href={`/hrm/employee-profile/${employee.id}`}>
                     {employee.first_name && employee.last_name ? `${employee.first_name} ${employee.last_name}` : employee.name}
-                  </Link>
+                  {/* <Link href={`/hrm/employee-profile/${employee.id}`}>
+                  </Link> */}
                 </h4>
                 {/* <p>{employee.position || (employee.designation_id ? "Designation ID: " + employee.designation_id : "Employee")}</p> */}
                 <p>{employee.position || "Employee"}</p>
@@ -72,12 +72,12 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
                       <i className="fa-solid fa-pen mr-1"></i> Edit
                     </button>
                   )}
-                  <Link
+                  {/* <Link
                     className="btn btn-outline-primary"
                     href={`/hrm/employee-profile/${employee.id}`}
                   >
                     View
-                  </Link>
+                  </Link> */}
                 </div>
               </div>
             </div>

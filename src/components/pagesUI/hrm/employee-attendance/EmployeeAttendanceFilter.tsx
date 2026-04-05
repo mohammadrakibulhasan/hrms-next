@@ -1,16 +1,18 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { FormControl, MenuItem, Select, SelectChangeEvent } from "@mui/material";
 
 interface EmployeeAttendanceFilterProps {
     onFilterChange: (filters: { month: string; year: string }) => void;
 }
 
+const getCurrentMonthYear = () => {
+    const n = new Date();
+    return { month: String(n.getMonth() + 1), year: String(n.getFullYear()) };
+};
+
 const EmployeeAttendanceFilter = ({ onFilterChange }: EmployeeAttendanceFilterProps) => {
-    const [filters, setFilters] = useState({
-        month: "",
-        year: ""
-    });
+    const [filters, setFilters] = useState(getCurrentMonthYear);
 
     // Generate month options
     const months = [

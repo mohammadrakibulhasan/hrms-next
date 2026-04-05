@@ -180,7 +180,7 @@ const EmployeeFilter = ({ onFilterChange }: EmployeeFilterProps) => {
                 <FormControl sx={{ m: 1, minWidth: '100%' }}>
                   <Select
                     displayEmpty
-                    value={filters.status}
+                    value={filters.status || "active"}
                     onChange={(e) => handleSelectChange(e, "status")}
                     renderValue={(selected) => {
                       if (selected.length === 0) {

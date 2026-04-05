@@ -1,6 +1,6 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import EmployeeFilter from "./EmployeeFilter";
 
 import EmployeeSingleCard from "@/components/common/EmployeeSingleCard";
@@ -27,15 +27,7 @@ const EmployeeMainArea = () => {
 
   const canCreateEmployee = checkPermission('create users');
 
-  // Debounce logic for automatic reloading
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchEmployees();
-    }, 500); // 500ms delay
-
-    return () => clearTimeout(timer);
-  }, [filters]);
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     setLoading(true);
     try {
       // Build query params
@@ -58,7 +50,15 @@ const EmployeeMainArea = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
+
+  // Debounce logic for automatic reloading
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchEmployees();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [fetchEmployees]);
 
   const handleFilterChange = (newFilters: { name: string; id: string; designation: string; email: string; department: string; status: string }) => {
     setFilters(newFilters);

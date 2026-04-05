@@ -608,7 +608,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                       <DatePicker
                         id="date_of_join"
                         selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
                         dateFormat="yyyy-MM-dd"
                         className={`form-control ${errors.date_of_join ? "is-invalid" : ""}`}
                         placeholderText="Select Joining Date"
@@ -636,7 +636,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                       <DatePicker
                         id="birthday"
                         selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
                         dateFormat="yyyy-MM-dd"
                         className={`form-control ${errors.birthday ? "is-invalid" : ""}`}
                         placeholderText="Select DOB"
@@ -657,7 +657,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                       <DatePicker
                         id="marriage_anniversary"
                         selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date?.toISOString().split('T')[0] || "")}
+                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
                         dateFormat="yyyy-MM-dd"
                         className={`form-control ${errors.marriage_anniversary ? "is-invalid" : ""}`}
                         placeholderText="Select Anniversary"

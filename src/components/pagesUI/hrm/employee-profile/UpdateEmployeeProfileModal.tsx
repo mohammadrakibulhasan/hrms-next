@@ -119,15 +119,20 @@ const UpdateEmployeeProfileModal = ({
         }
       });
 
-      // Handle dates specifically
+      // Use local calendar date (not toISOString) so e.g. 3 Mar in IST is not sent as 2 Mar UTC.
+      const ymdLocal = (d: Date) => d.toLocaleDateString("en-CA");
+
       if (selectDateOfBirth) {
-        data.append('birthday', selectDateOfBirth.toISOString().split('T')[0]);
+        data.append("birthday", ymdLocal(selectDateOfBirth));
       }
       if (selectStartDate) {
-        data.append('date_of_join', selectStartDate.toISOString().split('T')[0]);
+        data.append("date_of_join", ymdLocal(selectStartDate));
       }
       if (selectAnniversaryDate) {
-        data.append('marriage_anniversary', selectAnniversaryDate.toISOString().split('T')[0]);
+        data.append("marriage_anniversary", ymdLocal(selectAnniversaryDate));
+      }
+      if (selectWorkAnniversary) {
+        data.append("work_anniversary", ymdLocal(selectWorkAnniversary));
       }
       if (imageFile) {
         data.append('avatar_url', imageFile);

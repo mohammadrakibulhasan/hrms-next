@@ -8,16 +8,21 @@ interface AttendanceFilterProps {
     onFilterChange: (filters: { month: string; year: string; department: string; email: string; day: string }) => void;
 }
 
+const getDefaultTeamAttendanceFilters = () => {
+    const n = new Date();
+    return {
+        month: String(n.getMonth() + 1),
+        year: String(n.getFullYear()),
+        department: "",
+        email: "",
+        day: String(n.getDate()),
+    };
+};
+
 const AttendanceFilter = ({ onFilterChange }: AttendanceFilterProps) => {
     const [departments, setDepartments] = useState<IDepartment[]>([]);
 
-    const [filters, setFilters] = useState({
-        month: "",
-        year: "",
-        department: "",
-        email: "",
-        day: ""
-    });
+    const [filters, setFilters] = useState(getDefaultTeamAttendanceFilters);
 
     // Generate month options
     const months = [

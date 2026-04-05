@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 interface CardProps {
   iconClass: string; // Font Awesome icon class
@@ -7,6 +8,8 @@ interface CardProps {
   description?: string; // Optional description
   percentageChange?: string; // Optional percentage change info
   isIncrease?: boolean; // Indicates if the change is positive or negative
+  /** When set, the whole card navigates here (e.g. deep-link into Team Leaves). */
+  href?: string;
 }
 
 const SummarySingleCard: React.FC<CardProps> = ({
@@ -16,9 +19,10 @@ const SummarySingleCard: React.FC<CardProps> = ({
   description,
   percentageChange,
   isIncrease,
+  href,
 }) => {
-  return (
-    <div className="card__wrapper">
+  const inner = (
+    <>
       <div className="flex items-center gap-[30px] maxSm:gap-5">
         <div className="card__icon">
           <span>
@@ -49,8 +53,27 @@ const SummarySingleCard: React.FC<CardProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
+
+  const cardClass =
+    "card__wrapper" +
+    (href
+      ? " transition-shadow hover:shadow-md focus-within:shadow-md ring-1 ring-transparent hover:ring-primary/40 rounded-xl"
+      : "");
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={`${cardClass} block text-inherit no-underline cursor-pointer`}
+      >
+        {inner}
+      </Link>
+    );
+  }
+
+  return <div className="card__wrapper">{inner}</div>;
 };
 
 export default SummarySingleCard;

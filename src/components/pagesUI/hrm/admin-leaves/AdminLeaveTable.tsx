@@ -32,6 +32,7 @@ import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
 import TableExportButtons from "@/components/common/TableExportButtons";
+import { formatLeaveDurationDhaka } from "@/lib/utils/calendarDate";
 
 interface AdminLeaveTableProps {
   data: any[];
@@ -57,7 +58,7 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
         : (item?.user?.name || item.employeeName || "N/A"),
       designation: item.employee?.designation?.name || item.designation || "N/A",
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
-      leaveDuration: `${item.start_date ? new Date(item.start_date).toLocaleDateString() : ""} - ${item.end_date ? new Date(item.end_date).toLocaleDateString() : ""}`,
+      leaveDuration: formatLeaveDurationDhaka(item.start_date, item.end_date),
       days: item.total_days || item.days || 0,
       avatar_url: item.employee?.avatar_url || item.avatar_url,
       adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",

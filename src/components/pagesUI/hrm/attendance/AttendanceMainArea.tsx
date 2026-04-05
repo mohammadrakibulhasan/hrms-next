@@ -7,16 +7,21 @@ import AttendanceFilter from "./AttendanceFilter";
 import { apiService } from "@/services/apiService";
 import { IAdminAttendance, IAttendanceSummary } from "@/interface/table.interface";
 
+const getDefaultAttendanceFilters = () => {
+  const n = new Date();
+  return {
+    month: String(n.getMonth() + 1),
+    year: String(n.getFullYear()),
+    department: "",
+    email: "",
+    day: String(n.getDate()),
+  };
+};
+
 const AttendanceMainArea = () => {
   const [summaryData, setSummaryData] = useState<IAttendanceSummary | null>(null);
   const [tableData, setTableData] = useState<IAdminAttendance[]>([]);
-  const [filters, setFilters] = useState({
-    month: "",
-    year: "",
-    department: "",
-    email: "",
-    day: ""
-  });
+  const [filters, setFilters] = useState(getDefaultAttendanceFilters);
 
 
   const fetchData = useCallback(async (currentFilters = filters) => {
@@ -130,10 +135,10 @@ const AttendanceMainArea = () => {
 
   return (
     <>
-      <div className="app__slide-wrapper">
+      <div className="app__slide-wrapper min-w-0">
         <Breadcrumb breadTitle="Attendance" subTitle="Home" />
         <AttendanceFilter onFilterChange={handleFilterChange} />
-        <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
+        <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <AttendanceSummary data={summaryData} />
           <AdminAttendanceTable data={tableData} />
         </div>

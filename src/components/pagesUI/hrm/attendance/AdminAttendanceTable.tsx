@@ -13,6 +13,7 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import Popover from "@mui/material/Popover";
 import Typography from "@mui/material/Typography";
+import { useTheme } from "@mui/material/styles";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import AttendanceTypeIcons from "./AttendanceTypeIcons";
@@ -34,6 +35,10 @@ interface AdminAttendanceTableProps {
 }
 
 const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
+  const theme = useTheme();
+  const stickyCellBg = theme.palette.background.paper;
+  const stickyBorder = `1px solid ${theme.palette.divider}`;
+
   const {
     order,
     orderBy,
@@ -138,10 +143,10 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
 
   return (
     <>
-      <div className="col-span-12">
-        <div className="card__wrapper">
+      <div className="col-span-12 min-w-0">
+        <div className="card__wrapper min-w-0">
           <AttendanceTypeIcons />
-          <div className="manaz-common-mat-list mat-list-without-checkbox w-full table__wrapper">
+          <div className="manaz-common-mat-list mat-list-without-checkbox w-full min-w-0 table__wrapper">
             <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
               <TableControls
                 rowsPerPage={rowsPerPage}
@@ -157,14 +162,34 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
             </div>
 
             <Box
-              className="table-search-box mb-[20px] multiple_tables dataTable no-footer table-responsive"
-              sx={{ width: "100%" }}
+              className="table-search-box mb-[20px] multiple_tables dataTable no-footer"
+              sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}
             >
-              <Paper sx={{ width: "100%", mb: 2 }}>
-                <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+              <Paper
+                sx={{
+                  width: "100%",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  mb: 2,
+                }}
+              >
+                <TableContainer
+                  component="div"
+                  className="mb-[20px] hover multiple_tables w-full admin-attendance-table-scroll"
+                  sx={{
+                    /* Fixed height: scrollbars stay here; grid + min-w-0 stops the page from growing horizontally. */
+                    height: "max(280px, min(720px, calc(100vh - 300px)))",
+                    width: "100%",
+                    minWidth: 0,
+                    overflow: "auto",
+                    WebkitOverflowScrolling: "touch",
+                    display: "block",
+                  }}
+                >
                   <Table
                     aria-labelledby="tableTitle"
                     className="whitespace-nowrap"
+                    sx={{ borderCollapse: "separate", borderSpacing: 0 }}
                   >
                     <TableHead>
                       <TableRow className="table__title">
@@ -172,6 +197,28 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                           <TableCell
                             className="table__title table_head_custom"
                             key={headCell.id}
+                            sx={{
+                              textAlign: headCell.id === "employee" ? "left" : "center",
+                              position: "sticky",
+                              top: 0,
+                              ...(headCell.id === "employee"
+                                ? {
+                                    left: 0,
+                                    zIndex: 4,
+                                    minWidth: 220,
+                                    maxWidth: 280,
+                                    backgroundColor: stickyCellBg,
+                                    borderRight: stickyBorder,
+                                    boxShadow: theme.palette.mode === "dark"
+                                      ? "4px 4px 14px rgba(0,0,0,0.45)"
+                                      : "4px 4px 12px rgba(0,0,0,0.08)",
+                                  }
+                                : {
+                                    zIndex: 3,
+                                    backgroundColor: stickyCellBg,
+                                    borderBottom: stickyBorder,
+                                  }),
+                            }}
                             sortDirection={
                               orderBy === headCell.id ? order : false
                             }
@@ -206,7 +253,23 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                             selected={selected.includes(index)}
                             onClick={() => handleClick(index)}
                           >
-                            <TableCell className="sorting_1">
+                            <TableCell
+                              className="sorting_1"
+                              sx={{
+                                position: "sticky",
+                                left: 0,
+                                zIndex: 2,
+                                minWidth: 220,
+                                maxWidth: 280,
+                                verticalAlign: "middle",
+                                backgroundColor: stickyCellBg,
+                                borderRight: stickyBorder,
+                                boxShadow:
+                                  theme.palette.mode === "dark"
+                                    ? "4px 0 14px rgba(0,0,0,0.35)"
+                                    : "4px 0 12px rgba(0,0,0,0.06)",
+                              }}
+                            >
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="me-2.5 avatar-img"

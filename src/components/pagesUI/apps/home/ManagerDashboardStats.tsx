@@ -111,7 +111,8 @@ const ManagerDashboardStats = () => {
             value: stats.onLeave,
             description: "Approved Leaves",
             isIncrease: true,
-            colorClass: "text-blue-500"
+            colorClass: "text-blue-500",
+            href: "/admin-leaves?onLeaveToday=1",
         }
     ];
 

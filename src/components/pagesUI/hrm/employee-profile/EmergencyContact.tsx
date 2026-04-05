@@ -34,7 +34,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
 
   return (
     <>
-      <div className="col-span-12 xl:col-span-4">
+      <div className="col-span-12 xl:col-span-5">
         <div className="card__wrapper h-full">
           <div className="employee__profile-single-box relative">
             <div className="card__title-wrap flex align-center justify-between mb-[10px]">
