@@ -49,6 +49,9 @@ export interface Role {
 export interface Department {
   id: number;
   name: string;
+  /** Department official start time (e.g. "09:00:00") for late check-in */
+  in_time?: string | null;
+  out_time?: string | null;
 }
 
 export interface UserInfo {

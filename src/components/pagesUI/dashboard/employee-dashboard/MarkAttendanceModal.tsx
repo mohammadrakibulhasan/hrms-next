@@ -4,13 +4,26 @@ import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import { statePropsType } from "@/interface/common.interface";
+import { useAuth } from "@/contexts/AuthContext";
+import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import { isCheckInLateVersusDepartment } from "@/lib/attendanceLateCheck";
+import LateCheckInModal from "@/components/common/LateCheckInModal";
+import {
+    buildAttendanceSessionsForDisplay,
+    formatAttendanceClock,
+    getOpenLog,
+    hasPriorCheckInToday,
+} from "@/lib/todayAttendance";
 
 interface IMarkAttendanceModalProps extends statePropsType {
     todayRecord?: any;
 }
 
 const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAttendanceModalProps) => {
+    const { user } = useAuth();
+    const isWeeklyHoliday = useCompanyWeeklyHoliday();
     const [loading, setLoading] = useState(false);
+    const [lateModalOpen, setLateModalOpen] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
 
     useEffect(() => {
@@ -22,29 +35,59 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
 
     const handleToggle = () => setOpen(!open);
 
-    const handleMarkAttendance = async (type: "clock_in" | "clock_out") => {
+    const handleMarkAttendance = async (type: "clock_in" | "clock_out", lateReason?: string) => {
         setLoading(true);
         try {
-            const payload = {
-                type: type,
-                date: currentTime.toLocaleDateString('en-CA'), // YYYY-MM-DD
-                time: currentTime.toLocaleTimeString('en-GB', { hour12: false }), // HH:mm:ss
+            const payload: Record<string, string> = {
+                type,
+                date: currentTime.toLocaleDateString("en-CA"),
+                time: currentTime.toLocaleTimeString("en-GB", { hour12: false }),
             };
+            if (type === "clock_in" && lateReason?.trim()) {
+                payload.late_reason = lateReason.trim();
+            }
 
             const response = await apiService.post("/user/punch", payload);
 
             if (response.success) {
-                toast.success(response?.message || `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
+                toast.success(
+                    response?.message ||
+                        `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                );
+                setLateModalOpen(false);
                 if (refetch) refetch();
                 setTimeout(() => setOpen(false), 500);
             } else {
-                toast.error(response?.message || `Failed to mark ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
+                toast.error(
+                    response?.message ||
+                        `Failed to mark ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                );
             }
         } catch (error: any) {
-            toast.error(error?.message || "An error occurred while marking attendance.");
+            const status = error?.response?.status;
+            const data = error?.response?.data;
+            if (status === 422 && data?.errors?.requires_late_reason) {
+                setLateModalOpen(true);
+                toast.error(data?.message || "Please provide a reason for late check-in.");
+            } else {
+                toast.error(error?.message || "An error occurred while marking attendance.");
+            }
         } finally {
             setLoading(false);
         }
+    };
+
+    const onClockInClick = () => {
+        const skipLateModal = hasPriorCheckInToday(todayRecord);
+        if (
+            !isWeeklyHoliday &&
+            !skipLateModal &&
+            isCheckInLateVersusDepartment(currentTime, user?.department?.in_time)
+        ) {
+            setLateModalOpen(true);
+            return;
+        }
+        void handleMarkAttendance("clock_in");
     };
 
     const formattedTime = currentTime.toLocaleTimeString('en-US', {
@@ -61,21 +104,13 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
         year: 'numeric'
     });
 
-    const lastLog = todayRecord?.logs && todayRecord.logs.length > 0 ? todayRecord.logs[todayRecord.logs.length - 1] : null;
-    const rawOutTime = todayRecord?.end_datetime || lastLog?.end_time;
-
-    const isClockedIn = todayRecord && todayRecord.start_datetime && !rawOutTime;
-    const isClockedOut = !!rawOutTime;
-
-    const inTimeDisplay = todayRecord?.start_datetime
-        ? new Date(todayRecord.start_datetime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-        : null;
-
-    const outTimeDisplay = rawOutTime
-        ? new Date(rawOutTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
-        : null;
+    const displaySessions = buildAttendanceSessionsForDisplay(todayRecord);
+    const openLog = getOpenLog(todayRecord?.logs);
+    const isClockedIn = !!(todayRecord?.start_datetime && openLog);
+    const hasAttendanceToday = !!todayRecord?.start_datetime;
 
     return (
+        <>
         <Dialog
             open={open}
             onClose={handleToggle}
@@ -128,23 +163,35 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                 <i className="fa-regular fa-clock text-gray-400 group-hover:text-primary transition-colors"></i>
                                 <span className="text-gray-600 font-medium">{formattedDate}</span>
                             </div>
-                            {inTimeDisplay && (
-                                <div className="text-sm text-success font-semibold px-3 py-1 bg-success/10 rounded-full mt-2">
-                                    Clocked In at: {inTimeDisplay}
+                            {displaySessions.length > 0 ? (
+                                <div className="w-full mt-3 space-y-2 max-h-40 overflow-y-auto text-left">
+                                    {displaySessions.map((log, idx) => (
+                                        <div
+                                            key={`${log.start_time}-${log.end_time ?? "open"}-${idx}`}
+                                            className="text-xs sm:text-sm rounded-lg border border-gray-100 bg-gray-50/80 px-3 py-2 text-gray-700"
+                                        >
+                                            <span className="font-semibold text-gray-800">Block {idx + 1}</span>
+                                            <span className="mx-1 text-gray-400">·</span>
+                                            <span className="text-success font-medium">In {formatAttendanceClock(log.start_time)}</span>
+                                            {log.end_time ? (
+                                                <>
+                                                    <span className="mx-1 text-gray-400">·</span>
+                                                    <span className="text-danger font-medium">Out {formatAttendanceClock(log.end_time)}</span>
+                                                </>
+                                            ) : (
+                                                <span className="ml-1 text-primary font-medium">(in progress)</span>
+                                            )}
+                                        </div>
+                                    ))}
                                 </div>
-                            )}
-                            {outTimeDisplay && (
-                                <div className="text-sm text-danger font-semibold px-3 py-1 bg-danger/10 rounded-full mt-1">
-                                    Clocked Out at: {outTimeDisplay}
-                                </div>
-                            )}
+                            ) : null}
                         </div>
 
                         {/* Actions */}
                         <div className="w-full">
-                            {!isClockedIn && !isClockedOut && (
+                            {!isClockedIn && !hasAttendanceToday && (
                                 <button
-                                    onClick={() => handleMarkAttendance("clock_in")}
+                                    onClick={onClockInClick}
                                     disabled={loading}
                                     className="group relative overflow-hidden flex flex-col items-center justify-center gap-2 p-5 rounded-2xl w-full transition-all active:scale-95 disabled:opacity-70"
                                     style={{
@@ -157,6 +204,25 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                         <i className="fa-solid fa-right-to-bracket text-xl font-bold"></i>
                                     </div>
                                     <span className="text-white font-bold tracking-wide text-lg">Clock In</span>
+                                </button>
+                            )}
+
+                            {!isClockedIn && hasAttendanceToday && (
+                                <button
+                                    onClick={onClockInClick}
+                                    disabled={loading}
+                                    className="group relative overflow-hidden flex flex-col items-center justify-center gap-2 p-5 rounded-2xl w-full transition-all active:scale-95 disabled:opacity-70"
+                                    style={{
+                                        background: "linear-gradient(45deg, #6C5FFC 0%, #8A80FF 100%)",
+                                        boxShadow: "0 10px 15px -3px rgba(108, 95, 252, 0.3)"
+                                    }}
+                                >
+                                    <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white mb-1 group-hover:scale-110 transition-transform">
+                                        <i className="fa-solid fa-right-to-bracket text-xl font-bold"></i>
+                                    </div>
+                                    <span className="text-white font-bold tracking-wide text-lg">Check In again</span>
+                                    <span className="text-white/90 text-xs font-medium px-2">Start another on-site block today</span>
                                 </button>
                             )}
 
@@ -178,10 +244,12 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                 </button>
                             )}
 
-                            {isClockedOut && (
-                                <div className="text-center p-4 bg-gray-100 rounded-2xl text-gray-500 font-medium">
+                            {!isClockedIn && hasAttendanceToday && (
+                                <div className="text-center p-3 bg-gray-100 rounded-xl text-gray-500 text-sm font-medium">
                                     <i className="fa-solid fa-circle-check text-success mr-2"></i>
-                                    Attendance completed for today
+                                    {displaySessions.length > 1
+                                        ? "You're between visits — clock in when you're back."
+                                        : "You're clocked out — check in again if you return today."}
                                 </div>
                             )}
                         </div>
@@ -195,6 +263,15 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                 </DialogContent>
             </div>
         </Dialog>
+
+        <LateCheckInModal
+            open={lateModalOpen}
+            onClose={() => !loading && setLateModalOpen(false)}
+            onConfirm={(reason) => void handleMarkAttendance("clock_in", reason)}
+            loading={loading}
+            departmentInTime={user?.department?.in_time}
+        />
+        </>
     );
 };
 

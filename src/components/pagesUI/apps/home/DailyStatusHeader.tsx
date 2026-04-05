@@ -2,6 +2,12 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import {
+    formatAttendanceClock,
+    getFirstCheckInOfDay,
+    getLastCompletedCheckout,
+    getOpenLog,
+} from "@/lib/todayAttendance";
 
 interface DailyStatusHeaderProps {
     isCheckedIn?: boolean;
@@ -23,12 +29,38 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
                 return;
             }
             if (isCheckedIn && attendanceData?.attendance) {
+                const openLog = getOpenLog(attendanceData.attendance.logs);
+                const sub = openLog
+                    ? `You clocked in at ${formatAttendanceClock(openLog.start_time)}`
+                    : attendanceData.checkin_time
+                      ? `You clocked in at ${attendanceData.checkin_time}`
+                      : "Have a productive day!";
                 setStatusMessage({
                     title: "You are clocked in!",
-                    subTitle: attendanceData.checkin_time 
-                        ? `You clocked in at ${attendanceData.checkin_time}`
-                        : "Have a productive day!",
+                    subTitle: sub,
                     colorClass: "text-green-600"
+                });
+                return;
+            }
+
+            if (!isCheckedIn && attendanceData?.attendance) {
+                const att = attendanceData.attendance;
+                const lastOut = getLastCompletedCheckout(att.logs);
+                const firstIn = getFirstCheckInOfDay(att);
+                const parts: string[] = [];
+                if (firstIn) {
+                    parts.push(`First in ${formatAttendanceClock(firstIn)}`);
+                }
+                if (lastOut) {
+                    parts.push(`Last out ${formatAttendanceClock(lastOut)}`);
+                }
+                setStatusMessage({
+                    title: "You're clocked out",
+                    subTitle:
+                        parts.length > 0
+                            ? parts.join(" · ")
+                            : "You can check in again when you return.",
+                    colorClass: "text-blue-600 dark:text-blue-400"
                 });
                 return;
             }

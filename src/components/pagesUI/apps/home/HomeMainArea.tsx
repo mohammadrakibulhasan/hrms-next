@@ -16,6 +16,7 @@ import AdminCharts from "./AdminCharts";
 import HRReminders from "./HRReminders";
 import { apiService } from "@/services/apiService";
 import { useAuth } from "@/contexts/AuthContext";
+import { isCheckedInFromDayRow } from "@/lib/todayAttendance";
 
 import ManagerDashboardStats from "./ManagerDashboardStats";
 
@@ -35,11 +36,7 @@ const HomeMainArea = () => {
       const todayRecord = data.find((record: any) => record.date === todayStr);
 
       setAttendanceData(todayRecord);
-      if (todayRecord?.attendance && !todayRecord?.attendance?.end_datetime) {
-        setIsCheckedIn(true);
-      } else {
-        setIsCheckedIn(false);
-      }
+      setIsCheckedIn(isCheckedInFromDayRow(todayRecord));
     } catch (error) {
       console.error("Failed to fetch attendance:", error);
     } finally {

@@ -16,6 +16,16 @@ import {
     approvedHalfDaySummary,
 } from "@/lib/leaveBalance";
 import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import { isCheckInLateVersusDepartment } from "@/lib/attendanceLateCheck";
+import LateCheckInModal from "@/components/common/LateCheckInModal";
+import {
+    formatAttendanceClock,
+    getFirstCheckInOfDay,
+    getLastCompletedCheckout,
+    getOpenLog,
+    hasPriorCheckInToday,
+    sortLogsByStart,
+} from "@/lib/todayAttendance";
 
 interface EmployeeQuickStatsProps {
     isCheckedInProp?: boolean;
@@ -31,6 +41,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
         { category: string; used: number; total: number; remaining: number; halfDayDetail?: string }[]
     >([]);
     const [loadingStats, setLoadingStats] = useState(true);
+    const [lateModalOpen, setLateModalOpen] = useState(false);
 
     const fetchData = async () => {
         try {
@@ -100,26 +111,46 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
         fetchData();
     }, []);
 
-    const handleMarkAttendance = async (type: "clock_in" | "clock_out") => {
+    const handleMarkAttendance = async (
+        type: "clock_in" | "clock_out",
+        lateReason?: string,
+    ) => {
         setAttendanceLoading(true);
         try {
-            const payload = {
-                type: type,
-                date: new Date().toLocaleDateString('en-CA'),
-                time: new Date().toLocaleTimeString('en-GB', { hour12: false }),
+            const now = new Date();
+            const payload: Record<string, string> = {
+                type,
+                date: now.toLocaleDateString("en-CA"),
+                time: now.toLocaleTimeString("en-GB", { hour12: false }),
             };
+            if (type === "clock_in" && lateReason?.trim()) {
+                payload.late_reason = lateReason.trim();
+            }
 
             const response = await apiService.post("/user/punch", payload);
 
             if (response.success) {
-                toast.success(response?.message || `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
-                // Refresh data to update button state
+                toast.success(
+                    response?.message ||
+                        `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                );
+                setLateModalOpen(false);
                 if (refetchAttendance) refetchAttendance();
             } else {
-                toast.error(response?.message || `Failed to mark ${type === "clock_in" ? "Clock In" : "Clock Out"}!`);
+                toast.error(
+                    response?.message ||
+                        `Failed to mark ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                );
             }
         } catch (error: any) {
-            toast.error(error?.message || "An error occurred while marking attendance.");
+            const status = error?.response?.status;
+            const data = error?.response?.data;
+            if (status === 422 && data?.errors?.requires_late_reason) {
+                setLateModalOpen(true);
+                toast.error(data?.message || "Please provide a reason for late check-in.");
+            } else {
+                toast.error(error?.message || "An error occurred while marking attendance.");
+            }
         } finally {
             setAttendanceLoading(false);
         }
@@ -127,6 +158,42 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
 
     const userImage = user?.avatar_url || avatarImg.src;
     const isCheckedIn = isCheckedInProp ?? false;
+    const dayAttendance = todayAttendanceProp?.attendance;
+
+    const onCheckInClick = () => {
+        const now = new Date();
+        const inTime = user?.department?.in_time;
+        const skipLateModal = hasPriorCheckInToday(dayAttendance);
+        if (!isWeeklyHoliday && !skipLateModal && isCheckInLateVersusDepartment(now, inTime)) {
+            setLateModalOpen(true);
+            return;
+        }
+        void handleMarkAttendance("clock_in");
+    };
+    const openLog = getOpenLog(dayAttendance?.logs);
+    const lastOutIso = getLastCompletedCheckout(dayAttendance?.logs);
+    const firstInIso = getFirstCheckInOfDay(dayAttendance);
+    const sortedLogs = sortLogsByStart(dayAttendance?.logs);
+
+    const attendanceSubtitle = (() => {
+        if (isWeeklyHoliday) {
+            return "Today is a company holiday (Friday/Saturday). No check-in required.";
+        }
+        if (isCheckedIn && openLog) {
+            return `Clocked in at ${formatAttendanceClock(openLog.start_time)}`;
+        }
+        if (dayAttendance && (firstInIso || lastOutIso)) {
+            const parts: string[] = [];
+            if (firstInIso) {
+                parts.push(`First in ${formatAttendanceClock(firstInIso)}`);
+            }
+            if (lastOutIso) {
+                parts.push(`Last out ${formatAttendanceClock(lastOutIso)}`);
+            }
+            return parts.join(" · ");
+        }
+        return "Welcome to your dashboard";
+    })();
 
     return (
         <div className="card__wrapper mb-6">
@@ -147,12 +214,13 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                     : (typeof user?.name === 'object' ? (user.name as any)?.name : user?.name) || 'User'}
                             </h4>
                             <p className="text-gray-500 dark:text-gray-400 text-sm">
-                                {isWeeklyHoliday
-                                    ? "Today is a company holiday (Friday/Saturday). No check-in required."
-                                    : isCheckedIn && todayAttendanceProp?.checkin_time
-                                      ? `Clocked in at ${todayAttendanceProp.checkin_time}`
-                                      : "Welcome to your dashboard"}
+                                {attendanceSubtitle}
                             </p>
+                            {!isWeeklyHoliday && sortedLogs.length > 1 ? (
+                                <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">
+                                    {sortedLogs.length} check-in blocks today — use Check In / Check Out for each visit.
+                                </p>
+                            ) : null}
                         </div>
                     </div>
 
@@ -162,10 +230,11 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             !isCheckedIn ? (
                                 <button
                                     className="btn btn-primary btn-sm"
-                                    onClick={() => handleMarkAttendance("clock_in")}
+                                    onClick={onCheckInClick}
                                     disabled={attendanceLoading}
                                 >
-                                    <i className="fa-light fa-clock mr-2"></i> Check In
+                                    <i className="fa-light fa-clock mr-2"></i>
+                                    {dayAttendance ? "Check In again" : "Check In"}
                                 </button>
                             ) : (
                                 <button
@@ -227,6 +296,14 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                     )}
                 </div>
             </div>
+
+            <LateCheckInModal
+                open={lateModalOpen}
+                onClose={() => !attendanceLoading && setLateModalOpen(false)}
+                onConfirm={(reason) => void handleMarkAttendance("clock_in", reason)}
+                loading={attendanceLoading}
+                departmentInTime={user?.department?.in_time}
+            />
         </div>
     );
 };
