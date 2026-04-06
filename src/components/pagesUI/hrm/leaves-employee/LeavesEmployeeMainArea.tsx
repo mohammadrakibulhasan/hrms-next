@@ -29,7 +29,7 @@ const LeavesEmployeeMainArea = () => {
 
   return (
     <>
-      <div className="app__slide-wrapper">
+      <div className="app__slide-wrapper min-w-0">
         <div className="breadcrumb__wrapper mb-[25px]">
           <nav>
             <ol className="breadcrumb flex items-center mb-0">
@@ -51,7 +51,7 @@ const LeavesEmployeeMainArea = () => {
             </button>
           </div>
         </div>
-        <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
+        <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <LeavesSummary data={summaryData} />
           <LeavesTable data={tableData} refetch={fetchData} />
         </div>

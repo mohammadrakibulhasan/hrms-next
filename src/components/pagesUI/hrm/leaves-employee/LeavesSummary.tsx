@@ -1,64 +1,57 @@
 import React from "react";
 import SummarySingleCard from "@/components/common/SummarySingleCard";
 
+type SummaryItem = {
+  iconClass: string;
+  title: string;
+  value: string | number;
+  valueSubline?: string;
+};
+
 const LeavesSummary = ({ data }: { data: any }) => {
   const pool = data?.casual_pool;
 
-  const summaryData = [
+  const summaryData: SummaryItem[] = [
     {
       iconClass: "fa-light fa-ban",
       title: "Total Leave",
-      value: data?.total_leave || 0,
-      description: "",
-      percentageChange: "",
-      isIncrease: true,
+      value: data?.total_leave ?? 0,
     },
     {
       iconClass: "fa-light fa-badge-check",
       title: "Approved",
-      value: data?.approved_leave || 0,
-      description: "",
-      percentageChange: "",
-      isIncrease: false,
+      value: data?.approved_leave ?? 0,
     },
     {
       iconClass: "fa-sharp fa-regular fa-user",
       title: "Rejected",
-      value: data?.rejected_leave || 0,
-      description: "",
-      percentageChange: "",
-      isIncrease: false,
+      value: data?.rejected_leave ?? 0,
     },
     {
       iconClass: "fa-sharp fa-regular fa-house-person-leave",
       title: "Pending",
-      value: data?.pending_leave || 0,
-      description: "",
-      percentageChange: "",
-      isIncrease: true,
+      value: data?.pending_leave ?? 0,
     },
-    ...(pool
-      ? [
-          {
-            iconClass: "fa-light fa-calendar-days",
-            title: "Casual pool used (YTD approved)",
-            value: `${pool.approved_total_casual_pool_days ?? 0} d (${pool.approved_full_casual_days ?? 0} full + ${pool.approved_half_day_casual_equivalent ?? 0} from half-days)`,
-            description: "",
-            percentageChange: "",
-            isIncrease: false,
-          },
-        ]
-      : []),
   ];
 
+  // if (pool) {
+  //   const total = pool.approved_total_casual_pool_days ?? 0;
+  //   const full = pool.approved_full_casual_days ?? 0;
+  //   const halfEq = pool.approved_half_day_casual_equivalent ?? 0;
+  //   summaryData.push({
+  //     iconClass: "fa-light fa-calendar-days",
+  //     title: "Casual pool",
+  //     value: `${total} d`,
+  //     valueSubline: `${full} full day(s) · ${halfEq} from half-days`,
+  //   });
+  // }
+
   return (
-    <>
+    <div className="col-span-12 mb-6 grid min-w-0 w-full grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3 xxxl:grid-cols-5 lg:mb-8">
       {summaryData.map((item, index) => (
-        <div className="col-span-12 sm:col-span-6 xxl:col-span-3 min-w-0" key={index}>
-          <SummarySingleCard {...item} />
-        </div>
+        <SummarySingleCard key={`${item.title}-${index}`} {...item} />
       ))}
-    </>
+    </div>
   );
 };
 

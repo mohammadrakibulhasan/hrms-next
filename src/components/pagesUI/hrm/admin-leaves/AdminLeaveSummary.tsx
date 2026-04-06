@@ -10,45 +10,31 @@ const AdminLeaveSummary: React.FC<AdminLeaveSummaryProps> = ({ data }) => {
     {
       iconClass: "fa-light fa-ban",
       title: "Total Leave",
-      value: data?.total_leave || "0",
-      description: "",
-      percentageChange: "",
-      isIncrease: true,
+      value: data?.total_leave ?? 0,
     },
     {
       iconClass: "fa-light fa-badge-check",
       title: "Approved",
-      value: data?.approved_leave || "0",
-      description: "",
-      percentageChange: "",
-      isIncrease: false,
+      value: data?.approved_leave ?? 0,
     },
     {
       iconClass: "fa-sharp fa-regular fa-user",
       title: "Rejected",
-      value: data?.rejected_leave || "0",
-      description: "",
-      percentageChange: "",
-      isIncrease: false,
+      value: data?.rejected_leave ?? 0,
     },
     {
       iconClass: "fa-sharp fa-regular fa-house-person-leave",
       title: "Pending",
-      value: data?.pending_leave || "0",
-      description: "",
-      percentageChange: "",
-      isIncrease: true,
+      value: data?.pending_leave ?? 0,
     },
   ];
 
   return (
-    <>
+    <div className="col-span-12 mb-6 grid min-w-0 w-full grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4 lg:mb-8">
       {leaveData.map((item, index) => (
-        <div className="col-span-12 sm:col-span-6 xxl:col-span-3" key={index}>
-          <SummarySingleCard {...item} />
-        </div>
+        <SummarySingleCard key={`${item.title}-${index}`} {...item} />
       ))}
-    </>
+    </div>
   );
 };
 

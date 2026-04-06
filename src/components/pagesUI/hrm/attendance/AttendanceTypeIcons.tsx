@@ -3,11 +3,11 @@ import React from "react";
 const AttendanceTypeIcons = () => {
   return (
     <>
-      <div className="grid grid-cols-12 justify-between gap-y-5 mb-[20px] items-end">
+      <div className="grid grid-cols-12 justify-between gap-y-4 mb-[20px] items-start">
         <div className="col-span-12">
-          <div className="flex items-center">
-            <h6 className="">Note:</h6>
-            <div className="attendant__info-wrapper">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+            <h6 className="mb-0 shrink-0">Note:</h6>
+            <div className="attendant__info-wrapper flex min-w-0 flex-1 flex-wrap items-center gap-y-2">
               <div className="attendant__info-icon">
                 <i className="fa fa-star text-primary"></i>
                 <span className="attachment__info-arrow">
@@ -42,6 +42,13 @@ const AttendanceTypeIcons = () => {
                   <i className="fa fa-arrow-right text-lightest"></i>
                 </span>
                 <h6 className="text-dark small">Late</h6>
+              </div>
+              <div className="attendant__info-icon">
+                <i className="fa fa-house-laptop text-info"></i>
+                <span className="attachment__info-arrow">
+                  <i className="fa fa-arrow-right text-lightest"></i>
+                </span>
+                <h6 className="text-dark small">WFH</h6>
               </div>
               <div className="attendant__info-icon">
                 <i className="fa fa-times text-danger"></i>

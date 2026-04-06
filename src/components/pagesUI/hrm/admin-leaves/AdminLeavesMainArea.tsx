@@ -57,7 +57,7 @@ const AdminLeavesMainArea = () => {
 
   return (
     <>
-      <div className="app__slide-wrapper">
+      <div className="app__slide-wrapper min-w-0">
         <div className="breadcrumb__wrapper mb-[25px]">
           <nav>
             <ol className="breadcrumb flex items-center mb-0">
@@ -79,7 +79,7 @@ const AdminLeavesMainArea = () => {
             </button>
           </div> */}
         </div>
-        <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
+        <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
           {onLeaveToday && !loading && filteredTableData.length > 0 && (
             <div className="col-span-12 mb-4">
               <div className="card__wrapper border border-primary/30 bg-primary/5">

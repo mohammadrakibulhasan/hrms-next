@@ -3,4 +3,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Team attendance: calendar above sticky table / overflow parents */
+.attendance-datepicker-popper {
+  z-index: 1400;
+}
+
   

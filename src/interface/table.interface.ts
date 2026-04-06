@@ -393,7 +393,12 @@ export interface IAdminAttendance {
 
 export interface IAttendanceSummary {
   total_employee: number;
+  /** Checked-in count (on-time + late); prefer total_checked_in when present */
   total_present: number;
+  total_present_on_time?: number;
+  total_late?: number;
+  total_checked_in?: number;
+  total_work_from_home?: number;
   total_half_day: number;
   total_leaves: number;
   total_employee_diff?: number;

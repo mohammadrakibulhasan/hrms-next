@@ -65,7 +65,7 @@ const sidebarData: SidebarCategory[] = [
         label: 'Leave Category',
         icon: 'icon-table-list', // Changed to a valid existing icon
         link: '/admin-leave-category',
-        permissions: ['manage leave categories'],
+        permissions: ['manage leave'],
       },
       {
         id: 7.5,

@@ -1,19 +1,23 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import AttendanceSummary from "./AttendanceSummary";
 import AdminAttendanceTable from "./AdminAttendanceTable";
-import AttendanceFilter from "./AttendanceFilter";
+import AttendanceFilter, { TeamAttendanceFilters } from "./AttendanceFilter";
+import AttendanceSummaryDetailModal, {
+  type AttendanceSummaryDetailKind,
+} from "./AttendanceSummaryDetailModal";
+import { buildAttendanceSummaryDetailRows } from "./attendanceSummaryDetailRows";
 import { apiService } from "@/services/apiService";
 import { IAdminAttendance, IAttendanceSummary } from "@/interface/table.interface";
 
-const getDefaultAttendanceFilters = () => {
+const getDefaultAttendanceFilters = (): TeamAttendanceFilters => {
   const n = new Date();
   return {
     month: String(n.getMonth() + 1),
     year: String(n.getFullYear()),
     department: "",
-    email: "",
+    search: "",
     day: String(n.getDate()),
   };
 };
@@ -22,6 +26,8 @@ const AttendanceMainArea = () => {
   const [summaryData, setSummaryData] = useState<IAttendanceSummary | null>(null);
   const [tableData, setTableData] = useState<IAdminAttendance[]>([]);
   const [filters, setFilters] = useState(getDefaultAttendanceFilters);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailKind, setDetailKind] = useState<AttendanceSummaryDetailKind | null>(null);
 
 
   const fetchData = useCallback(async (currentFilters = filters) => {
@@ -31,7 +37,7 @@ const AttendanceMainArea = () => {
       if (currentFilters.month) params.append('month', currentFilters.month);
       if (currentFilters.year) params.append('year', currentFilters.year);
       if (currentFilters.department) params.append('department_id', currentFilters.department);
-      if (currentFilters.email) params.append('email', currentFilters.email);
+      if (currentFilters.search.trim()) params.append('search', currentFilters.search.trim());
       if (currentFilters.day) params.append('day', currentFilters.day);
 
       const queryString = params.toString();
@@ -49,6 +55,9 @@ const AttendanceMainArea = () => {
           const employeeRow: any = {
             id: employee.user_id,
             name: employee.name,
+            employee_id: employee.employee_id ?? null,
+            email: employee.email ?? null,
+            department: employee.department ?? null,
             employeeImg: employee.avatar_url || "/assets/images/avatar/avatar.png", // Default image if not available
             avatar_url: employee.avatar_url,
           };
@@ -81,6 +90,9 @@ const AttendanceMainArea = () => {
               case "late":
                 displayStatus = "Late";
                 break;
+              case "work_from_home":
+                displayStatus = "WFH";
+                break;
               case "half_day":
                 displayStatus = "Half Day";
                 break;
@@ -103,8 +115,8 @@ const AttendanceMainArea = () => {
             if (att.date) {
                // Assuming att.date is a valid date string (e.g., YYYY-MM-DD or ISO)
                day = new Date(att.date).getDate();
-            } else if (filters.day) {
-               day = parseInt(filters.day);
+            } else if (currentFilters.day) {
+               day = parseInt(currentFilters.day, 10);
             }
 
             employeeRow[`date${day}`] = {
@@ -128,10 +140,44 @@ const AttendanceMainArea = () => {
     fetchData();
   }, [fetchData]);
 
-  const handleFilterChange = (newFilters: { month: string; year: string; department: string; email: string, day: string }) => {
+  const handleFilterChange = (newFilters: TeamAttendanceFilters) => {
     setFilters(newFilters);
     fetchData(newFilters);
   };
+
+  const selectedDay = useMemo(
+    () => parseInt(filters.day, 10) || new Date().getDate(),
+    [filters.day]
+  );
+
+  const detailDateLabel = useMemo(() => {
+    const d = parseInt(filters.day, 10);
+    const m = parseInt(filters.month, 10);
+    const y = parseInt(filters.year, 10);
+    if (!d || !m || !y) return "";
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(undefined, {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }, [filters.day, filters.month, filters.year]);
+
+  const detailRows = useMemo(() => {
+    if (!detailKind) return [];
+    return buildAttendanceSummaryDetailRows(tableData, selectedDay, detailKind);
+  }, [detailKind, tableData, selectedDay]);
+
+  const openDetail = useCallback((kind: AttendanceSummaryDetailKind) => {
+    setDetailKind(kind);
+    setDetailOpen(true);
+  }, []);
+
+  const closeDetail = useCallback(() => {
+    setDetailOpen(false);
+    setDetailKind(null);
+  }, []);
 
   return (
     <>
@@ -139,10 +185,17 @@ const AttendanceMainArea = () => {
         <Breadcrumb breadTitle="Attendance" subTitle="Home" />
         <AttendanceFilter onFilterChange={handleFilterChange} />
         <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
-          <AttendanceSummary data={summaryData} />
+          <AttendanceSummary data={summaryData} onOpenDetail={openDetail} />
           <AdminAttendanceTable data={tableData} />
         </div>
       </div>
+      <AttendanceSummaryDetailModal
+        open={detailOpen}
+        onClose={closeDetail}
+        kind={detailKind}
+        dateLabel={detailDateLabel}
+        rows={detailRows}
+      />
     </>
   );
 };

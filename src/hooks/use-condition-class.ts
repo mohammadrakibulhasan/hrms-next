@@ -10,6 +10,8 @@ export const useAttendanceHook = (tag: any) => {
       return "fa fa-star-half-alt text-info";
     case "Late":
       return "fa fa-exclamation-circle text-warning";
+    case "WFH":
+      return "fa fa-house-laptop text-info";
     case "Absent":
       return "fa fa-times text-danger";
     case "On Leave":

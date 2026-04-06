@@ -13,8 +13,8 @@ import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import Popover from "@mui/material/Popover";
 import Typography from "@mui/material/Typography";
-import { useTheme } from "@mui/material/styles";
 import { visuallyHidden } from "@mui/utils";
+import useGlobalContext from "@/hooks/use-context";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import AttendanceTypeIcons from "./AttendanceTypeIcons";
 import Image from "next/image";
@@ -34,10 +34,29 @@ interface AdminAttendanceTableProps {
   data: IAdminAttendance[];
 }
 
+/** Keeps day columns equal width so sticky header cells line up with body cells inside scroll container. */
+const DAY_COL_SX = {
+  width: 52,
+  minWidth: 52,
+  maxWidth: 52,
+  boxSizing: "border-box" as const,
+  textAlign: "center" as const,
+  px: 0.5,
+};
+
+/** Match Tailwind tokens in `layout/_table.scss` (.manaz-common-mat-list); MUI palette often stays "light" while the app uses `dark` class. */
+const TABLE_STICKY = {
+  light: { header: "#f8f9fd", body: "#ffffff", border: "rgba(206, 206, 206, 0.9)" },
+  dark: { header: "#374151", body: "#1f2937", border: "rgba(75, 85, 99, 0.6)" },
+} as const;
+
 const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
-  const theme = useTheme();
-  const stickyCellBg = theme.palette.background.paper;
-  const stickyBorder = `1px solid ${theme.palette.divider}`;
+  const { theme: appTheme } = useGlobalContext();
+  const isDarkUi = appTheme === "dark";
+  const stickyPalette = isDarkUi ? TABLE_STICKY.dark : TABLE_STICKY.light;
+  const stickyHeaderBg = stickyPalette.header;
+  const stickyBodyBg = stickyPalette.body;
+  const stickyBorder = `1px solid ${stickyPalette.border}`;
 
   const {
     order,
@@ -189,7 +208,12 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                   <Table
                     aria-labelledby="tableTitle"
                     className="whitespace-nowrap"
-                    sx={{ borderCollapse: "separate", borderSpacing: 0 }}
+                    sx={{
+                      borderCollapse: "separate",
+                      borderSpacing: 0,
+                      width: "max-content",
+                      tableLayout: "fixed",
+                    }}
                   >
                     <TableHead>
                       <TableRow className="table__title">
@@ -205,18 +229,20 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                                 ? {
                                     left: 0,
                                     zIndex: 4,
-                                    minWidth: 220,
-                                    maxWidth: 280,
-                                    backgroundColor: stickyCellBg,
+                                    width: 240,
+                                    minWidth: 240,
+                                    maxWidth: 240,
+                                    backgroundColor: stickyHeaderBg,
                                     borderRight: stickyBorder,
-                                    boxShadow: theme.palette.mode === "dark"
+                                    boxShadow: isDarkUi
                                       ? "4px 4px 14px rgba(0,0,0,0.45)"
                                       : "4px 4px 12px rgba(0,0,0,0.08)",
                                   }
                                 : {
                                     zIndex: 3,
-                                    backgroundColor: stickyCellBg,
+                                    backgroundColor: stickyHeaderBg,
                                     borderBottom: stickyBorder,
+                                    ...DAY_COL_SX,
                                   }),
                             }}
                             sortDirection={
@@ -259,15 +285,16 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                                 position: "sticky",
                                 left: 0,
                                 zIndex: 2,
-                                minWidth: 220,
-                                maxWidth: 280,
+                                width: 240,
+                                minWidth: 240,
+                                maxWidth: 240,
+                                boxSizing: "border-box",
                                 verticalAlign: "middle",
-                                backgroundColor: stickyCellBg,
+                                backgroundColor: stickyBodyBg,
                                 borderRight: stickyBorder,
-                                boxShadow:
-                                  theme.palette.mode === "dark"
-                                    ? "4px 0 14px rgba(0,0,0,0.35)"
-                                    : "4px 0 12px rgba(0,0,0,0.06)",
+                                boxShadow: isDarkUi
+                                  ? "4px 0 14px rgba(0,0,0,0.35)"
+                                  : "4px 0 12px rgba(0,0,0,0.06)",
                               }}
                             >
                               <span className="table-avatar flex justify-start items-center">
@@ -302,7 +329,13 @@ const AdminAttendanceTable = ({ data }: AdminAttendanceTableProps) => {
                               );
 
                               return (
-                                <TableCell key={dateKey}>
+                                <TableCell
+                                  key={dateKey}
+                                  sx={{
+                                    ...DAY_COL_SX,
+                                    backgroundColor: stickyBodyBg,
+                                  }}
+                                >
                                   <button
                                     onClick={(e) => {
                                         if (checkIn) {

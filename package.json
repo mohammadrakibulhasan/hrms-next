@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:clean": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true});\" && next dev",
     "clean": "rm -rf .next yarn.lock node_modules && yarn install",
     "build": "next build",
     "start": "next start",
