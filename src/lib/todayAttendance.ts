@@ -15,8 +15,20 @@ export function getOpenLog(logs: AttendanceLogLike[] | null | undefined): Attend
     return sortLogsByStart(logs).find((l) => !l.end_time);
 }
 
-export function isCheckedInFromDayRow(dayRow: { attendance?: { logs?: AttendanceLogLike[] } } | null | undefined): boolean {
-    return !!getOpenLog(dayRow?.attendance?.logs);
+export function isCheckedInFromDayRow(
+    dayRow: { attendance?: { logs?: AttendanceLogLike[]; start_datetime?: string | null } } | null | undefined,
+): boolean {
+    const open = getOpenLog(dayRow?.attendance?.logs);
+    if (open) {
+        return true;
+    }
+    const att = dayRow?.attendance;
+    const logs = att?.logs;
+    // Biometric / legacy rows may have start_datetime but no log segments; treat as still in for the day.
+    if (att?.start_datetime && (!logs || logs.length === 0)) {
+        return true;
+    }
+    return false;
 }
 
 export function formatAttendanceClock(iso: string | undefined | null): string {

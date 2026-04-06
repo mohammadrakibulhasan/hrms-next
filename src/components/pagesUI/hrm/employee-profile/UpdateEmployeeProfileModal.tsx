@@ -13,6 +13,8 @@ import { toast } from "sonner";
 import { employeestatePropsType } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
 import { getImageUrl } from "@/lib/utils/imageUrl";
+import { useAuth } from "@/contexts/AuthContext";
+import { isEmployeeProfilePrivilegedEditor } from "@/lib/employeeProfilePermissions";
 
 const UpdateEmployeeProfileModal = ({
   open,
@@ -34,6 +36,8 @@ const UpdateEmployeeProfileModal = ({
   const [selectAnniversaryDate, setSelectAnniversaryDate] = useState<Date | null>(null);
   const [selectWorkAnniversary, setSelectWorkAnniversary] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
+  const { user: authUser } = useAuth();
+  const canChangeDesignation = isEmployeeProfilePrivilegedEditor(authUser);
 
   // Transform API data to SelectBox format
   const departmentOptions = departments?.map(dept => ({
@@ -454,6 +458,7 @@ const UpdateEmployeeProfileModal = ({
                   control={control}
                   isRequired={false}
                   error={errors.designation_id as any}
+                  disabled={!canChangeDesignation}
                 />
               </div>
             </div>

@@ -19,10 +19,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { isCheckedInFromDayRow } from "@/lib/todayAttendance";
 
 import ManagerDashboardStats from "./ManagerDashboardStats";
+import DashboardLeavesOverview from "./DashboardLeavesOverview";
 
 const HomeMainArea = () => {
   const { user } = useAuth();
   const { checkPermission, hasAnyRole } = usePermission();
+  const showLeaveOverview = hasAnyRole([
+    "Super Admin",
+    "Tenant Admin",
+    "HR",
+    "Line Manager",
+    "Team Lead",
+  ]);
   const [attendanceData, setAttendanceData] = useState<any>(null);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
   const [loadingAttendance, setLoadingAttendance] = useState(true);
@@ -58,7 +66,7 @@ const HomeMainArea = () => {
     <>
       {/* -- App side area start -- */}
       <div className="app__slide-wrapper">
-        <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0">
+        <div className="grid grid-cols-12 gap-x-5 gap-y-6 maxXs:gap-x-0">
           {!isRestrictedUser ? (
             <>
               {/* Admin / HR Dashboard */}
@@ -68,18 +76,23 @@ const HomeMainArea = () => {
                     isCheckedIn={isCheckedIn}
                     attendanceData={attendanceData}
                   />
-                  <div className="col-span-12 xl:col-span-8">
+                  <div className="col-span-12 min-w-0 xl:col-span-7">
                     <EmployeeQuickStats
                       isCheckedInProp={isCheckedIn}
                       todayAttendanceProp={attendanceData}
                       refetchAttendance={fetchAttendance}
                     />
                   </div>
-                  <div className="col-span-12 xl:col-span-4">
+                  <div className="col-span-12 min-w-0 xl:col-span-5">
                     <QuickTeamAccess />
                   </div>
                 </>
               )}
+              {showLeaveOverview ? (
+                <div className="col-span-12 min-w-0">
+                  <DashboardLeavesOverview />
+                </div>
+              ) : null}
               <AdminStats />
               <ManagerDashboardStats />
               {!isManager && (
@@ -105,16 +118,21 @@ const HomeMainArea = () => {
                 isCheckedIn={isCheckedIn}
                 attendanceData={attendanceData}
               />
-              <div className="col-span-12 xl:col-span-8">
+              <div className="col-span-12 min-w-0 xl:col-span-7">
                 <EmployeeQuickStats
                   isCheckedInProp={isCheckedIn}
                   todayAttendanceProp={attendanceData}
                   refetchAttendance={fetchAttendance}
                 />
               </div>
-              <div className="col-span-12 xl:col-span-4">
+              <div className="col-span-12 min-w-0 xl:col-span-5">
                 <QuickTeamAccess />
               </div>
+              {showLeaveOverview ? (
+                <div className="col-span-12 min-w-0">
+                  <DashboardLeavesOverview />
+                </div>
+              ) : null}
               <div className="col-span-12">
                 <CalanderSection />
                 <AnnouncementTable />

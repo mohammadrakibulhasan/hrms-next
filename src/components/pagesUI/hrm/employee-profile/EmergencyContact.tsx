@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import UpdateEmergencyContactModal from "./UpdateEmergencyContactModal";
 import { IEmployee } from "@/interface";
 import Link from "next/link";
+import { useAuth } from "@/contexts/AuthContext";
+import { canEditEmployeeProfileFields } from "@/lib/employeeProfilePermissions";
 
 interface propsType {
   data: IEmployee | any;
@@ -12,6 +14,8 @@ interface propsType {
 
 const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
+  const { user: authUser } = useAuth();
+  const canEditProfile = canEditEmployeeProfileFields(authUser, employeeId ?? null);
 
   // Parse emergency contacts from array
   const emergencyContacts = Array.isArray(data?.emergencyContacts) ? data.emergencyContacts : [];
@@ -34,37 +38,47 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
 
   return (
     <>
-      <div className="col-span-12 xl:col-span-5">
-        <div className="card__wrapper h-full">
-          <div className="employee__profile-single-box relative">
-            <div className="card__title-wrap flex align-center justify-between mb-[10px]">
-              <h5 className="card__heading-title">Emergency Contact</h5>
-              <button
-                type="button"
-                className="edit-icon"
-                onClick={() => setModalOpen(true)}
-              >
-                <i className="fa-solid fa-pencil"></i>
-              </button>
+      <div className="col-span-12 min-w-0">
+        <div className="card__wrapper h-full min-w-0">
+          <div className="employee__profile-single-box relative min-w-0">
+            <div className="card__title-wrap flex items-start justify-between gap-3 mb-[10px]">
+              <h5 className="card__heading-title break-words pr-2">Emergency Contact</h5>
+              {canEditProfile ? (
+                <button
+                  type="button"
+                  className="edit-icon shrink-0"
+                  onClick={() => setModalOpen(true)}
+                  aria-label="Edit emergency contact"
+                >
+                  <i className="fa-solid fa-pencil"></i>
+                </button>
+              ) : null}
             </div>
-            <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
-              <div className="col-span-12 sm:col-span-6">
-                <div className="emergency-contact">
-                  <h6 className="card__sub-title mb-2.5">Primary Contact</h6>
-                  <ul className="personal-info">
+            <div className="flex flex-col gap-5 min-w-0">
+              <div className="min-w-0 w-full">
+                <div className="emergency-contact min-w-0 h-full">
+                  <h6 className="card__sub-title break-words">Primary Contact</h6>
+                  <ul className="personal-info m-0 list-none p-0 [&_li]:mb-0">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{primary.name && typeof primary.name === 'object' ? primary.name.name : (primary.name || "--")}</div>
+                      <div className="text break-words">
+                        {primary.name && typeof primary.name === 'object' ? primary.name.name : (primary.name || "--")}
+                      </div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{primary.relationship && typeof primary.relationship === 'object' ? primary.relationship.name : (primary.relationship || "--")}</div>
+                      <div className="text break-words">
+                        {primary.relationship && typeof primary.relationship === 'object' ? primary.relationship.name : (primary.relationship || "--")}
+                      </div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
                       <div className="text text-link-hover">
                         {primary.phone ? (
-                          <Link href={`tel:${primary.phone && typeof primary.phone !== 'object' ? primary.phone : ''}`}>
+                          <Link
+                            className="break-words"
+                            href={`tel:${primary.phone && typeof primary.phone !== 'object' ? primary.phone : ''}`}
+                          >
                             {primary.phone && typeof primary.phone !== 'object' ? primary.phone : 'Not available'}
                           </Link>
                         ) : (
@@ -76,7 +90,10 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                       <div className="title">Email:</div>
                       <div className="text text-link-hover">
                         {primary.email ? (
-                          <Link href={`mailto:${primary.email && typeof primary.email !== 'object' ? primary.email : ''}`}>
+                          <Link
+                            className="break-words"
+                            href={`mailto:${primary.email && typeof primary.email !== 'object' ? primary.email : ''}`}
+                          >
                             {primary.email && typeof primary.email !== 'object' ? primary.email : 'Not available'}
                           </Link>
                         ) : (
@@ -86,28 +103,34 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{primary.address && typeof primary.address === 'object' ? 'Not available' : (primary.address || "--")}</div>
+                      <div className="text break-words">
+                        {primary.address && typeof primary.address === 'object' ? 'Not available' : (primary.address || "--")}
+                      </div>
                     </li>
                   </ul>
                 </div>
               </div>
-              <div className="col-span-12 sm:col-span-6">
-                <div className="emergency-contact">
-                  <h6 className="card__sub-title mb-2.5">Secondary Contact</h6>
-                  <ul className="personal-info">
+              <div className="min-w-0 w-full">
+                <div className="emergency-contact min-w-0 h-full">
+                  <h6 className="card__sub-title break-words">Secondary Contact</h6>
+                  <ul className="personal-info m-0 list-none p-0 [&_li]:mb-0">
                     <li>
                       <div className="title">Name:</div>
-                      <div className="text">{secondary.name && typeof secondary.name === 'object' ? secondary.name.name : (secondary.name || "--")}</div>
+                      <div className="text break-words">
+                        {secondary.name && typeof secondary.name === 'object' ? secondary.name.name : (secondary.name || "--")}
+                      </div>
                     </li>
                     <li>
                       <div className="title">Relationship:</div>
-                      <div className="text">{secondary.relationship && typeof secondary.relationship === 'object' ? secondary.relationship.name : (secondary.relationship || "--")}</div>
+                      <div className="text break-words">
+                        {secondary.relationship && typeof secondary.relationship === 'object' ? secondary.relationship.name : (secondary.relationship || "--")}
+                      </div>
                     </li>
                     <li>
                       <div className="title">Phone:</div>
                       <div className="text text-link-hover">
                         {secondary.phone ? (
-                          <Link href={`tel:${secondary.phone}`}>
+                          <Link className="break-words" href={`tel:${secondary.phone}`}>
                             {secondary.phone}
                           </Link>
                         ) : (
@@ -119,7 +142,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                       <div className="title">Email:</div>
                       <div className="text text-link-hover">
                         {secondary.email ? (
-                          <Link href={`mailto:${secondary.email}`}>
+                          <Link className="break-words" href={`mailto:${secondary.email}`}>
                             {secondary.email}
                           </Link>
                         ) : (
@@ -129,7 +152,9 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
                     </li>
                     <li>
                       <div className="title">Address:</div>
-                      <div className="text">{secondary.address && typeof secondary.address === 'object' ? 'Not available' : (secondary.address || "--")}</div>
+                      <div className="text break-words">
+                        {secondary.address && typeof secondary.address === 'object' ? 'Not available' : (secondary.address || "--")}
+                      </div>
                     </li>
                   </ul>
                 </div>
@@ -139,7 +164,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
         </div>
       </div>
 
-      {modalOpen && (
+      {canEditProfile && modalOpen ? (
         <UpdateEmergencyContactModal
           open={modalOpen}
           setOpen={setModalOpen}
@@ -150,7 +175,7 @@ const EmergencyContact = ({ data, employeeId, refetch }: propsType) => {
           employeeId={employeeId}
           refetch={refetch}
         />
-      )}
+      ) : null}
     </>
   );
 };

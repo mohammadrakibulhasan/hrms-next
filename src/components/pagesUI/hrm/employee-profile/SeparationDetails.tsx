@@ -15,24 +15,26 @@ const SeparationDetails = ({ data }: propsType) => {
     // }
 
     return (
-        <div className="col-span-12 md:col-span-6 xl:col-span-4">
-            <div className="card__wrapper h-full">
-                <div className="card__title-wrap flex align-center justify-between mb-[15px]">
-                    <h5 className="card__heading-title">Separation Details</h5>
+        <div className="col-span-12 md:col-span-6 xl:col-span-4 min-w-0">
+            <div className="card__wrapper h-full min-w-0 overflow-hidden">
+                <div className="card__title-wrap flex items-start justify-between mb-[15px]">
+                    <h5 className="card__heading-title break-words">Separation Details</h5>
                 </div>
-                <div className="personal-info-wrapper">
-                    <ul className="personal-info">
-                        <li>
+                <div className="personal-info-wrapper profile-personal-details min-w-0">
+                    <ul className="personal-info space-y-3">
+                        <li className="min-w-0">
                             <div className="title">Date:</div>
-                            <div className="text">{data.separation_date ? new Date(data.separation_date).toLocaleDateString() : "N/A"}</div>
+                            <div className="text break-words">
+                                {data.separation_date ? new Date(data.separation_date).toLocaleDateString() : "N/A"}
+                            </div>
                         </li>
-                        <li>
+                        <li className="min-w-0">
                             <div className="title">Reason:</div>
-                            <div className="text">{data.separation_reason || "N/A"}</div>
+                            <div className="text break-words">{data.separation_reason || "N/A"}</div>
                         </li>
-                        <li>
+                        <li className="min-w-0">
                             <div className="title">Destination:</div>
-                            <div className="text">{data.separation_destination || "N/A"}</div>
+                            <div className="text break-words">{data.separation_destination || "N/A"}</div>
                         </li>
                     </ul>
                 </div>

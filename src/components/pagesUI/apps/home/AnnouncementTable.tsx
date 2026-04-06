@@ -1,6 +1,11 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -15,6 +20,9 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { IAnnouncement } from "@/interface/table.interface";
 import { apiService } from "@/services/apiService";
+import { truncateWords } from "@/lib/truncateWords";
+
+const DESCRIPTION_PREVIEW_WORDS = 100;
 
 const headCells = [
   {
@@ -31,9 +39,17 @@ const headCells = [
   },
 ];
 
+const cellWrapSx = {
+  whiteSpace: "normal" as const,
+  wordBreak: "break-word" as const,
+  overflowWrap: "anywhere" as const,
+  verticalAlign: "top" as const,
+};
+
 const AnnouncementTable = () => {
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [detailRow, setDetailRow] = useState<IAnnouncement | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -60,7 +76,6 @@ const AnnouncementTable = () => {
   const {
     order,
     orderBy,
-    selected,
     page,
     rowsPerPage,
     searchQuery,
@@ -68,7 +83,6 @@ const AnnouncementTable = () => {
     filteredRows,
 
     handleRequestSort,
-    handleClick,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
@@ -76,21 +90,28 @@ const AnnouncementTable = () => {
 
   return (
     <>
-      <div className="card__wrapper">
-        <h5 className="card__heading-title mb-[20px]">Announcement</h5>
-        <div className="manaz-common-mat-list w-full table__wrapper table-responsive">
+      <div className="card__wrapper min-w-0 overflow-hidden">
+        <h5 className="card__heading-title mb-1 break-words">Announcement</h5>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 break-words">
+          Descriptions show the first {DESCRIPTION_PREVIEW_WORDS} words. Click a row to read the full announcement.
+        </p>
+        <div className="manaz-common-mat-list w-full min-w-0 table__wrapper announcement-home-table">
           <TableControls
             rowsPerPage={rowsPerPage}
             searchQuery={searchQuery}
             handleChangeRowsPerPage={handleChangeRowsPerPage}
             handleSearchChange={handleSearchChange}
           />
-          <Box sx={{ width: "100%" }} className="table-responsive">
-            <Paper sx={{ width: "100%", mb: 2 }}>
-              <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+          <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden" }}>
+            <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2, overflow: "hidden" }}>
+              <TableContainer
+                className="table mb-[20px] hover multiple_tables w-full"
+                sx={{ overflowX: "hidden", maxWidth: "100%" }}
+              >
                 <Table
                   aria-labelledby="tableTitle"
-                  className="whitespace-nowrap"
+                  size="medium"
+                  sx={{ tableLayout: "fixed", width: "100%" }}
                 >
                   <TableHead>
                     <TableRow className="table__title">
@@ -101,6 +122,11 @@ const AnnouncementTable = () => {
                           sortDirection={
                             orderBy === headCell.id ? order : false
                           }
+                          sx={{
+                            ...cellWrapSx,
+                            width: headCell.id === "title" ? "28%" : "72%",
+                            fontWeight: 600,
+                          }}
                         >
                           <TableSortLabel
                             active={orderBy === headCell.id}
@@ -132,15 +158,33 @@ const AnnouncementTable = () => {
                     ) : paginatedRows.length > 0 ? (
                       paginatedRows.map((row, index) => (
                         <TableRow
-                          key={index}
-                          selected={selected.includes(index)}
-                          onClick={() => handleClick(index)}
+                          key={row?.id ?? index}
+                          hover
+                          onClick={() => setDetailRow(row)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setDetailRow(row);
+                            }
+                          }}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`View announcement: ${row?.title || "Untitled"}`}
+                          sx={{ cursor: "pointer" }}
                         >
-                          <TableCell className="table__designation">
-                            {row?.title}
+                          <TableCell
+                            className="table__designation"
+                            sx={{ ...cellWrapSx, width: "28%" }}
+                          >
+                            <span className="font-medium text-body dark:text-body-dark">
+                              {row?.title}
+                            </span>
                           </TableCell>
-                          <TableCell className="table__department">
-                            {row?.content}
+                          <TableCell
+                            className="table__department"
+                            sx={{ ...cellWrapSx, width: "72%" }}
+                          >
+                            {truncateWords(row?.content, DESCRIPTION_PREVIEW_WORDS)}
                           </TableCell>
                         </TableRow>
                       ))
@@ -156,7 +200,7 @@ const AnnouncementTable = () => {
               </TableContainer>
             </Paper>
           </Box>
-          <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
+          <Box className="table-search-box mt-[30px]" sx={{ p: 2, flexWrap: "wrap", gap: 2 }}>
             <Box>
               {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
                 page * rowsPerPage,
@@ -176,6 +220,33 @@ const AnnouncementTable = () => {
           </Box>
         </div>
       </div>
+
+      <Dialog
+        open={!!detailRow}
+        onClose={() => setDetailRow(null)}
+        fullWidth
+        maxWidth="md"
+        scroll="paper"
+        aria-labelledby="announcement-detail-title"
+      >
+        <DialogTitle id="announcement-detail-title" className="break-words pr-10">
+          {detailRow?.title || "Announcement"}
+        </DialogTitle>
+        <DialogContent dividers className="min-w-0">
+          <Box
+            component="div"
+            className="text-body dark:text-body-dark whitespace-pre-wrap break-words"
+            sx={{ typography: "body1", lineHeight: 1.6 }}
+          >
+            {detailRow?.content || "—"}
+          </Box>
+        </DialogContent>
+        <DialogActions className="px-4 pb-3">
+          <Button variant="contained" onClick={() => setDetailRow(null)} color="primary">
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 };

@@ -38,7 +38,14 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const isWeeklyHoliday = useCompanyWeeklyHoliday();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
     const [leaveStats, setLeaveStats] = useState<
-        { category: string; used: number; total: number; remaining: number; halfDayDetail?: string }[]
+        {
+            category: string;
+            used: number;
+            total: number;
+            remaining: number;
+            entitlementCap: number;
+            halfDayDetail?: string;
+        }[]
     >([]);
     const [loadingStats, setLoadingStats] = useState(true);
     const [lateModalOpen, setLateModalOpen] = useState(false);
@@ -61,7 +68,12 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
             const stats = categories
                 .filter((cat: ILeaveCategory) => !isHalfDayCategoryName(cat.name))
                 .map((cat: ILeaveCategory) => {
-                    const total = cat.days_per_year ?? 0;
+                    // API: days_per_year = this year's entitlement (pro rata); policy_days_per_year = admin max.
+                    const entitlementCap = cat.days_per_year ?? 0;
+                    const policyTotal =
+                        cat.policy_days_per_year !== undefined
+                            ? cat.policy_days_per_year
+                            : entitlementCap;
                     const apiUsed = cat.used_days;
                     const apiRemaining = cat.remaining_days;
 
@@ -70,6 +82,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         used: number;
                         total: number;
                         remaining: number;
+                        entitlementCap: number;
                         halfDayDetail?: string;
                     };
 
@@ -77,16 +90,18 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         row = {
                             category: cat.name,
                             used: apiUsed,
-                            total,
+                            total: policyTotal,
                             remaining: apiRemaining,
+                            entitlementCap,
                         };
                     } else {
                         const used = usedDaysForLeaveCategory(approved, cat);
                         row = {
                             category: cat.name,
                             used,
-                            total,
-                            remaining: Math.max(0, total - used),
+                            total: policyTotal,
+                            remaining: Math.max(0, entitlementCap - used),
+                            entitlementCap,
                         };
                     }
 
@@ -196,28 +211,28 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     })();
 
     return (
-        <div className="card__wrapper mb-6">
-            <div className="flex flex-col gap-6">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-
+        <div className="card__wrapper mb-6 min-w-0 overflow-hidden">
+            <div className="flex flex-col gap-6 min-w-0">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     {/* Profile Snapshot */}
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
                         <Avatar
                             src={userImage}
                             alt="Profile"
+                            className="shrink-0"
                             sx={{ width: 56, height: 56 }}
                         />
-                        <div>
-                            <h4 className="card__title text-lg">
+                        <div className="min-w-0 flex-1">
+                            <h4 className="card__title text-lg break-words">
                                 {user?.first_name || user?.last_name
                                     ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                                     : (typeof user?.name === 'object' ? (user.name as any)?.name : user?.name) || 'User'}
                             </h4>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm">
+                            <p className="text-gray-500 dark:text-gray-400 text-sm break-words leading-relaxed mt-0.5">
                                 {attendanceSubtitle}
                             </p>
                             {!isWeeklyHoliday && sortedLogs.length > 1 ? (
-                                <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">
+                                <p className="text-gray-400 dark:text-gray-500 text-xs mt-1 break-words leading-snug">
                                     {sortedLogs.length} check-in blocks today — use Check In / Check Out for each visit.
                                 </p>
                             ) : null}
@@ -225,65 +240,86 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                     </div>
 
                     {/* Quick Actions */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-stretch gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
                         {!isWeeklyHoliday ? (
                             !isCheckedIn ? (
                                 <button
-                                    className="btn btn-primary btn-sm"
+                                    type="button"
+                                    className="btn btn-primary btn-sm flex-1 min-w-[8rem] sm:flex-initial"
                                     onClick={onCheckInClick}
                                     disabled={attendanceLoading}
                                 >
-                                    <i className="fa-light fa-clock mr-2"></i>
+                                    <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden />
                                     {dayAttendance ? "Check In again" : "Check In"}
                                 </button>
                             ) : (
                                 <button
-                                    className="btn btn-danger btn-sm"
+                                    type="button"
+                                    className="btn btn-danger btn-sm flex-1 min-w-[8rem] sm:flex-initial"
                                     onClick={() => handleMarkAttendance("clock_out")}
                                     disabled={attendanceLoading}
                                 >
-                                    <i className="fa-light fa-clock mr-2"></i> Check Out
+                                    <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden /> Check Out
                                 </button>
                             )
                         ) : null}
 
-                        <Link href="/my-profile" className="btn btn-outline-secondary btn-sm">
+                        <Link
+                            href="/my-profile"
+                            className="btn btn-outline-secondary btn-sm flex-1 min-w-[8rem] sm:flex-initial text-center justify-center inline-flex items-center"
+                        >
                             View Profile
                         </Link>
                     </div>
                 </div>
 
-                <div className="border-t pt-4">
-                    <h5 className="text-base font-semibold mb-1">Leave Balance</h5>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                <div className="border-t border-gray-200 dark:border-border-dark pt-4 min-w-0">
+                    <h5 className="text-base font-semibold mb-1 break-words">Leave Balance</h5>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 break-words leading-relaxed">
                         Half-day leave shares your casual balance (each half-day = 0.5 casual day).
                     </p>
                     {loadingStats ? (
                         <p className="text-sm text-gray-500">Loading leave data...</p>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 min-w-0">
                             {leaveStats.map((stat, index) => (
-                                <div key={index} className="bg-gray-50 p-3 rounded-md">
-                                    <div className="flex justify-between items-center mb-1">
-                                        <span className="text-sm font-medium text-gray-700">{stat.category}</span>
-                                        <span className="text-xs font-semibold text-gray-500">
+                                <div
+                                    key={index}
+                                    className="bg-gray-50 dark:bg-black/20 p-3 rounded-lg min-w-0 border border-gray-100/80 dark:border-border-dark"
+                                >
+                                    <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-baseline mb-2 min-w-0">
+                                        <span className="text-sm font-medium text-gray-700 dark:text-gray-200 break-words min-w-0 flex-1 pr-2">
+                                            {stat.category}
+                                        </span>
+                                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">
                                             {formatBalanceNumber(stat.used)} / {formatBalanceNumber(stat.total)} days
                                         </span>
                                     </div>
                                     <LinearProgress
                                         variant="determinate"
-                                        value={stat.total > 0 ? Math.min((stat.used / stat.total) * 100, 100) : 0}
+                                        value={
+                                            stat.entitlementCap > 0
+                                                ? Math.min((stat.used / stat.entitlementCap) * 100, 100)
+                                                : 0
+                                        }
                                         sx={{
                                             height: 6,
                                             borderRadius: 3,
                                             backgroundColor: '#e0e0e0',
                                             '& .MuiLinearProgress-bar': {
-                                                backgroundColor: stat.used > stat.total ? '#ef4444' : '#3b82f6'
-                                            }
+                                                backgroundColor:
+                                                    stat.used > stat.entitlementCap ? '#ef4444' : '#3b82f6',
+                                            },
                                         }}
                                     />
+                                    {stat.entitlementCap < stat.total ? (
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 leading-snug break-words">
+                                            Pro rata this year: {formatBalanceNumber(stat.entitlementCap)} days usable
+                                            (policy {formatBalanceNumber(stat.total)} days/year after a full year).
+                                        </p>
+                                    ) : null}
                                     {stat.halfDayDetail ? (
-                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-snug">
+                                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 leading-snug break-words">
                                             {stat.halfDayDetail}
                                         </p>
                                     ) : null}

@@ -470,6 +470,8 @@ export interface ILeaveCategory {
   requires_documentation: boolean;
   is_active: boolean;
   /** From GET /user/leave-categories/available */
+  /** Full-year policy max from admin (denominator for "used / total" on dashboard). */
+  policy_days_per_year?: number;
   used_days?: number;
   remaining_days?: number;
   deducts_from_casual_leave?: boolean;

@@ -202,6 +202,16 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 
 
 
+// Home dashboard announcements: wrap text, no forced single-line cells
+.announcement-home-table {
+	.table__body td {
+		white-space: normal;
+		word-break: break-word;
+		overflow-wrap: anywhere;
+		vertical-align: top;
+	}
+}
+
 //responsive
 .table-responsive {
 	@apply overflow-x-auto;

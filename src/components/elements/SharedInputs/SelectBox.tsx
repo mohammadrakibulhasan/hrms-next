@@ -13,6 +13,7 @@ interface SelectBoxProps {
   className?: string;
   defaultValue?: string | number; // Default selected value
   rules?: any; // Validation rules
+  disabled?: boolean;
 }
 
 const SelectBox: React.FC<SelectBoxProps> = ({
@@ -25,6 +26,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
   className = "form-select",
   defaultValue = "", // Default to an empty string
   rules = {},
+  disabled = false,
 }) => {
   return (
     <div className="from__input-box select-wrapper">
@@ -48,6 +50,7 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                   {...field}
                   value={value}
                   displayEmpty
+                  disabled={disabled}
                   className={`${className} ${error ? "is-invalid" : ""}`}
                   MenuProps={{
                     disableScrollLock: true,

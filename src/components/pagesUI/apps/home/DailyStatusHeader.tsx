@@ -91,13 +91,15 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
     }
 
     return (
-        <div className="col-span-12 mb-6">
-            <div className="card__wrapper p-6 bg-white rounded-lg shadow-sm border-l-4 border-primary">
-                <div className="flex flex-col">
-                    <h2 className={`text-2xl font-bold mb-2 ${statusMessage.colorClass}`}>
+        <div className="col-span-12 mb-6 min-w-0">
+            <div className="card__wrapper p-4 sm:p-6 bg-white dark:bg-card-dark rounded-lg shadow-sm border-l-4 border-primary min-w-0 overflow-hidden">
+                <div className="flex flex-col gap-2 min-w-0">
+                    <h2
+                        className={`text-xl sm:text-2xl font-bold break-words leading-tight ${statusMessage.colorClass}`}
+                    >
                         {statusMessage.title}
                     </h2>
-                    <p className="text-gray-600 text-lg">
+                    <p className="text-gray-600 dark:text-gray-300 text-base sm:text-lg break-words leading-relaxed">
                         {statusMessage.subTitle}
                     </p>
                 </div>

@@ -13,6 +13,7 @@ import {
     formatAttendanceClock,
     getOpenLog,
     hasPriorCheckInToday,
+    isCheckedInFromDayRow,
 } from "@/lib/todayAttendance";
 
 interface IMarkAttendanceModalProps extends statePropsType {
@@ -106,7 +107,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
 
     const displaySessions = buildAttendanceSessionsForDisplay(todayRecord);
     const openLog = getOpenLog(todayRecord?.logs);
-    const isClockedIn = !!(todayRecord?.start_datetime && openLog);
+    const isClockedIn = isCheckedInFromDayRow({ attendance: todayRecord });
     const hasAttendanceToday = !!todayRecord?.start_datetime;
 
     return (
