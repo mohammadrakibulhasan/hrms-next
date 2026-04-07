@@ -84,8 +84,8 @@ module.exports = {
       // => @media (min-width: 576px) and (max-width: 576px) { ... }
     },
     fontFamily: {
-      body: ["'Roboto', sans-serif"],
-      heading: ["'Roboto', sans-serif"],
+      body: ["'DM Sans', sans-serif"],
+      heading: ["'DM Sans', sans-serif"],
       fontawesome: ["Font Awesome 6 Pro"],
       icomoon: ["icomoon"],
     },

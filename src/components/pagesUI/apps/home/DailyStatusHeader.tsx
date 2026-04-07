@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import { useNonWorkingDay } from "@/hooks/useNonWorkingDay";
 import {
     formatAttendanceClock,
     getFirstCheckInOfDay,
@@ -16,7 +16,7 @@ interface DailyStatusHeaderProps {
 
 const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderProps) => {
     const { user } = useAuth();
-    const isWeeklyHoliday = useCompanyWeeklyHoliday();
+    const { isNonWorkingDay, isWeekend, publicHolidayTitle, loadingHolidays } = useNonWorkingDay();
     const [statusMessage, setStatusMessage] = useState({
         title: "Welcome back!",
         subTitle: "Have a productive day.",
@@ -25,9 +25,35 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
 
     useEffect(() => {
         const setStatus = () => {
-            if (isWeeklyHoliday) {
+            if (!isNonWorkingDay && loadingHolidays && !isWeekend) {
                 return;
             }
+
+            if (isNonWorkingDay) {
+                if (publicHolidayTitle) {
+                    if (isWeekend) {
+                        setStatusMessage({
+                            title: "Weekend & holiday",
+                            subTitle: publicHolidayTitle,
+                            colorClass: "text-violet-600 dark:text-violet-400",
+                        });
+                    } else {
+                        setStatusMessage({
+                            title: "Holiday",
+                            subTitle: publicHolidayTitle,
+                            colorClass: "text-violet-600 dark:text-violet-400",
+                        });
+                    }
+                } else {
+                    setStatusMessage({
+                        title: "Weekend",
+                        subTitle: "No regular workday — check-in is not required today.",
+                        colorClass: "text-violet-600 dark:text-violet-400",
+                    });
+                }
+                return;
+            }
+
             if (isCheckedIn && attendanceData?.attendance) {
                 const openLog = getOpenLog(attendanceData.attendance.logs);
                 const sub = openLog
@@ -84,15 +110,17 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
         if (user) {
             setStatus();
         }
-    }, [user, isCheckedIn, attendanceData, isWeeklyHoliday]);
-
-    if (isWeeklyHoliday) {
-        return null;
-    }
+    }, [user, isCheckedIn, attendanceData, isNonWorkingDay, isWeekend, publicHolidayTitle, loadingHolidays]);
 
     return (
         <div className="col-span-12 mb-6 min-w-0">
-            <div className="card__wrapper p-4 sm:p-6 bg-white dark:bg-card-dark rounded-lg shadow-sm border-l-4 border-primary min-w-0 overflow-hidden">
+            <div
+                className={`card__wrapper p-4 sm:p-6 bg-white dark:bg-card-dark rounded-lg shadow-sm border-l-4 min-w-0 overflow-hidden ${
+                    isNonWorkingDay
+                        ? "border-violet-500 dark:border-violet-500/80"
+                        : "border-primary"
+                }`}
+            >
                 <div className="flex flex-col gap-2 min-w-0">
                     <h2
                         className={`text-xl sm:text-2xl font-bold break-words leading-tight ${statusMessage.colorClass}`}

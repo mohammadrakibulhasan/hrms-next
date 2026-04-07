@@ -28,7 +28,7 @@ const WorkingHourYearChart = () => {
             height: 320,
             stacked: true,
             foreColor: '#7A7A7A',
-            fontFamily: "'Roboto', sans-serif",
+            fontFamily: "'DM Sans', sans-serif",
             toolbar: {
                 show: true
             }

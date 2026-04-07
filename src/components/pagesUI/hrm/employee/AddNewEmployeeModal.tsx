@@ -782,7 +782,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                         <InputField label="Degree" id={`educations.${index}.degree`} type="text" register={register(`educations.${index}.degree` as any, { required: "Required" })} error={errors?.educations?.[index]?.degree as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
-                        <InputField label="Start Year" id={`educations.${index}.start_year`} type="text" register={register(`educations.${index}.start_year` as any, { required: "Required" })} error={errors?.educations?.[index]?.start_year as any} />
+                        <InputField label="Start Year" id={`educations.${index}.start_year`} type="text" register={register(`educations.${index}.start_year` as any)} error={errors?.educations?.[index]?.start_year as any} required={false} />
                       </div>
                       <div className="col-span-12 md:col-span-6">
                         <InputField label="End Year" id={`educations.${index}.end_year`} type="text" register={register(`educations.${index}.end_year` as any)} error={errors?.educations?.[index]?.end_year as any} required={false} />

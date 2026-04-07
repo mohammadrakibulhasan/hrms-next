@@ -39,7 +39,16 @@ const LateCheckInModal = ({
     onConfirm(t);
   };
 
+  /** No integrated MUI label — avoids label-on-border; generous inner padding */
   const fieldSx = {
+    "& .MuiOutlinedInput-root": {
+      paddingTop: "4px",
+      paddingBottom: "4px",
+    },
+    "& .MuiOutlinedInput-input": {
+      padding: "14px 16px !important",
+      boxSizing: "border-box",
+    },
     "html.dark & .MuiOutlinedInput-root": {
       color: "#e5e7eb",
       backgroundColor: "rgba(15, 23, 42, 0.45)",
@@ -52,12 +61,6 @@ const LateCheckInModal = ({
     },
     "html.dark & .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": {
       borderColor: "#a78bfa",
-    },
-    "html.dark & .MuiInputLabel-root": {
-      color: "#94a3b8",
-    },
-    "html.dark & .MuiInputLabel-root.Mui-focused": {
-      color: "#c4b5fd",
     },
     "html.dark & .MuiOutlinedInput-input::placeholder": {
       color: "#94a3b8",
@@ -78,40 +81,58 @@ const LateCheckInModal = ({
         },
       }}
     >
-      <DialogTitle className="flex justify-between items-center pr-2 text-gray-900 dark:text-slate-100 border-b border-gray-100 dark:border-slate-700">
-        <span>Late check-in</span>
+      <DialogTitle className="flex justify-between items-center gap-3 !px-6 !pb-4 !pt-5 text-gray-900 dark:text-slate-100 border-b border-gray-100 dark:border-slate-700">
+        <span className="text-lg font-semibold tracking-tight">Late check-in</span>
         <IconButton
           onClick={onClose}
           disabled={loading}
           size="small"
           aria-label="Close"
-          className="text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="text-gray-600 dark:text-slate-300 dark:hover:bg-slate-800 shrink-0"
         >
           <i className="fa-solid fa-xmark" />
         </IconButton>
       </DialogTitle>
-      <DialogContent className="flex flex-col gap-3 pt-4">
-        <p className="text-sm text-gray-600 dark:text-slate-300">
+      <DialogContent className="flex flex-col !px-6 !pb-2 !pt-8 sm:!pt-9">
+        <p className="text-sm leading-[1.65] text-gray-600 dark:text-slate-300 m-0 mb-8 max-w-prose">
           You are checking in after your department start time (
           <strong className="text-gray-900 dark:text-white">
             {formatDepartmentStartLabel(departmentInTime ?? null)}
           </strong>
           ). Please give a short reason for HR.
         </p>
-        <TextField
-          label="Reason"
-          multiline
-          minRows={3}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          disabled={loading}
-          required
-          fullWidth
-          placeholder="e.g. Traffic, medical appointment…"
-          sx={fieldSx}
-        />
+        <div className="flex flex-col gap-2.5">
+          <label
+            id="late-checkin-reason-label"
+            htmlFor="late-checkin-reason"
+            className="text-sm font-medium text-gray-800 dark:text-slate-200"
+          >
+            Reason <span className="text-red-500 dark:text-red-400">*</span>
+          </label>
+          <TextField
+            id="late-checkin-reason"
+            name="late_checkin_reason"
+            multiline
+            minRows={4}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            disabled={loading}
+            required
+            fullWidth
+            placeholder="e.g. Traffic, medical appointment…"
+            variant="outlined"
+            hiddenLabel
+            sx={fieldSx}
+            slotProps={{
+              htmlInput: {
+                "aria-labelledby": "late-checkin-reason-label",
+                "aria-required": true,
+              },
+            }}
+          />
+        </div>
       </DialogContent>
-      <DialogActions className="px-6 pb-4 pt-2 gap-2 border-t border-gray-100 dark:border-slate-700">
+      <DialogActions className="!px-6 !pb-5 !pt-5 gap-2 border-t border-gray-100 dark:border-slate-700">
         <Button
           onClick={onClose}
           disabled={loading}

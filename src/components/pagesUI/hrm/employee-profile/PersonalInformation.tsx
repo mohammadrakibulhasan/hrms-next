@@ -7,6 +7,7 @@ import { IEmployee } from "@/interface";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import { useAuth } from "@/contexts/AuthContext";
 import { canEditEmployeeProfileFields } from "@/lib/employeeProfilePermissions";
+import { getWorkAnniversaryLines } from "@/lib/workAnniversary";
 
 interface propsType {
   data: IEmployee | any;
@@ -25,6 +26,30 @@ function lengthOfService(dateOfJoin?: string | null) {
     months += 12;
   }
   return `${years} Years, ${months} Months`;
+}
+
+/** If the string looks like a web URL, return a safe http(s) href; otherwise null */
+function toExternalHref(raw: string): string | null {
+  const s = raw.trim();
+  if (!s) return null;
+  if (/\s/.test(s)) return null;
+
+  try {
+    if (/^https?:\/\//i.test(s)) {
+      const u = new URL(s);
+      if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+      return u.href;
+    }
+
+    // Bare domains: youtube.com, www.youtube.com, sub.site.co.uk/path — not INTJ, etc.
+    const href = `https://${s}`;
+    const u = new URL(href);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+    if (!u.hostname.includes(".")) return null;
+    return u.href;
+  } catch {
+    return null;
+  }
 }
 
 const fieldShell =
@@ -71,6 +96,12 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
     data?.department && typeof data.department === "object"
       ? data.department.name || data.department.label || "Not available"
       : data?.department || "Not available";
+
+  const personalityText =
+    data?.personality_type && typeof data.personality_type !== "object"
+      ? String(data.personality_type).trim()
+      : "";
+  const personalityHref = personalityText ? toExternalHref(personalityText) : null;
 
   const detailNodes = [
     <DetailField key="phone" label="Phone">
@@ -234,15 +265,24 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-label dark:text-label-dark">
                         Work anniversary
                       </p>
-                      <p className="text-sm font-medium text-body dark:text-body-dark">
-                        {data?.work_anniversary
-                          ? new Date(data.work_anniversary).toLocaleDateString("en-US", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            })
-                          : "—"}
-                      </p>
+                      <div className="text-sm font-medium leading-snug text-body dark:text-body-dark">
+                        {(() => {
+                          const lines = getWorkAnniversaryLines(data?.date_of_join);
+                          if (!lines) {
+                            return <span className="text-body/70 dark:text-body-dark/70">—</span>;
+                          }
+                          return (
+                            <>
+                              <span className="block">{lines.primary}</span>
+                              {lines.secondary ? (
+                                <span className="mt-1 block text-xs font-normal leading-snug text-body/90 dark:text-body-dark/90">
+                                  {lines.secondary}
+                                </span>
+                              ) : null}
+                            </>
+                          );
+                        })()}
+                      </div>
                     </div>
                     <div className="rounded-xl border border-primary/20 bg-primary/[0.06] px-3 py-2.5 text-start dark:border-primary-dark/25 dark:bg-primary-dark/10">
                       <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-primary dark:text-primary-dark">
@@ -257,8 +297,24 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                   <div className="flex justify-center lg:justify-start">
                     <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-info/20 bg-info-light/90 px-3.5 py-1.5 text-xs font-medium text-info dark:border-primary-dark/30 dark:bg-primary-dark/15 dark:text-primary-dark">
                       <i className="fa-regular fa-user shrink-0 opacity-80" aria-hidden />
-                      <span className="text-start">
-                        Personality: {data?.personality_type ? data.personality_type : "No result"}
+                      <span className="text-start [overflow-wrap:anywhere]">
+                        Personality:{" "}
+                        {personalityText ? (
+                          personalityHref ? (
+                            <a
+                              href={personalityHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary underline-offset-2 hover:underline dark:text-primary-dark"
+                            >
+                              {personalityText}
+                            </a>
+                          ) : (
+                            personalityText
+                          )
+                        ) : (
+                          "No result"
+                        )}
                       </span>
                     </span>
                   </div>

@@ -49,7 +49,7 @@ const PieGradientDonut = () => {
                     labels: {
                         colors: '#7A7A7A',
                         fontSize: '12px',
-                        fontFamily: "'Roboto', sans-serif",
+                        fontFamily: "'DM Sans', sans-serif",
                     },
                 }
             }

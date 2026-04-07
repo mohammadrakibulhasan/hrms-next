@@ -71,6 +71,28 @@ const UpdateEmployeeProfileModal = ({
       }
     });
 
+  // Sync form when profile data loads or modal opens (defaultValues only apply on first mount)
+  React.useEffect(() => {
+    if (!open || !data) return;
+    reset({
+      first_name: data?.first_name || "",
+      last_name: data?.last_name || "",
+      employee_id: data?.employee_id || "",
+      phone: data?.phone || "",
+      email: data?.email || "",
+      address: data?.address || "",
+      gender: data?.gender || "",
+      department_id: data?.department_id || "",
+      designation_id: data?.designation_id || "",
+      official_email: data?.official_email || "",
+      personal_email: data?.personal_email || "",
+      phone_alternate: data?.phone_alternate || "",
+      marital_status: data?.marital_status || "",
+      personality_type: data?.personality_type || "",
+      blood_group: data?.blood_group || "",
+    });
+  }, [open, data?.updated_at, reset]);
+
   const handleToggle = () => setOpen(!open);
 
   // Initialize date pickers with user data

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import { statePropsType } from "@/interface/common.interface";
 import { useAuth } from "@/contexts/AuthContext";
-import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import { useNonWorkingDay } from "@/hooks/useNonWorkingDay";
 import { isCheckInLateVersusDepartment } from "@/lib/attendanceLateCheck";
 import LateCheckInModal from "@/components/common/LateCheckInModal";
 import {
@@ -22,7 +22,7 @@ interface IMarkAttendanceModalProps extends statePropsType {
 
 const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAttendanceModalProps) => {
     const { user } = useAuth();
-    const isWeeklyHoliday = useCompanyWeeklyHoliday();
+    const { isNonWorkingDay, isWeekend, publicHolidayTitle } = useNonWorkingDay();
     const [loading, setLoading] = useState(false);
     const [lateModalOpen, setLateModalOpen] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
@@ -81,7 +81,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
     const onClockInClick = () => {
         const skipLateModal = hasPriorCheckInToday(todayRecord);
         if (
-            !isWeeklyHoliday &&
+            !isNonWorkingDay &&
             !skipLateModal &&
             isCheckInLateVersusDepartment(currentTime, user?.department?.in_time)
         ) {
@@ -190,7 +190,25 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
 
                         {/* Actions */}
                         <div className="w-full">
-                            {!isClockedIn && !hasAttendanceToday && (
+                            {isNonWorkingDay && !isClockedIn && (
+                                <div className="rounded-2xl border border-violet-200 bg-violet-50/90 px-4 py-5 text-center text-sm text-violet-900 dark:border-violet-500/40 dark:bg-violet-950/40 dark:text-violet-100">
+                                    <i className="fa-regular fa-calendar-xmark mb-2 text-lg opacity-80" aria-hidden />
+                                    <p className="font-semibold mb-1">
+                                        {publicHolidayTitle
+                                            ? isWeekend
+                                                ? "Weekend & holiday"
+                                                : "Public holiday"
+                                            : "Weekend"}
+                                    </p>
+                                    <p className="text-xs leading-relaxed opacity-90">
+                                        {publicHolidayTitle
+                                            ? `${publicHolidayTitle}. Check-in is not available today.`
+                                            : "Check-in is not required on company weekends (Friday/Saturday)."}
+                                    </p>
+                                </div>
+                            )}
+
+                            {!isNonWorkingDay && !isClockedIn && !hasAttendanceToday && (
                                 <button
                                     onClick={onClockInClick}
                                     disabled={loading}
@@ -208,7 +226,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                 </button>
                             )}
 
-                            {!isClockedIn && hasAttendanceToday && (
+                            {!isNonWorkingDay && !isClockedIn && hasAttendanceToday && (
                                 <button
                                     onClick={onClockInClick}
                                     disabled={loading}
@@ -245,7 +263,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                 </button>
                             )}
 
-                            {!isClockedIn && hasAttendanceToday && (
+                            {!isNonWorkingDay && !isClockedIn && hasAttendanceToday && (
                                 <div className="text-center p-3 bg-gray-100 rounded-xl text-gray-500 text-sm font-medium">
                                     <i className="fa-solid fa-circle-check text-success mr-2"></i>
                                     {displaySessions.length > 1

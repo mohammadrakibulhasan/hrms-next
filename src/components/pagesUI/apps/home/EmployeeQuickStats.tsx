@@ -15,7 +15,7 @@ import {
     isCasualCategoryName,
     approvedHalfDaySummary,
 } from "@/lib/leaveBalance";
-import { useCompanyWeeklyHoliday } from "@/hooks/useCompanyWeeklyHoliday";
+import { useNonWorkingDay } from "@/hooks/useNonWorkingDay";
 import { isCheckInLateVersusDepartment } from "@/lib/attendanceLateCheck";
 import LateCheckInModal from "@/components/common/LateCheckInModal";
 import {
@@ -35,7 +35,7 @@ interface EmployeeQuickStatsProps {
 
 const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAttendance }: EmployeeQuickStatsProps) => {
     const { user } = useAuth();
-    const isWeeklyHoliday = useCompanyWeeklyHoliday();
+    const { isNonWorkingDay, isWeekend, publicHolidayTitle } = useNonWorkingDay();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
     const [leaveStats, setLeaveStats] = useState<
         {
@@ -179,7 +179,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
         const now = new Date();
         const inTime = user?.department?.in_time;
         const skipLateModal = hasPriorCheckInToday(dayAttendance);
-        if (!isWeeklyHoliday && !skipLateModal && isCheckInLateVersusDepartment(now, inTime)) {
+        if (!isNonWorkingDay && !skipLateModal && isCheckInLateVersusDepartment(now, inTime)) {
             setLateModalOpen(true);
             return;
         }
@@ -191,8 +191,13 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const sortedLogs = sortLogsByStart(dayAttendance?.logs);
 
     const attendanceSubtitle = (() => {
-        if (isWeeklyHoliday) {
-            return "Today is a company holiday (Friday/Saturday). No check-in required.";
+        if (isNonWorkingDay) {
+            if (publicHolidayTitle) {
+                return isWeekend
+                    ? `Weekend & holiday: ${publicHolidayTitle}. No check-in required.`
+                    : `Public holiday: ${publicHolidayTitle}. No check-in required.`;
+            }
+            return "Today is a company weekend (Friday/Saturday). No check-in required.";
         }
         if (isCheckedIn && openLog) {
             return `Clocked in at ${formatAttendanceClock(openLog.start_time)}`;
@@ -231,7 +236,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             <p className="text-gray-500 dark:text-gray-400 text-sm break-words leading-relaxed mt-0.5">
                                 {attendanceSubtitle}
                             </p>
-                            {!isWeeklyHoliday && sortedLogs.length > 1 ? (
+                            {!isNonWorkingDay && sortedLogs.length > 1 ? (
                                 <p className="text-gray-400 dark:text-gray-500 text-xs mt-1 break-words leading-snug">
                                     {sortedLogs.length} check-in blocks today — use Check In / Check Out for each visit.
                                 </p>
@@ -241,18 +246,8 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
 
                     {/* Quick Actions */}
                     <div className="flex flex-wrap items-stretch gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
-                        {!isWeeklyHoliday ? (
-                            !isCheckedIn ? (
-                                <button
-                                    type="button"
-                                    className="btn btn-primary btn-sm flex-1 min-w-[8rem] sm:flex-initial"
-                                    onClick={onCheckInClick}
-                                    disabled={attendanceLoading}
-                                >
-                                    <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden />
-                                    {dayAttendance ? "Check In again" : "Check In"}
-                                </button>
-                            ) : (
+                        {isNonWorkingDay ? (
+                            isCheckedIn ? (
                                 <button
                                     type="button"
                                     className="btn btn-danger btn-sm flex-1 min-w-[8rem] sm:flex-initial"
@@ -261,8 +256,27 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                 >
                                     <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden /> Check Out
                                 </button>
-                            )
-                        ) : null}
+                            ) : null
+                        ) : !isCheckedIn ? (
+                            <button
+                                type="button"
+                                className="btn btn-primary btn-sm flex-1 min-w-[8rem] sm:flex-initial"
+                                onClick={onCheckInClick}
+                                disabled={attendanceLoading}
+                            >
+                                <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden />
+                                {dayAttendance ? "Check In again" : "Check In"}
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="btn btn-danger btn-sm flex-1 min-w-[8rem] sm:flex-initial"
+                                onClick={() => handleMarkAttendance("clock_out")}
+                                disabled={attendanceLoading}
+                            >
+                                <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden /> Check Out
+                            </button>
+                        )}
 
                         <Link
                             href="/my-profile"

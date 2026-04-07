@@ -48,8 +48,8 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
         educations: formData.educations.map((edu: any) => ({
           institution: edu.institution || '',
           degree: edu.degree || '',
-          start_year: edu.start_year || '',
-          end_year: edu.end_year || '',
+          start_year: edu.start_year?.toString().trim() || null,
+          end_year: edu.end_year?.toString().trim() || null,
           type: edu.type || 'academic',
         }))
       };
@@ -153,7 +153,8 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       label="Start Year"
                       id={`start_year_${index}`}
                       type="text"
-                      register={register(`educations.${index}.start_year` as const, { required: "Start Year is required" })}
+                      required={false}
+                      register={register(`educations.${index}.start_year` as const)}
                       error={(errors.educations as any)?.[index]?.start_year}
                     />
                   </div>
@@ -162,6 +163,7 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
                       label="End Year"
                       id={`end_year_${index}`}
                       type="text"
+                      required={false}
                       register={register(`educations.${index}.end_year` as const)}
                       error={(errors.educations as any)?.[index]?.end_year}
                     />

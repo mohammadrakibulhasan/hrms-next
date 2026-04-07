@@ -56,7 +56,7 @@ const LineChartWeek = () => {
                 style: {
                     colors: '#7A7A7A',
                     fontSize: '12px',
-                    fontFamily: "'Roboto', sans-serif",
+                    fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 400,
                     cssClass: 'apexcharts-xaxis-label',
                 },
@@ -73,7 +73,7 @@ const LineChartWeek = () => {
                 style: {
                     colors: '#7A7A7A',
                     fontSize: '12px',
-                    fontFamily: "'Roboto', sans-serif",
+                    fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 400,
                     cssClass: 'apexcharts-xaxis-label',
                 },

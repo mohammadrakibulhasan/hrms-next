@@ -1,5 +1,8 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import React from 'react';
 import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
 import UserIcon from '@/svg/header-svg/Profile/UserIcon';
@@ -17,6 +20,7 @@ const HeaderUserProfile = ({
   handleShowUserDrowdown,
   isOpenUserDropdown,
 }: TUserProps) => {
+  const pathname = usePathname();
   const { user, logout } = useAuth();
 
   const handleLogout = () => {
@@ -26,8 +30,13 @@ const HeaderUserProfile = ({
   return (
     <>
       <div className="nav-item relative">
-        {/* Clickable profile icon */}
-        <Link id="userportfolio" href="#" onClick={handleShowUserDrowdown}>
+        {/* Button avoids href="#" which scrolls the page to the top */}
+        <button
+          type="button"
+          id="userportfolio"
+          onClick={handleShowUserDrowdown}
+          className="block w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit"
+        >
           <div className="user__portfolio">
             <div className="user__portfolio-thumb w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 shadow-sm shrink-0">
               <Image
@@ -48,7 +57,7 @@ const HeaderUserProfile = ({
               <span>online</span>
             </div>
           </div>
-        </Link>
+        </button>
         {/* Conditional rendering of the dropdown */}
         {isOpenUserDropdown && (
           <div
@@ -57,7 +66,10 @@ const HeaderUserProfile = ({
           >
             <ul>
               <li>
-                <Link href="/my-profile">
+                <Link
+                  href="/my-profile"
+                  scroll={pathname !== '/my-profile'}
+                >
                   <UserIcon />
                   Profile
                 </Link>
