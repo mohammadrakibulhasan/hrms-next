@@ -14,6 +14,8 @@ interface CardProps {
   href?: string;
   /** Opens a detail view (ignored if `href` is set). */
   onClick?: () => void;
+  /** Highlights the card (e.g. current list filter). */
+  isActive?: boolean;
   /** Extra classes on the outer card wrapper (e.g. min-w-0 for dense grids). */
   className?: string;
 }
@@ -28,6 +30,7 @@ const SummarySingleCard: React.FC<CardProps> = ({
   isIncrease,
   href,
   onClick,
+  isActive = false,
   className = "",
 }) => {
   const inner = (
@@ -73,15 +76,20 @@ const SummarySingleCard: React.FC<CardProps> = ({
   );
 
   const linkOrClickClasses =
-    "transition-shadow hover:shadow-md focus-within:shadow-md ring-1 ring-transparent hover:ring-primary/40 rounded-xl";
+    "transition-shadow hover:shadow-md focus-within:shadow-md rounded-xl";
+  const ringIdle = "ring-1 ring-transparent hover:ring-primary/40";
+  const ringActive =
+    "ring-2 ring-primary shadow-md bg-primary/[0.06] dark:bg-primary/10";
 
   const cardClass = ["card__wrapper min-w-0 h-full", className].filter(Boolean).join(" ");
+  const interactiveRing = isActive ? ringActive : ringIdle;
 
   if (href) {
     return (
       <Link
         href={href}
-        className={`${cardClass} block text-inherit no-underline cursor-pointer ${linkOrClickClasses}`}
+        className={`${cardClass} block text-inherit no-underline cursor-pointer ${linkOrClickClasses} ${interactiveRing}`}
+        aria-current={isActive ? "true" : undefined}
       >
         {inner}
       </Link>
@@ -93,6 +101,7 @@ const SummarySingleCard: React.FC<CardProps> = ({
       <div
         role="button"
         tabIndex={0}
+        aria-pressed={isActive || undefined}
         onClick={onClick}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -100,7 +109,7 @@ const SummarySingleCard: React.FC<CardProps> = ({
             onClick();
           }
         }}
-        className={`${cardClass} cursor-pointer ${linkOrClickClasses} focus-visible:outline focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2`}
+        className={`${cardClass} cursor-pointer ${linkOrClickClasses} ${interactiveRing} focus-visible:outline focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2`}
       >
         {inner}
       </div>

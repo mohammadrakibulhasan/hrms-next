@@ -2,8 +2,21 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import AdminLeaveSummary from "./AdminLeaveSummary";
 import AdminLeaveTable from "./AdminLeaveTable";
+import TeamLeaveStatCards from "./TeamLeaveStatCards";
+import TeamLeaveTrendChart from "./TeamLeaveTrendChart";
+import TeamLeaveUpcomingTable from "./TeamLeaveUpcomingTable";
+import TeamLeavePendingPanel from "./TeamLeavePendingPanel";
+import TeamLeaveDashboardFilters from "./TeamLeaveDashboardFilters";
+import {
+  defaultDashboardMonthRangeYmd,
+  filterRowsByDashboardRange,
+  formatDashboardPeriodLabel,
+  isWorkFromHomeCategoryName,
+  statusOf,
+  sumApprovedDaysForCategoryInFilteredRows,
+  type LeaveCategoryRef,
+} from "@/lib/teamLeavesDashboard";
 import AddAdminLeaveModal from "./AddAdminLeaveModal";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
@@ -21,27 +34,106 @@ function isApprovedLeaveActiveToday(row: any): boolean {
   );
 }
 
+function normalizeCategoriesFromApi(raw: unknown): LeaveCategoryRef[] {
+  if (!Array.isArray(raw) || raw.length === 0) return [];
+  return raw
+    .map((r: any) => ({
+      id: Number(r?.id),
+      name: String(r?.name ?? "").trim(),
+    }))
+    .filter((c) => Number.isFinite(c.id) && c.name.length > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function deriveCategoriesFromRows(tableData: any[]): LeaveCategoryRef[] {
+  const map = new Map<number, string>();
+  for (const r of tableData || []) {
+    const id = r?.leave_category?.id ?? r?.leave_category_id;
+    if (id == null) continue;
+    const name = r?.leave_category?.name ?? "Unknown";
+    map.set(Number(id), String(name));
+  }
+  return Array.from(map.entries())
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 const AdminLeavesMainArea = () => {
   const searchParams = useSearchParams();
   const onLeaveToday = searchParams.get("onLeaveToday") === "1";
+  const statusFilter = (searchParams.get("status") || "").toLowerCase();
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [summaryData, setSummaryData] = useState<any>(null);
   const [tableData, setTableData] = useState<any[]>([]);
+  const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const initialRange = useMemo(() => defaultDashboardMonthRangeYmd(), []);
+  const [rangeStart, setRangeStart] = useState(initialRange.start);
+  const [rangeEnd, setRangeEnd] = useState(initialRange.end);
+
   const filteredTableData = useMemo(() => {
-    if (!onLeaveToday) return tableData;
-    return (tableData || []).filter(isApprovedLeaveActiveToday);
-  }, [tableData, onLeaveToday]);
+    const rows = tableData || [];
+    if (statusFilter && ["pending", "approved", "rejected"].includes(statusFilter)) {
+      return rows.filter(
+        (row: any) => String(row?.status ?? "").toLowerCase() === statusFilter,
+      );
+    }
+    if (onLeaveToday) {
+      return rows.filter(isApprovedLeaveActiveToday);
+    }
+    return rows;
+  }, [tableData, onLeaveToday, statusFilter]);
+
+  const leaveCategories = useMemo((): LeaveCategoryRef[] => {
+    const fromApi = normalizeCategoriesFromApi(leaveCategoriesFromApi);
+    if (fromApi.length > 0) return fromApi;
+    return deriveCategoriesFromRows(tableData || []);
+  }, [leaveCategoriesFromApi, tableData]);
+
+  const leaveCategoriesExWfh = useMemo(
+    () => leaveCategories.filter((c) => !isWorkFromHomeCategoryName(c.name)),
+    [leaveCategories],
+  );
+
+  const dashboardRowsNoWfh = useMemo(
+    () =>
+      filterRowsByDashboardRange(tableData || [], rangeStart, rangeEnd, {
+        excludeWorkFromHome: true,
+      }),
+    [tableData, rangeStart, rangeEnd],
+  );
+
+  const categoryKpis = useMemo(() => {
+    return leaveCategoriesExWfh.map((c) => ({
+      id: c.id,
+      name: c.name,
+      daysInRange: sumApprovedDaysForCategoryInFilteredRows(dashboardRowsNoWfh, c.id),
+    }));
+  }, [leaveCategoriesExWfh, dashboardRowsNoWfh]);
+
+  const pendingInRange = useMemo(
+    () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "pending").length,
+    [dashboardRowsNoWfh],
+  );
+
+  const trendApprovedRows = useMemo(
+    () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "approved"),
+    [dashboardRowsNoWfh],
+  );
+
+  const periodLabel = useMemo(
+    () => (rangeStart && rangeEnd ? formatDashboardPeriodLabel(rangeStart, rangeEnd) : "—"),
+    [rangeStart, rangeEnd],
+  );
 
   const fetchData = async () => {
     try {
       setLoading(true);
       const result = await apiService.get("/tenant/leaves/leave-data");
       if (result.success) {
-        setSummaryData(result.data.count);
         setTableData(result.data.leave_requests);
+        setLeaveCategoriesFromApi(normalizeCategoriesFromApi(result.data.leave_categories));
       }
     } catch (error: any) {
       console.error("Failed to fetch admin leave data:", error);
@@ -69,15 +161,6 @@ const AdminLeavesMainArea = () => {
               </li>
             </ol>
           </nav>
-          {/* <div className="breadcrumb__btn">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setModalOpen(true)}
-            >
-              Add Leave
-            </button>
-          </div> */}
         </div>
         <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
           {onLeaveToday && !loading && filteredTableData.length > 0 && (
@@ -151,8 +234,44 @@ const AdminLeavesMainArea = () => {
               </div>
             </div>
           )}
-          <AdminLeaveSummary data={summaryData} />
-          <AdminLeaveTable data={filteredTableData} refetch={fetchData} />
+          <>
+            <TeamLeaveDashboardFilters
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              onRangeChange={({ rangeStart: rs, rangeEnd: re }) => {
+                setRangeStart(rs);
+                setRangeEnd(re);
+              }}
+            />
+            <TeamLeaveStatCards
+              categories={categoryKpis}
+              pendingCount={pendingInRange}
+              periodLabel={periodLabel}
+            />
+            <div className="col-span-12 mb-6 grid min-w-0 gap-6 lg:grid-cols-2">
+              <TeamLeaveTrendChart
+                tableData={trendApprovedRows}
+                leaveCategories={leaveCategoriesExWfh}
+                rangeStartYmd={rangeStart}
+                rangeEndYmd={rangeEnd}
+              />
+              <TeamLeaveUpcomingTable
+                tableData={tableData}
+                rangeStartYmd={rangeStart}
+                rangeEndYmd={rangeEnd}
+              />
+            </div>
+            <TeamLeavePendingPanel
+              tableData={tableData}
+              refetch={fetchData}
+              rangeStartYmd={rangeStart}
+              rangeEndYmd={rangeEnd}
+            />
+          </>
+          <div className="col-span-12">
+            <h5 className="card__heading-title mb-4">All leave requests</h5>
+            <AdminLeaveTable data={filteredTableData} refetch={fetchData} />
+          </div>
         </div>
         {modalOpen && (
           <AddAdminLeaveModal

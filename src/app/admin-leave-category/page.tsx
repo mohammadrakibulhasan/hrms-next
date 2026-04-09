@@ -6,7 +6,7 @@ import React from 'react';
 const AdminLeaveCategoryPage = () => {
   return (
     <>
-      <MetaData pageTitle="Leave Categories">
+      <MetaData>
         <Wrapper>
           <AdminLeaveCategoryMainArea />
         </Wrapper>

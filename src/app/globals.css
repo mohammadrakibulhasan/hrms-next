@@ -8,4 +8,24 @@
   z-index: 1400;
 }
 
+/*
+ * _forms.scss forces `.MuiButton-contained { text-white }` on ALL contained buttons.
+ * That makes “Export” invisible on intentionally light surfaces. This class must win.
+ */
+button.export-btn-contrast.MuiButtonBase-root.MuiButton-contained {
+  color: #0f172a !important;
+  background-color: #e2e8f0 !important;
+  border: 1px solid #64748b !important;
+  box-shadow: none !important;
+}
+button.export-btn-contrast.MuiButtonBase-root.MuiButton-contained:hover {
+  color: #020617 !important;
+  background-color: #cbd5e1 !important;
+  border-color: #475569 !important;
+}
+button.export-btn-contrast .MuiButton-startIcon .MuiSvgIcon-root,
+button.export-btn-contrast .MuiSvgIcon-root {
+  color: #0f172a !important;
+}
+
   

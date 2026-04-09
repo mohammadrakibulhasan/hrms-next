@@ -7,7 +7,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 const Home = () => {
   return (
     <ProtectedRoute>
-      <MetaData pageTitle="HRM Dashboard">
+      <MetaData>
         <Wrapper>
           <HomeMainArea />
         </Wrapper>

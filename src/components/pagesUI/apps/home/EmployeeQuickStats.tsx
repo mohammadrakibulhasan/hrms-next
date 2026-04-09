@@ -26,6 +26,7 @@ import {
     hasPriorCheckInToday,
     sortLogsByStart,
 } from "@/lib/todayAttendance";
+import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
 
 interface EmployeeQuickStatsProps {
     isCheckedInProp?: boolean;
@@ -66,7 +67,10 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
             const halfDayYtd = approvedHalfDaySummary(approved);
 
             const stats = categories
-                .filter((cat: ILeaveCategory) => !isHalfDayCategoryName(cat.name))
+                .filter(
+                    (cat: ILeaveCategory) =>
+                        !isHalfDayCategoryName(cat.name) && !isWorkFromHomeCategoryName(cat.name),
+                )
                 .map((cat: ILeaveCategory) => {
                     // API: days_per_year = this year's entitlement (pro rata); policy_days_per_year = admin max.
                     const entitlementCap = cat.days_per_year ?? 0;
@@ -190,6 +194,20 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const firstInIso = getFirstCheckInOfDay(dayAttendance);
     const sortedLogs = sortLogsByStart(dayAttendance?.logs);
 
+    /** Weekend/holiday & not clocked in → only profile link */
+    const hidePunchButton = isNonWorkingDay && !isCheckedIn;
+
+    /**
+     * Below `md` (768px): 2-col grid so both buttons share row height and width.
+     * At `sm` (576px) the profile row becomes horizontal but buttons stayed flex before — that broke parity ~580px.
+     */
+    const actionRowClass = hidePunchButton
+        ? "grid w-full grid-cols-1 gap-2 md:flex md:w-auto md:gap-3"
+        : "grid w-full grid-cols-2 gap-2 md:flex md:flex-row md:w-auto md:gap-3";
+
+    const actionBtnBase =
+        "box-border inline-flex h-full min-h-[2.875rem] w-full max-w-full flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 text-center text-[13px] font-medium leading-tight md:min-h-[2.75rem] md:max-w-none md:gap-0 md:whitespace-normal md:px-3 md:text-base md:font-normal md:leading-normal";
+
     const attendanceSubtitle = (() => {
         if (isNonWorkingDay) {
             if (publicHolidayTitle) {
@@ -218,9 +236,10 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     return (
         <div className="card__wrapper mb-6 min-w-0 overflow-hidden">
             <div className="flex flex-col gap-6 min-w-0">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                {/* md+ only: avatar row beside buttons. Below md: stack so actions get full width (avoids clipped second button ~576–767px). */}
+                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-4">
                     {/* Profile Snapshot */}
-                    <div className="flex items-start gap-3 sm:gap-4 min-w-0 flex-1">
+                    <div className="flex min-w-0 flex-1 items-start gap-3 md:min-w-[12rem] md:gap-4">
                         <Avatar
                             src={userImage}
                             alt="Profile"
@@ -244,43 +263,43 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         </div>
                     </div>
 
-                    {/* Quick Actions */}
-                    <div className="flex flex-wrap items-stretch gap-2 sm:gap-3 shrink-0 w-full sm:w-auto">
+                    {/* Quick Actions — full width when stacked; md+ natural width but min-w-0 so flex can shrink if needed */}
+                    <div className={`w-full min-w-0 md:w-auto md:min-w-0 ${actionRowClass}`}>
                         {isNonWorkingDay ? (
                             isCheckedIn ? (
                                 <button
                                     type="button"
-                                    className="btn btn-danger btn-sm flex-1 min-w-[8rem] sm:flex-initial"
+                                    className={`btn btn-danger btn-sm ${actionBtnBase}`}
                                     onClick={() => handleMarkAttendance("clock_out")}
                                     disabled={attendanceLoading}
                                 >
-                                    <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden /> Check Out
+                                    <i className="fa-light fa-clock shrink-0 md:mr-2" aria-hidden /> Check Out
                                 </button>
                             ) : null
                         ) : !isCheckedIn ? (
                             <button
                                 type="button"
-                                className="btn btn-primary btn-sm flex-1 min-w-[8rem] sm:flex-initial"
+                                className={`btn btn-primary btn-sm ${actionBtnBase} max-md:whitespace-normal max-md:text-[12px]`}
                                 onClick={onCheckInClick}
                                 disabled={attendanceLoading}
                             >
-                                <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden />
+                                <i className="fa-light fa-clock shrink-0 md:mr-2" aria-hidden />
                                 {dayAttendance ? "Check In again" : "Check In"}
                             </button>
                         ) : (
                             <button
                                 type="button"
-                                className="btn btn-danger btn-sm flex-1 min-w-[8rem] sm:flex-initial"
+                                className={`btn btn-danger btn-sm ${actionBtnBase}`}
                                 onClick={() => handleMarkAttendance("clock_out")}
                                 disabled={attendanceLoading}
                             >
-                                <i className="fa-light fa-clock mr-2 shrink-0" aria-hidden /> Check Out
+                                <i className="fa-light fa-clock shrink-0 md:mr-2" aria-hidden /> Check Out
                             </button>
                         )}
 
                         <Link
                             href="/my-profile"
-                            className="btn btn-outline-secondary btn-sm flex-1 min-w-[8rem] sm:flex-initial text-center justify-center inline-flex items-center"
+                            className={`btn btn-outline-secondary btn-sm ${actionBtnBase}`}
                         >
                             View Profile
                         </Link>
@@ -295,14 +314,14 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                     {loadingStats ? (
                         <p className="text-sm text-gray-500">Loading leave data...</p>
                     ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 min-w-0">
+                        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-2 xxl:grid-cols-3 sm:gap-4">
                             {leaveStats.map((stat, index) => (
                                 <div
                                     key={index}
                                     className="bg-gray-50 dark:bg-black/20 p-3 rounded-lg min-w-0 border border-gray-100/80 dark:border-border-dark"
                                 >
-                                    <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-baseline mb-2 min-w-0">
-                                        <span className="text-sm font-medium text-gray-700 dark:text-gray-200 break-words min-w-0 flex-1 pr-2">
+                                    <div className="mb-2 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                                        <span className="min-w-0 flex-1 pr-2 text-sm font-medium break-words text-gray-700 dark:text-gray-200">
                                             {stat.category}
                                         </span>
                                         <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 shrink-0 tabular-nums">

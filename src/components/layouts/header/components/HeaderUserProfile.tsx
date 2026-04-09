@@ -35,17 +35,21 @@ const HeaderUserProfile = ({
           type="button"
           id="userportfolio"
           onClick={handleShowUserDrowdown}
-          className="block w-full cursor-pointer border-0 bg-transparent p-0 text-start font-inherit"
+          aria-haspopup="menu"
+          aria-expanded={isOpenUserDropdown}
+          aria-label="Account menu"
+          title="Account menu"
+          className="user-profile-trigger group flex w-full max-w-full cursor-pointer items-center rounded-lg border-0 bg-transparent p-1.5 text-start font-inherit text-inherit transition-colors hover:bg-headingLight/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:hover:bg-white/5 dark:focus-visible:ring-offset-card-dark"
         >
           <div className="user__portfolio">
-            <div className="user__portfolio-thumb w-10 h-10 rounded-full overflow-hidden border-2 border-white/20 shadow-sm shrink-0">
+            <div className="user__portfolio-thumb w-10 h-10 shrink-0 overflow-hidden rounded-full border-2 border-white/20 shadow-sm ring-2 ring-transparent transition-[box-shadow] group-hover:ring-primary/35">
               <Image
                 src={getImageUrl(user?.avatar_url) || avatarImg}
-                alt={user?.name || 'User'}
+                alt=""
                 width={40}
                 height={40}
                 priority
-                className="w-full h-full object-cover transition-transform group-hover:scale-110"
+                className="h-full w-full object-cover"
               />
             </div>
             <div className="user__content">
@@ -56,6 +60,12 @@ const HeaderUserProfile = ({
               </h5>
               <span>online</span>
             </div>
+            <span
+              className={`user__portfolio-chevron inline-flex shrink-0 items-center justify-center text-headingLight opacity-70 transition-transform dark:text-body-dark ${isOpenUserDropdown ? 'rotate-180' : ''}`}
+              aria-hidden
+            >
+              <i className="fa-solid fa-chevron-down text-[11px] leading-none" />
+            </span>
           </div>
         </button>
         {/* Conditional rendering of the dropdown */}

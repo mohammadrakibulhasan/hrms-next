@@ -6,12 +6,9 @@ import { IEmployee } from "@/interface/employeeClient.interface";
 
 const AdminStats = () => {
     const [stats, setStats] = useState({
-        totalEmployees: 0,
-        newJoiners: 0,
-        leavers: 0,
-        attendanceToday: 0,
-        onLeaveToday: 0,
-        absentToday: 0
+        presentToday: 0,
+        newJoinersToday: 0,
+        pendingLeaveSubmittedToday: 0,
     });
     const [loading, setLoading] = useState(true);
 
@@ -23,42 +20,37 @@ const AdminStats = () => {
                 const usersResponse = await apiService.get("/tenant/users");
                 const users: IEmployee[] = Array.isArray(usersResponse) ? usersResponse : (usersResponse?.data || []);
 
-                const now = new Date();
-                const thirtyDaysAgo = new Date();
-                thirtyDaysAgo.setDate(now.getDate() - 30);
-
-                const totalEmployees = users.length;
-                const newJoiners = users.filter(u => {
-                    const joinDate = u.date_of_join ? new Date(u.date_of_join) : null;
-                    return joinDate && joinDate >= thirtyDaysAgo;
+                const todayStr = new Date().toLocaleDateString("en-CA");
+                const newJoinersToday = users.filter((u) => {
+                    if (!u.date_of_join) return false;
+                    const joinDate = new Date(u.date_of_join);
+                    if (Number.isNaN(joinDate.getTime())) return false;
+                    return joinDate.toLocaleDateString("en-CA") === todayStr;
                 }).length;
 
-                // Assuming status 'inactive' or existence of separation_date marks a leaver
-                const leavers = users.filter(u => u.status === 'inactive' || (u.separation_date && new Date(u.separation_date) <= now)).length;
+                let pendingLeaveSubmittedToday = 0;
+                try {
+                    const leaveDataRes = await apiService.get("/tenant/leaves/leave-data");
+                    if (leaveDataRes?.success && leaveDataRes?.data?.count) {
+                        const c = leaveDataRes.data.count as { pending_leave_submitted_today?: number };
+                        pendingLeaveSubmittedToday =
+                            Number(c.pending_leave_submitted_today ?? 0) || 0;
+                    }
+                } catch {
+                    /* Missing view leave permission or network — leave at 0 */
+                }
 
-
-                // Fetch Attendance for today's stats
                 const attendanceResponse = await apiService.get("/tenant/attendance-dashboard");
-                let attendanceToday = 0;
-                let onLeaveToday = 0;
-                let absentToday = 0;
-
+                let presentToday = 0;
                 if (attendanceResponse.success) {
                     const counts = attendanceResponse.data.counts;
-                    attendanceToday = counts.total_present || 0;
-                    onLeaveToday = counts.total_leaves || 0;
-                    // Absent can be calculated or taken from counts if available
-                    // The API structure seems to have total_employee, total_present, total_leaves
-                    absentToday = counts.total_employee - attendanceToday - onLeaveToday;
+                    presentToday = counts.total_present || 0;
                 }
 
                 setStats({
-                    totalEmployees,
-                    newJoiners,
-                    leavers,
-                    attendanceToday,
-                    onLeaveToday,
-                    absentToday
+                    presentToday,
+                    newJoinersToday,
+                    pendingLeaveSubmittedToday,
                 });
 
             } catch (error) {
@@ -73,55 +65,34 @@ const AdminStats = () => {
 
     const cardsData = [
         {
-            iconClass: "fa-sharp fa-regular fa-users",
-            title: "Total Employees",
-            value: stats.totalEmployees,
-            description: "Active Workforce",
+            iconClass: "fa-regular fa-user-check",
+            title: "Present Today",
+            value: stats.presentToday,
+            description: "Checked In Today",
             isIncrease: true,
+            href: "/admin-attendance",
         },
         {
             iconClass: "fa-regular fa-user-plus",
             title: "New Joiners",
-            value: stats.newJoiners,
-            description: "Last 30 Days",
+            value: stats.newJoinersToday,
+            description: "Joined Today",
             isIncrease: true,
-            percentageChange: stats.newJoiners > 0 ? "New" : ""
+            percentageChange: stats.newJoinersToday > 0 ? "New" : "",
+            href: "/employees",
         },
         {
-            iconClass: "fa-regular fa-user-minus",
-            title: "Left Company",
-            value: stats.leavers,
-            description: "Inactive / Left",
-            isIncrease: false,
+            iconClass: "fa-regular fa-hourglass-half",
+            title: "Pending Leave Count",
+            value: stats.pendingLeaveSubmittedToday,
+            description: "Submitted Today, Not Yet Approved",
+            isIncrease: stats.pendingLeaveSubmittedToday > 0,
+            href: "/admin-leaves?status=pending",
         },
-        // {
-        //     iconClass: "fa-regular fa-user-check",
-        //     title: "Present Today",
-        //     value: stats.attendanceToday,
-        //     description: "Employees present",
-        //     isIncrease: true,
-        //     colorClass: "text-green-500"
-        // },
-        // {
-        //     iconClass: "fa-regular fa-user-xmark",
-        //     title: "Absent Today",
-        //     value: stats.absentToday,
-        //     description: "Employees absent",
-        //     isIncrease: false,
-        //     colorClass: "text-red-500"
-        // },
-        // {
-        //     iconClass: "fa-regular fa-house-person-leave",
-        //     title: "On Leave",
-        //     value: stats.onLeaveToday,
-        //     description: "Approved leaves",
-        //     isIncrease: true,
-        //     colorClass: "text-blue-500"
-        // }
     ];
 
     return (
-        <div className="col-span-12 grid grid-cols-12 gap-x-5 mb-6">
+        <div className="col-span-12 grid grid-cols-12 gap-x-4 gap-y-4 sm:gap-x-5 sm:gap-y-5">
             {cardsData.map((card, index) => (
                 <div key={index} className="col-span-12 sm:col-span-6 xxl:col-span-4">
                     <SummarySingleCard {...card} />

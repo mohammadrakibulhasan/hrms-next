@@ -4,17 +4,7 @@ import SummarySingleCard from "@/components/common/SummarySingleCard";
 import { apiService } from "@/services/apiService";
 import { IEmployee } from "@/interface/employeeClient.interface";
 import { useAuth } from "@/contexts/AuthContext";
-import Box from "@mui/material/Box";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import Avatar from "@mui/material/Avatar";
 import avatarImg from "../../../../../public/assets/images/avatar/avatar.png";
-import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const ManagerDashboardStats = () => {
     const { user } = useAuth();
@@ -95,7 +85,8 @@ const ManagerDashboardStats = () => {
             value: stats.present,
             description: "Team Members",
             isIncrease: true,
-            colorClass: "text-green-500"
+            colorClass: "text-green-500",
+            href: "/admin-attendance",
         },
         {
             iconClass: "fa-regular fa-user-xmark",
@@ -103,7 +94,8 @@ const ManagerDashboardStats = () => {
             value: stats.absent,
             description: "Not Checked In",
             isIncrease: false,
-            colorClass: "text-red-500"
+            colorClass: "text-red-500",
+            href: "/admin-attendance",
         },
         {
             iconClass: "fa-regular fa-house-person-leave",
@@ -116,7 +108,25 @@ const ManagerDashboardStats = () => {
         }
     ];
 
-    if (loading) return <div className="col-span-12 p-10 text-center"><p>Loading team statistics...</p></div>;
+    if (loading) {
+        return (
+            <>
+                {[0, 1, 2].map((i) => (
+                    <div key={i} className="col-span-12 sm:col-span-6 xxl:col-span-4">
+                        <div className="card__wrapper min-h-[120px]">
+                            <div className="flex gap-4">
+                                <div className="h-12 w-12 shrink-0 animate-pulse rounded-xl bg-bgLightest dark:bg-white/10" />
+                                <div className="flex-1 space-y-2 pt-1">
+                                    <div className="h-4 w-24 animate-pulse rounded bg-bgLightest dark:bg-white/10" />
+                                    <div className="h-8 w-16 animate-pulse rounded bg-bgLightest dark:bg-white/10" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </>
+        );
+    }
     if (subordinates.length === 0) return null;
 
     return (

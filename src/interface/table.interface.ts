@@ -388,6 +388,7 @@ export interface IAdminAttendance {
   employeeImg?: string | StaticImageData;
   name: string;
   avatar_url?: string;
+  department?: string | null;
   [key: string]: any; // Allow dynamic date keys like date1, date2, etc.
 }
 
@@ -401,6 +402,12 @@ export interface IAttendanceSummary {
   total_work_from_home?: number;
   total_half_day: number;
   total_leaves: number;
+  /** Target day: employees with strict absent status */
+  total_absent?: number;
+  /** Target day: employees on company holiday */
+  total_holiday?: number;
+  /** Pending leave requests overlapping target day (scoped users) */
+  pending_leave?: number;
   total_employee_diff?: number;
   total_present_diff?: number;
   total_half_day_diff?: number;
@@ -470,7 +477,8 @@ export interface ILeaveCategory {
   id: number;
   name: string;
   description?: string;
-  days_per_year: number;
+  /** Omitted or null for balance-exempt categories (e.g. Work From Home) on `/leave-categories/available`. */
+  days_per_year?: number | null;
   is_paid: boolean;
   requires_documentation: boolean;
   is_active: boolean;
@@ -478,7 +486,9 @@ export interface ILeaveCategory {
   /** Full-year policy max from admin (denominator for "used / total" on dashboard). */
   policy_days_per_year?: number;
   used_days?: number;
-  remaining_days?: number;
+  remaining_days?: number | null;
+  /** Work from home: does not consume annual leave balance (see backend checkLeaveLimit). */
+  balance_exempt?: boolean;
   deducts_from_casual_leave?: boolean;
   includes_half_day_leave?: boolean;
   remaining_half_day_slots?: number;

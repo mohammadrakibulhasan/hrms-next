@@ -29,7 +29,7 @@ const MyProfileDetailsPage = () => {
 
   return (
     <>
-      <MetaData pageTitle="Employee Profile">
+      <MetaData>
         <Wrapper>
           <EmployeeProfileMainArea id={user!.id} />
         </Wrapper>

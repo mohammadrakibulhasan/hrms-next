@@ -212,6 +212,25 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 	}
 }
 
+// Admin /announcement page: MUI cells inherit .table__body nowrap — force wrap
+.announcement-admin-mat-table {
+	.MuiTableCell-root {
+		white-space: normal !important;
+		word-break: break-word;
+		overflow-wrap: break-word;
+		vertical-align: top;
+	}
+}
+
+// Team / admin leaves: fixed layout + centered row alignment, wrap where needed
+.admin-leave-table {
+	.MuiTableCell-root {
+		vertical-align: middle;
+		white-space: normal;
+		word-break: break-word;
+	}
+}
+
 //responsive
 .table-responsive {
 	@apply overflow-x-auto;
@@ -224,10 +243,13 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 	}
 }
 
-//table data search style
+//table data search style (width comes from toolbar flex; avoid capping mobile)
 .manaz-table-search-input {
 	&.MuiTextField-root {
-		@apply max-w-[180px] w-[100%];
+		@apply w-full max-w-full;
+		@media (min-width: 640px) {
+			max-width: min(100%, 280px);
+		}
 	}
 
 	.MuiInputBase-input {
@@ -319,24 +341,26 @@ button.MuiPaginationItem-outlined {
 }
 
 .table-avatar {
+	@apply flex w-full min-w-0 items-center justify-start;
+
 	.avatar-img {
-		@apply w-[48px] h-[48px];
+		@apply inline-flex h-10 w-10 shrink-0 overflow-hidden rounded-full border border-solid border-borderLightest dark:border-borderLightest-dark;
 
 		img {
-			@apply w-full h-full;
+			@apply h-full w-full object-cover object-center;
 		}
 	}
 
 	.avatar-img-small {
-		@apply w-[36px] h-[36px];
+		@apply inline-flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-solid border-borderLightest dark:border-borderLightest-dark;
 
 		img {
-			@apply w-full h-full;
+			@apply h-full w-full object-cover object-center;
 		}
 	}
 
 	.avatar-name {
-		@apply flex justify-center items-center;
+		@apply min-w-0 flex-1 truncate text-left;
 	}
 }
 

@@ -6,7 +6,7 @@ import React from 'react';
 const MyattendancePage = () => {
   return (
     <>
-      <MetaData pageTitle="Holidays">
+      <MetaData>
         <Wrapper>
           <MyattendanceMainArea />
         </Wrapper>

@@ -5,6 +5,7 @@ import EmployeeAttendanceSummary from "./EmployeeAttendanceSummary";
 import EmployeeAttendanceTable from "./EmployeeAttendanceTable";
 import EmployeeAttendanceFilter from "./EmployeeAttendanceFilter";
 import { apiService } from "@/services/apiService";
+import { getDaysInMonth } from "@/lib/attendanceMonthUtils";
 
 const getDefaultMyAttendanceFilters = () => {
   const n = new Date();
@@ -58,7 +59,17 @@ const EmployeeAttendanceMainArea = () => {
         <EmployeeAttendanceFilter onFilterChange={handleFilterChange} />
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
           <EmployeeAttendanceSummary />
-          <EmployeeAttendanceTable attendanceData={attendanceData} loading={loading} />
+          <EmployeeAttendanceTable
+            attendanceData={attendanceData}
+            loading={loading}
+            year={parseInt(filters.year, 10) || new Date().getFullYear()}
+            month={parseInt(filters.month, 10) || new Date().getMonth() + 1}
+            highlightFromDay={1}
+            highlightToDay={getDaysInMonth(
+              parseInt(filters.year, 10) || new Date().getFullYear(),
+              parseInt(filters.month, 10) || new Date().getMonth() + 1,
+            )}
+          />
         </div>
       </div>
     </>

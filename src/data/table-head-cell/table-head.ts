@@ -831,12 +831,6 @@ export const adminLeaveHeadCells: IHeadCell[] = [
     label: "Leave Duration",
   },
   {
-    id: "days",
-    numeric: false,
-    disablePadding: false,
-    label: "Days",
-  },
-  {
     id: "reason",
     numeric: false,
     disablePadding: false,

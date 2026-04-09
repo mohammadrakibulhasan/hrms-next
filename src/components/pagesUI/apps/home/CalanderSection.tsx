@@ -7,6 +7,7 @@ import { dropdownItems } from "@/data/dropdown-data";
 import CustomDropdown from "@/components/dropdown/CustomDropdown";
 import { apiService } from "@/services/apiService";
 import ViewEventModal from "../calendar/ViewEventModal";
+import { toFullCalendarAllDayRange } from "@/lib/calendarHolidayRange";
 
 const CalanderSection = () => {
   const [events, setEvents] = useState<any[]>([]);
@@ -20,29 +21,27 @@ const CalanderSection = () => {
         let fetchedEvents: any[] = [];
 
         if (response && response.data && Array.isArray(response.data)) {
-          fetchedEvents = response.data.map((holiday: any) => {
-            const startDate = new Date(holiday.start_date);
-            let endDate = holiday.end_date ? new Date(holiday.end_date) : null;
-            
-            // Add one day to end date to make FullCalendar include the end date
-            if (endDate) {
-              endDate.setDate(endDate.getDate() + 1);
-            }
-            
-            return {
-              id: holiday.id,
-              title: holiday.title || holiday.holidayName,
-              start: startDate,
-              end: endDate,
-              allDay: true,
-              backgroundColor: "#dc3545", // Red for holidays
-              borderColor: "#dc3545",
-              extendedProps: {
-                description: holiday.description,
-                type: holiday.type,
-                holiday: holiday
-              }
-            };
+          fetchedEvents = response.data.flatMap((holiday: any) => {
+            const range = toFullCalendarAllDayRange(holiday);
+            if (!range) return [];
+            const { start: startDate, end: endDate } = range;
+
+            return [
+              {
+                id: holiday.id,
+                title: holiday.title || holiday.holidayName,
+                start: startDate,
+                end: endDate,
+                allDay: true,
+                backgroundColor: "#dc3545", // Red for holidays
+                borderColor: "#dc3545",
+                extendedProps: {
+                  description: holiday.description,
+                  type: holiday.type,
+                  holiday: holiday,
+                },
+              },
+            ];
           });
         }
 
@@ -83,17 +82,44 @@ const CalanderSection = () => {
   return (
     <>
       <style jsx global>{`
-        .fc-event-title {
+        .calendar-wrapper .fc-daygrid-event.fc-daygrid-block-event,
+        .calendar-wrapper .fc-daygrid-event.fc-h-event {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .calendar-wrapper .fc-daygrid-block-event .fc-event-main,
+        .calendar-wrapper .fc-h-event .fc-event-main,
+        .calendar-wrapper .fc-daygrid-block-event .fc-event-main-frame,
+        .calendar-wrapper .fc-h-event .fc-event-main-frame {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          min-height: 100%;
+        }
+        .calendar-wrapper .fc-daygrid-dot-event {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.35rem;
+        }
+        .calendar-wrapper .fc-daygrid-dot-event .fc-event-title {
+          text-align: center;
+        }
+        .calendar-wrapper .fc-event-title {
           white-space: nowrap;
           overflow: hidden;
           text-overflow: ellipsis;
+          text-align: center;
+          width: 100%;
           cursor: pointer;
         }
-        .fc-event {
+        .calendar-wrapper .fc-event {
           cursor: pointer;
         }
       `}</style>
-      <div className="col-span-12 xxl:col-span-6">
+      <div className="col-span-12">
         <div className="card__wrapper">
           <div className="card__title-wrap flex items-center justify-between mb-5">
             <h5 className="card__heading-title">Calendar</h5>
@@ -117,7 +143,8 @@ const CalanderSection = () => {
               height={"auto"}
               contentHeight={"auto"}
               aspectRatio={2}
-              dayMaxEvents={true}
+              /* Avoid "+N more" when month cells are short (mobile): hides real events behind a link */
+              dayMaxEvents={false}
               handleWindowResize={true}
               eventClick={handleEventClick}
             />

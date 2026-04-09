@@ -1,6 +1,7 @@
 import { statePropsType } from '@/interface/common.interface';
 import { Dialog, DialogContent, DialogTitle } from '@mui/material';
 import React from 'react';
+import { formatYmdLocal, parseCalendarDay } from '@/lib/calendarHolidayRange';
 
 interface ViewEventModalProps extends statePropsType {
     event: any;
@@ -11,7 +12,15 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
 
     if (!event) return null;
 
-    // Formatting date helper
+    const toLocalDate = (value: unknown): Date | null => {
+        if (value == null) return null;
+        if (value instanceof Date && !Number.isNaN(value.getTime())) return value;
+        if (typeof value === 'string') {
+            return parseCalendarDay(value.split('T')[0]);
+        }
+        return null;
+    };
+
     const formatDate = (date: Date) => {
         return date.toLocaleDateString(undefined, {
             weekday: 'long',
@@ -19,6 +28,24 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
             month: 'long',
             day: 'numeric'
         });
+    };
+
+    /** All-day events use exclusive `end`; show last inclusive day for ranges. */
+    const formatEventDateLine = () => {
+        const start = toLocalDate(event.start);
+        if (!start) return '';
+        const endExclusive = toLocalDate(event.end);
+        if (!endExclusive) return formatDate(start);
+        const lastInclusive = new Date(
+            endExclusive.getFullYear(),
+            endExclusive.getMonth(),
+            endExclusive.getDate() - 1,
+        );
+        if (Number.isNaN(lastInclusive.getTime())) return formatDate(start);
+        if (formatYmdLocal(start) === formatYmdLocal(lastInclusive)) {
+            return formatDate(start);
+        }
+        return `${formatDate(start)} – ${formatDate(lastInclusive)}`;
     };
 
     return (
@@ -61,9 +88,7 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                         <div>
                             <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Date</h6>
                             <p className="text-gray-800 dark:text-gray-200 font-medium">
-                                {event.start && formatDate(event.start)}
-                                {event.end && event.end.getTime() !== event.start.getTime() + 86400000 && 
-                                 ` - ${formatDate(new Date(event.end.getTime() - 86400000))}`}
+                                {formatEventDateLine()}
                             </p>
                         </div>
                     </div>

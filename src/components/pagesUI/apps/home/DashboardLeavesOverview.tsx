@@ -93,6 +93,7 @@ const DashboardLeavesOverview = () => {
   const eligible = hasAnyRole(["Super Admin", "Tenant Admin", "HR", "Line Manager", "Team Lead"]);
 
   const [onLeaveToday, setOnLeaveToday] = useState<DashboardLeaveRow[]>([]);
+  const [pendingLeaves, setPendingLeaves] = useState<DashboardLeaveRow[]>([]);
   const [upcoming, setUpcoming] = useState<DashboardLeaveRow[]>([]);
   const [mode, setMode] = useState<"organization" | "team" | null>(null);
   const [loading, setLoading] = useState(true);
@@ -106,11 +107,13 @@ const DashboardLeavesOverview = () => {
       const res = await apiService.get("/tenant/dashboard/leaves-overview");
       const payload = (res as any)?.data ?? res;
       setOnLeaveToday(Array.isArray(payload?.on_leave_today) ? payload.on_leave_today : []);
+      setPendingLeaves(Array.isArray(payload?.pending_leaves) ? payload.pending_leaves : []);
       setUpcoming(Array.isArray(payload?.upcoming_leaves) ? payload.upcoming_leaves : []);
       setMode(payload?.mode === "team" ? "team" : "organization");
     } catch (e: any) {
       setError(e?.message || "Could not load leave overview");
       setOnLeaveToday([]);
+      setPendingLeaves([]);
       setUpcoming([]);
     } finally {
       setLoading(false);
@@ -131,7 +134,7 @@ const DashboardLeavesOverview = () => {
   });
 
   return (
-    <div className="card__wrapper mb-6 min-w-0 overflow-hidden">
+    <div className="card__wrapper mb-0 min-w-0 overflow-hidden">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h5 className="card__heading-title mb-1 break-words">
@@ -139,8 +142,8 @@ const DashboardLeavesOverview = () => {
           </h5>
           <p className="mb-0 text-sm text-muted">
             {mode === "organization"
-              ? `Approved absence today (${todayLabel}). Work from home is excluded.`
-              : `Your direct reports — today and upcoming requests (${todayLabel}).`}
+              ? `Approved absence today (${todayLabel}). Work from home is excluded. Pending below only includes requests whose leave dates include today.`
+              : `Your direct reports — today, pending (dates include today), and upcoming requests (${todayLabel}).`}
           </p>
         </div>
         <Link href="/admin-leaves" className="btn btn-outline-primary btn-sm shrink-0 whitespace-nowrap">
@@ -155,10 +158,42 @@ const DashboardLeavesOverview = () => {
       ) : (
         <div className="space-y-8">
           <section className="min-w-0" aria-labelledby="dash-on-leave-today">
-            <h6 id="dash-on-leave-today" className="mb-3 text-xs font-bold uppercase tracking-wider text-primary dark:text-primary-dark">
+            <h6
+              id="dash-on-leave-today"
+              className="mb-3 text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-300"
+            >
               On leave today
             </h6>
             <LeaveRowsTable rows={onLeaveToday} showStatus={false} />
+          </section>
+
+          <section
+            className="min-w-0 border-t border-gray-200 pt-6 dark:border-white/10"
+            aria-labelledby="dash-pending-leaves"
+          >
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+              <h6
+                id="dash-pending-leaves"
+                className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300"
+              >
+                Pending approval
+                {pendingLeaves.length > 0 ? (
+                  <span className="ms-2 font-semibold tabular-nums">({pendingLeaves.length})</span>
+                ) : null}
+              </h6>
+              {pendingLeaves.length > 0 ? (
+                <Link
+                  href="/admin-leaves?status=pending"
+                  className="text-xs font-semibold text-sky-600 underline-offset-2 hover:underline dark:text-sky-300 dark:hover:text-sky-200"
+                >
+                  Open full pending list
+                </Link>
+              ) : null}
+            </div>
+            <p className="mb-3 text-xs text-muted">
+              Only requests whose leave period includes today&apos;s date.
+            </p>
+            <LeaveRowsTable rows={pendingLeaves} showStatus />
           </section>
 
           {mode === "team" && upcoming.length > 0 ? (

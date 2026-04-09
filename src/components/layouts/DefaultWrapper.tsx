@@ -49,7 +49,9 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
             <>
               <BackToTop />
               {renderHeader()}
-              {children}
+              <div className="page__body-main flex min-h-0 min-w-0 flex-1 flex-col">
+                {children}
+              </div>
               {renderFooter()}
             </>
           )}

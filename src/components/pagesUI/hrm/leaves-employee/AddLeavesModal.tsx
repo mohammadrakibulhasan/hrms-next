@@ -20,11 +20,17 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
     reset,
     setError,
     clearErrors,
   } = useForm();
+  const selectedCategoryId = watch("leave_category_id");
+  const selectedCategory = leaveCategories.find(
+    (c) => String(c.id) === String(selectedCategoryId),
+  );
+  const isBalanceExempt = Boolean(selectedCategory?.balance_exempt);
   const handleToggle = () => {
     setOpen(!open);
     reset();
@@ -66,7 +72,14 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
 
       const result = await apiService.post("/user/leave-requests", payload);
       if (result.success) {
-        toast.success("Leave request submitted successfully");
+        const submittedCat = leaveCategories.find(
+          (c) => String(c.id) === String(data.leave_category_id),
+        );
+        toast.success(
+          submittedCat?.balance_exempt
+            ? "Work from home request submitted successfully"
+            : "Leave request submitted successfully",
+        );
       }
       reset();
       setDateRange([null, null]);
@@ -119,7 +132,7 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm">
         <DialogTitle>
           <div className="flex justify-between">
-            <h5 className="modal-title">Add Leave</h5>
+            <h5 className="modal-title">Request leave or work from home</h5>
             <button
               onClick={handleToggle}
               type="button"
@@ -153,6 +166,11 @@ const AddLeavesModal = ({ open, setOpen, refetch }: statePropsType) => {
                             ))}
                           </select>
                         </div>
+                        {isBalanceExempt && (
+                          <p className="text-muted dark:text-slate-400 text-xs mt-1 mb-0">
+                            Work from home does not use your annual leave balance. It still follows the usual approval flow.
+                          </p>
+                        )}
                         {errors.leave_category_id && (
                           <span className="text-red-500 text-sm">
                             {(errors.leave_category_id as any).message}

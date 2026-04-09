@@ -79,9 +79,21 @@ function useMaterialTableHook<T extends RowObject>(
       if (!orderBy) return 0;
       const valueA = a[orderBy];
       const valueB = b[orderBy];
+      const sa =
+        valueA != null && typeof valueA === "object"
+          ? ""
+          : String(valueA ?? "")
+              .toLowerCase()
+              .trim();
+      const sb =
+        valueB != null && typeof valueB === "object"
+          ? ""
+          : String(valueB ?? "")
+              .toLowerCase()
+              .trim();
 
-      if (valueB < valueA) return order === "asc" ? -1 : 1;
-      if (valueB > valueA) return order === "asc" ? 1 : -1;
+      if (sb < sa) return order === "asc" ? -1 : 1;
+      if (sb > sa) return order === "asc" ? 1 : -1;
       return 0;
     };
     return [...filteredRows].sort(comparator);

@@ -6,7 +6,7 @@ import React from 'react';
 const CalendarPage = () => {
   return (
     <>
-      <MetaData pageTitle="Calendar">
+      <MetaData>
         <Wrapper>
           <CalendarMainArea />
         </Wrapper>

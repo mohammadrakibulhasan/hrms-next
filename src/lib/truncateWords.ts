@@ -1,3 +1,9 @@
+/** Default preview length for announcement bodies in tables and cards */
+export const ANNOUNCEMENT_PREVIEW_WORDS = 50;
+
+/** Admin announcement list table (title + content preview) */
+export const ANNOUNCEMENT_ADMIN_LIST_WORDS = 10;
+
 /**
  * Trims a string to at most `maxWords` words; adds "..." only when truncated.
  */

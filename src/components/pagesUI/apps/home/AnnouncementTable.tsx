@@ -20,9 +20,9 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { IAnnouncement } from "@/interface/table.interface";
 import { apiService } from "@/services/apiService";
-import { truncateWords } from "@/lib/truncateWords";
-
-const DESCRIPTION_PREVIEW_WORDS = 100;
+import { ANNOUNCEMENT_PREVIEW_WORDS, truncateWords } from "@/lib/truncateWords";
+import { AnnouncementContentBody } from "@/components/common/AnnouncementContentBody";
+import { renderPlainTextWithLinks, stripHtmlToPlain } from "@/lib/linkifyAnnouncement";
 
 const headCells = [
   {
@@ -39,10 +39,11 @@ const headCells = [
   },
 ];
 
+/** break-word only — avoid overflow-wrap:anywhere (splits mid-word in narrow columns) */
 const cellWrapSx = {
   whiteSpace: "normal" as const,
   wordBreak: "break-word" as const,
-  overflowWrap: "anywhere" as const,
+  overflowWrap: "break-word" as const,
   verticalAlign: "top" as const,
 };
 
@@ -91,16 +92,19 @@ const AnnouncementTable = () => {
   return (
     <>
       <div className="card__wrapper min-w-0 overflow-hidden">
-        <h5 className="card__heading-title mb-1 break-words">Announcement</h5>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 break-words">
-          Descriptions show the first {DESCRIPTION_PREVIEW_WORDS} words. Click a row to read the full announcement.
-        </p>
+        <div className="mb-4 border-b border-borderLightest pb-3 dark:border-white/10">
+          <h5 className="card__heading-title mb-1 break-words">Announcements</h5>
+          <p className="mb-0 text-xs text-muted break-words">
+            Descriptions show the first {ANNOUNCEMENT_PREVIEW_WORDS} words. Click a row to read the full announcement.
+          </p>
+        </div>
         <div className="manaz-common-mat-list w-full min-w-0 table__wrapper announcement-home-table">
           <TableControls
             rowsPerPage={rowsPerPage}
             searchQuery={searchQuery}
             handleChangeRowsPerPage={handleChangeRowsPerPage}
             handleSearchChange={handleSearchChange}
+            searchPlaceholder="Search title or description…"
           />
           <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden" }}>
             <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2, overflow: "hidden" }}>
@@ -124,7 +128,8 @@ const AnnouncementTable = () => {
                           }
                           sx={{
                             ...cellWrapSx,
-                            width: headCell.id === "title" ? "28%" : "72%",
+                            width: headCell.id === "title" ? "34%" : "66%",
+                            minWidth: headCell.id === "title" ? "9.5rem" : 0,
                             fontWeight: 600,
                           }}
                         >
@@ -174,17 +179,25 @@ const AnnouncementTable = () => {
                         >
                           <TableCell
                             className="table__designation"
-                            sx={{ ...cellWrapSx, width: "28%" }}
+                            sx={{ ...cellWrapSx, width: "34%", minWidth: "9.5rem" }}
                           >
-                            <span className="font-medium text-body dark:text-body-dark">
-                              {row?.title}
+                            <span className="font-medium text-body dark:text-body-dark capitalize">
+                              {truncateWords(
+                                stripHtmlToPlain(row?.title),
+                                ANNOUNCEMENT_PREVIEW_WORDS,
+                              )}
                             </span>
                           </TableCell>
                           <TableCell
                             className="table__department"
-                            sx={{ ...cellWrapSx, width: "72%" }}
+                            sx={{ ...cellWrapSx, width: "66%" }}
                           >
-                            {truncateWords(row?.content, DESCRIPTION_PREVIEW_WORDS)}
+                            {renderPlainTextWithLinks(
+                              truncateWords(
+                                stripHtmlToPlain(row?.content),
+                                ANNOUNCEMENT_PREVIEW_WORDS,
+                              ),
+                            )}
                           </TableCell>
                         </TableRow>
                       ))
@@ -229,17 +242,17 @@ const AnnouncementTable = () => {
         scroll="paper"
         aria-labelledby="announcement-detail-title"
       >
-        <DialogTitle id="announcement-detail-title" className="break-words pr-10">
+        <DialogTitle id="announcement-detail-title" className="break-words pr-10 capitalize">
           {detailRow?.title || "Announcement"}
         </DialogTitle>
         <DialogContent dividers className="min-w-0">
-          <Box
-            component="div"
-            className="text-body dark:text-body-dark whitespace-pre-wrap break-words"
-            sx={{ typography: "body1", lineHeight: 1.6 }}
-          >
-            {detailRow?.content || "—"}
-          </Box>
+          {detailRow?.content ? (
+            <AnnouncementContentBody content={detailRow.content} />
+          ) : (
+            <Box className="text-body dark:text-body-dark" sx={{ typography: "body1" }}>
+              —
+            </Box>
+          )}
         </DialogContent>
         <DialogActions className="px-4 pb-3">
           <Button variant="contained" onClick={() => setDetailRow(null)} color="primary">

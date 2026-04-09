@@ -1,23 +1,14 @@
 //@refresh
 "use client";
 import React from "react";
-import { Helmet, HelmetProvider } from "react-helmet-async";
 
+/** Layout wrapper; document title is set by DynamicTitle + usePageTitle (single source of truth). */
 interface WrapperProps {
   children: React.ReactNode;
-  pageTitle: string;
 }
-const MetaData: React.FC<WrapperProps> = ({ children, pageTitle }) => {
-  return (
-    <>
-      <HelmetProvider>
-        <Helmet>
-          <title>{`${pageTitle}`}</title>
-        </Helmet>
-        {children}
-      </HelmetProvider>
-    </>
-  );
+
+const MetaData: React.FC<WrapperProps> = ({ children }) => {
+  return <>{children}</>;
 };
 
 export default MetaData;

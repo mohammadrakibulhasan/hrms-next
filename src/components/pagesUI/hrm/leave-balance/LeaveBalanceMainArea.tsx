@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import LeaveBalanceTable from "./LeaveBalanceTable";
 import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
 import { usedDaysForLeaveCategory, isHalfDayCategoryName } from "@/lib/leaveBalance";
+import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
 
 const LeaveBalanceMainArea = () => {
     const [loading, setLoading] = useState(true);
@@ -28,13 +29,16 @@ const LeaveBalanceMainArea = () => {
             const leaveRequests = leavesResponse?.success ? leavesResponse.data.leave_requests : (Array.isArray(leavesResponse) ? leavesResponse : []);
 
             const fetchedCategories = categoriesResponse?.success ? categoriesResponse.data : (Array.isArray(categoriesResponse) ? categoriesResponse : []);
-            setCategories(fetchedCategories);
+            const balanceCategories = fetchedCategories.filter(
+                (cat: ILeaveCategory) => !isWorkFromHomeCategoryName(cat.name),
+            );
+            setCategories(balanceCategories);
 
             // Process data to calculate balances for each user
             const processedData = users.map((user: any) => {
                 const userLeaves = leaveRequests.filter((leave: IEmployeeLeave) => leave.user_id === user.id && leave.status === 'approved');
 
-                const balances = fetchedCategories.map((cat: ILeaveCategory) => {
+                const balances = balanceCategories.map((cat: ILeaveCategory) => {
                     const used = usedDaysForLeaveCategory(userLeaves, cat);
                     let total = (cat as any).days_per_year || (cat as any).days || 0;
                     if (isHalfDayCategoryName(cat.name)) {

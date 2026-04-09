@@ -221,7 +221,8 @@ input[type="color"] {
 }
 
 *::placeholder {
-	@apply text-placeholder opacity-100 text-[14px];
+	/* Match .form-control and inputs (16px); 14px looked smaller than field text */
+	@apply text-placeholder opacity-100 text-[16px];
 }
 
 .w-img {

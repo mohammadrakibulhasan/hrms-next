@@ -1,11 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import MettingSchedule from "./MettingSchedule";
 import CalanderSection from "./CalanderSection";
-import OrderOverview from "./OrderOverview";
-import CustomerSatisfaction from "./CustomerSatisfaction";
-import UserActivity from "./UserActivity";
-import DashboardDetailsCards from "./DashboardDetailsCards";
 import AnnouncementTable from "./AnnouncementTable";
 import { usePermission } from "@/hooks/usePermission";
 import DailyStatusHeader from "./DailyStatusHeader";
@@ -23,7 +18,7 @@ import DashboardLeavesOverview from "./DashboardLeavesOverview";
 
 const HomeMainArea = () => {
   const { user } = useAuth();
-  const { checkPermission, hasAnyRole } = usePermission();
+  const { hasAnyRole } = usePermission();
   const showLeaveOverview = hasAnyRole([
     "Super Admin",
     "Tenant Admin",
@@ -33,11 +28,8 @@ const HomeMainArea = () => {
   ]);
   const [attendanceData, setAttendanceData] = useState<any>(null);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
-  const [loadingAttendance, setLoadingAttendance] = useState(true);
-
   const fetchAttendance = async () => {
     try {
-      setLoadingAttendance(true);
       const todayStr = new Date().toLocaleDateString('en-CA');
       const response = await apiService.put('/user/my-attendence', {});
       const data = response?.data || [];
@@ -47,8 +39,6 @@ const HomeMainArea = () => {
       setIsCheckedIn(isCheckedInFromDayRow(todayRecord));
     } catch (error) {
       console.error("Failed to fetch attendance:", error);
-    } finally {
-      setLoadingAttendance(false);
     }
   };
 
@@ -61,29 +51,56 @@ const HomeMainArea = () => {
   const isRestrictedUser = hasAnyRole(['Employee']);
   const isManager = hasAnyRole(['Line Manager']);
   const notAdmin = !hasAnyRole(['Tenant Admin', 'Super Admin']);
+  const isOrgAdmin = hasAnyRole(['Tenant Admin', 'Super Admin']);
+
+  const [dashboardDateLabel, setDashboardDateLabel] = useState('');
+  useEffect(() => {
+    setDashboardDateLabel(
+      new Date().toLocaleDateString(undefined, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+    );
+  }, []);
 
   return (
     <>
       {/* -- App side area start -- */}
       <div className="app__slide-wrapper">
-        <div className="grid grid-cols-12 gap-x-5 gap-y-6 maxXs:gap-x-0">
+        {/* Cap width on large monitors so layout matches ~1199–1200px “small desktop” proportions */}
+        <div className="mx-auto w-full min-w-0 max-w-[1200px] px-3 sm:px-4 md:px-5 xl:px-6 4xl:max-w-[1320px]">
+        <div className="grid grid-cols-12 gap-x-4 gap-y-5 sm:gap-x-5 sm:gap-y-6 maxXs:gap-x-0">
           {!isRestrictedUser ? (
             <>
               {/* Admin / HR Dashboard */}
+              {isOrgAdmin ? (
+                <div className="col-span-12 min-w-0">
+                  <header className="rounded-xl border border-borderLightest bg-card/90 px-4 py-4 shadow-sm backdrop-blur-sm dark:border-white/10 dark:bg-card-dark/90 sm:px-6 sm:py-5">
+                    <h1 className="text-lg font-semibold tracking-tight text-title dark:text-title-dark sm:text-xl">
+                      Dashboard
+                    </h1>
+                    <p className="mt-1 text-sm text-muted">
+                      {dashboardDateLabel || '\u00a0'}
+                    </p>
+                  </header>
+                </div>
+              ) : null}
               {notAdmin && (
                 <>
                   <DailyStatusHeader
                     isCheckedIn={isCheckedIn}
                     attendanceData={attendanceData}
                   />
-                  <div className="col-span-12 min-w-0 xl:col-span-7">
+                  <div className="col-span-12 min-w-0 xxl:col-span-7">
                     <EmployeeQuickStats
                       isCheckedInProp={isCheckedIn}
                       todayAttendanceProp={attendanceData}
                       refetchAttendance={fetchAttendance}
                     />
                   </div>
-                  <div className="col-span-12 min-w-0 xl:col-span-5">
+                  <div className="col-span-12 min-w-0 xxl:col-span-5">
                     <QuickTeamAccess />
                   </div>
                 </>
@@ -95,14 +112,22 @@ const HomeMainArea = () => {
               ) : null}
               <AdminStats />
               <ManagerDashboardStats />
-              {!isManager && (
-                <div className="col-span-6">
-                  <AdminCharts />
+              {isManager ? (
+                <div className="col-span-12 min-w-0">
+                  <HRReminders />
+                </div>
+              ) : (
+                <div className="col-span-12 min-w-0">
+                  <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:gap-x-5">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:w-0 lg:basis-1/2">
+                      <AdminCharts />
+                    </div>
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:w-0 lg:basis-1/2">
+                      <HRReminders />
+                    </div>
+                  </div>
                 </div>
               )}
-              <div className={`${isManager ? 'col-span-12' : 'col-span-6'}`}>
-                <HRReminders />
-              </div>
               <div className="col-span-12">
                 {/* Add more charts here like Attendance Trends if available */}
                 <CalanderSection />
@@ -118,14 +143,14 @@ const HomeMainArea = () => {
                 isCheckedIn={isCheckedIn}
                 attendanceData={attendanceData}
               />
-              <div className="col-span-12 min-w-0 xl:col-span-7">
+              <div className="col-span-12 min-w-0 xxl:col-span-7">
                 <EmployeeQuickStats
                   isCheckedInProp={isCheckedIn}
                   todayAttendanceProp={attendanceData}
                   refetchAttendance={fetchAttendance}
                 />
               </div>
-              <div className="col-span-12 min-w-0 xl:col-span-5">
+              <div className="col-span-12 min-w-0 xxl:col-span-5">
                 <QuickTeamAccess />
               </div>
               {showLeaveOverview ? (
@@ -140,6 +165,7 @@ const HomeMainArea = () => {
             </>
           )}
 
+        </div>
         </div>
       </div>
       {/* -- App side area end -- */}

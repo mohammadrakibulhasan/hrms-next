@@ -16,8 +16,7 @@ import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
-import { IAdminLeave, IEmployeeLeave } from "@/interface/table.interface";
-import { formatLeaveDaysWithCasual } from "@/lib/leaveBalance";
+import { IAdminLeave } from "@/interface/table.interface";
 import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import Link from "next/link";
@@ -38,9 +37,27 @@ import { formatLeaveDurationDhaka } from "@/lib/utils/calendarDate";
 interface AdminLeaveTableProps {
   data: any[];
   refetch: () => void;
+  /** Base filename without extension for CSV/Excel/PDF exports */
+  exportFileBasename?: string;
+  pdfTitle?: string;
+  excelSheetName?: string;
 }
 
-const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
+/** Short preview for table cells; full text in `title` tooltip. */
+function truncateReasonPreview(text: string | null | undefined, maxWords = 4): string {
+  if (text == null || String(text).trim() === "") return "-";
+  const words = String(text).trim().split(/\s+/);
+  if (words.length <= maxWords) return words.join(" ");
+  return `${words.slice(0, maxWords).join(" ")}...`;
+}
+
+const AdminLeaveTable = ({
+  data,
+  refetch,
+  exportFileBasename = "leave_data",
+  pdfTitle = "Admin Leave Report",
+  excelSheetName = "Leaves",
+}: AdminLeaveTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
@@ -60,8 +77,6 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       designation: item.employee?.designation?.name || item.designation || "N/A",
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
       leaveDuration: formatLeaveDurationDhaka(item.start_date, item.end_date),
-      days: item.total_days || item.days || 0,
-      daysDisplay: formatLeaveDaysWithCasual(item as IEmployeeLeave),
       avatar_url: item.employee?.avatar_url || item.avatar_url,
       adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
       status: item.status
@@ -109,16 +124,15 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
       "Leave Duration": row.leaveDuration,
-      "Days": row.daysDisplay ?? row.days,
       "Reason": row.reason || "-",
       "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     }));
 
-    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Reason", "Status"];
     const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Leaves");
-    XLSX.writeFile(workbook, "leave_data.xlsx");
+    XLSX.utils.book_append_sheet(workbook, worksheet, excelSheetName);
+    XLSX.writeFile(workbook, `${exportFileBasename}.xlsx`);
   };
 
   const handleExportCSV = () => {
@@ -126,29 +140,27 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
       "Leave Duration": row.leaveDuration,
-      "Days": row.daysDisplay ?? row.days,
       "Reason": row.reason || "-",
       "Status": row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     }));
 
-    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const headers = ["Employee Name", "Leave Type", "Leave Duration", "Reason", "Status"];
     const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
     const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
     const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "leave_data.csv";
+    link.download = `${exportFileBasename}.csv`;
     link.click();
   };
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    const tableColumn = ["Employee Name", "Leave Type", "Leave Duration", "Days", "Reason", "Status"];
+    const tableColumn = ["Employee Name", "Leave Type", "Leave Duration", "Reason", "Status"];
     const tableRows = filteredRows.map((row) => [
       row.employeeName,
       row.leaveType,
       row.leaveDuration,
-      row.daysDisplay ?? row.days,
       row.reason || "-",
       row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     ]);
@@ -162,8 +174,8 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       headStyles: { fillColor: [41, 128, 185] },
     });
 
-    doc.text("Admin Leave Report", 14, 15);
-    doc.save("leave_data.pdf");
+    doc.text(pdfTitle, 14, 15);
+    doc.save(`${exportFileBasename}.pdf`);
   };
 
   return (
@@ -171,17 +183,18 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
       <div className="col-span-12">
         <div className="card__wrapper">
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <div className="flex justify-between items-center flex-wrap gap-4 mb-4">
+            <div className="mb-4 w-full min-w-0">
               <TableControls
                 rowsPerPage={rowsPerPage}
                 searchQuery={searchQuery}
                 handleChangeRowsPerPage={handleChangeRowsPerPage}
                 handleSearchChange={handleSearchChange}
-              />
-              <TableExportButtons
-                onExportCSV={handleExportCSV}
-                onExportExcel={handleExportExcel}
-              // onExportPDF={handleExportPDF}
+                endAdornment={
+                  <TableExportButtons
+                    onExportCSV={handleExportCSV}
+                    onExportExcel={handleExportExcel}
+                  />
+                }
               />
             </div>
             <Box sx={{ width: "100%" }} className="table-responsive">
@@ -189,7 +202,8 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
                 <TableContainer className="table mb-[20px] hover multiple_tables w-full">
                   <Table
                     aria-labelledby="tableTitle"
-                    className="whitespace-nowrap"
+                    className="admin-leave-table w-full"
+                    sx={{ tableLayout: "fixed", width: "100%" }}
                   >
                     <TableHead>
                       <TableRow className="table__title">
@@ -261,16 +275,25 @@ const AdminLeaveTable = ({ data, refetch }: AdminLeaveTableProps) => {
                               {row?.leaveType}
                             </TableCell>
 
-                            <TableCell className="table__loan-date">
-                              {row?.leaveDuration}
-                            </TableCell>
-                            <TableCell className="table__loan-created">
-                              <span className="whitespace-normal max-w-[140px] inline-block">
-                                {row?.daysDisplay ?? row?.days}
+                            <TableCell className="table__loan-date align-middle">
+                              <span className="block break-words whitespace-normal">
+                                {row?.leaveDuration}
                               </span>
                             </TableCell>
-                            <TableCell className="table__loan-created">
-                              {row?.reason}
+                            <TableCell
+                              className="table__loan-created align-middle"
+                              sx={{ maxWidth: { xs: 120, sm: 200 }, width: "22%" }}
+                            >
+                              <span
+                                className="block break-words text-start leading-snug text-body dark:text-body-dark"
+                                title={
+                                  row?.reason && String(row.reason).trim()
+                                    ? String(row.reason)
+                                    : undefined
+                                }
+                              >
+                                {truncateReasonPreview(row?.reason, 4)}
+                              </span>
                             </TableCell>
 
                             <TableCell className="table__delivery">

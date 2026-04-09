@@ -6,7 +6,7 @@ import React from 'react';
 const PrivacyPolicyPage = () => {
   return (
     <>
-      <MetaData pageTitle="Privacy and Policy">
+      <MetaData>
         <Wrapper>
           <PrivacyPolicyMainArea />
         </Wrapper>

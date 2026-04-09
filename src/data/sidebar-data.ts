@@ -61,6 +61,13 @@ const sidebarData: SidebarCategory[] = [
         permissions: ['view leave'],
       },
       {
+        id: 7.1,
+        label: 'Work from home',
+        icon: 'icon-house-laptop',
+        link: '/admin-work-from-home',
+        permissions: ['view leave'],
+      },
+      {
         id: 7.2,
         label: 'Leave Category',
         icon: 'icon-table-list', // Changed to a valid existing icon

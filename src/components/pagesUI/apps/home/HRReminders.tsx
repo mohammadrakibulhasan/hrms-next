@@ -4,7 +4,7 @@ import { apiService } from "@/services/apiService";
 import { IEmployee } from "@/interface/employeeClient.interface";
 import Avatar from '@mui/material/Avatar';
 import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
-import Link from "next/link";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const HRReminders = () => {
     const [birthdays, setBirthdays] = useState<IEmployee[]>([]);
@@ -16,39 +16,14 @@ const HRReminders = () => {
             try {
                 setLoading(true);
                 const usersResponse = await apiService.get("/tenant/users");
-                console.log(usersResponse);
                 const users: IEmployee[] = Array.isArray(usersResponse) ? usersResponse : (usersResponse?.data || []);
-
-                const today = new Date();
-                const nextWeek = new Date();
-                nextWeek.setDate(today.getDate() + 7);
 
                 const isWithinNext7Days = (dateStr?: string) => {
                     if (!dateStr) return false;
-                    const date = new Date(dateStr);
-                    // Match day and month
-                    const currentYearDate = new Date(today.getFullYear(), date.getMonth(), date.getDate());
-                    // Handle edge case for year wrap (Dec to Jan) ?? For simple "next 7 days" ignoring year wrap logic for MVP:
-                    // If currentYearDate is before today, maybe it's next year? 
-                    // Let's stick to simple "upcoming this month" or "next 7 days" logic
-
-                    if (currentYearDate < today) {
-                        currentYearDate.setFullYear(today.getFullYear() + 1);
-                    }
-
-                    // Simple check: is it between today and next week?
-                    // We need to be careful. Let's just normalize to "Month/Day"
-
                     const d = new Date(dateStr);
                     const t = new Date();
                     d.setFullYear(t.getFullYear());
 
-                    const diffTime = d.getTime() - t.getTime();
-                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-                    // Allow today (0) to +7
-                    // Need to handle if date passed already this year? 
-                    // If d < t, add year.
                     if (d < new Date(t.setHours(0, 0, 0, 0))) {
                         d.setFullYear(t.getFullYear() + 1);
                     }
@@ -73,45 +48,90 @@ const HRReminders = () => {
         fetchData();
     }, []);
 
-    const renderList = (title: string, list: IEmployee[], emptyMsg: string, icon: string) => (
-        <div className="card__wrapper mb-6">
-            <div className="card__title-wrap flex items-center gap-2 mb-4">
-                <i className={`${icon} text-primary text-xl`}></i>
-                <h5 className="card__heading-title">{title}</h5>
+    const renderSection = (
+        title: string,
+        list: IEmployee[],
+        emptyMsg: string,
+        icon: string,
+        dateLine: (emp: IEmployee) => string,
+    ) => (
+        <section className="min-w-0" aria-labelledby={`hr-reminder-${title.replace(/\s+/g, '-').toLowerCase()}`}>
+            <div className="mb-3 flex items-center gap-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary dark:bg-primary-dark/15 dark:text-primary-dark">
+                    <i className={`${icon} text-base`} aria-hidden />
+                </span>
+                <h2 id={`hr-reminder-${title.replace(/\s+/g, '-').toLowerCase()}`} className="card__heading-title mb-0 text-base">
+                    {title}
+                </h2>
             </div>
-            <div className="flex flex-col gap-4">
+            <ul className="m-0 list-none space-y-0 divide-y divide-borderLightest p-0 dark:divide-white/10">
                 {list.length > 0 ? (
                     list.map((emp, idx) => (
-                        <div key={idx} className="flex items-center gap-3 border-b border-gray-100 last:border-0 pb-2 last:pb-0">
+                        <li key={`${emp.id ?? idx}-${title}`} className="flex items-center gap-3 py-3 first:pt-0">
                             <Avatar
-                                src={(emp.image as string) || avatarImg.src}
-                                alt={emp.name}
+                                src={getImageUrl((emp as any).avatar_url) || (emp.image as string) || avatarImg.src}
+                                alt=""
                                 sx={{ width: 40, height: 40 }}
+                                variant="circular"
+                                imgProps={{ className: 'object-cover' }}
                             />
-                            <div>
-                                <h6 className="text-sm font-semibold text-gray-800">{emp.name}</h6>
-                                <p className="text-xs text-gray-500">
-                                    {title === "Birthdays"
-                                        ? new Date(emp.birthday!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-                                        : `Joined ${new Date(emp.date_of_join!).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-                                    }
-                                </p>
+                            <div className="min-w-0 flex-1">
+                                <p className="mb-0 truncate text-sm font-semibold text-title dark:text-title-dark">{emp.name}</p>
+                                <p className="mb-0 mt-0.5 text-xs text-muted">{dateLine(emp)}</p>
                             </div>
-                        </div>
+                        </li>
                     ))
                 ) : (
-                    <p className="text-sm text-gray-400 italic">{emptyMsg}</p>
+                    <li className="py-2 text-sm text-muted">{emptyMsg}</li>
                 )}
-            </div>
-        </div>
+            </ul>
+        </section>
     );
 
-    if (loading) return <div className="card__wrapper"><p>Loading reminders...</p></div>;
+    if (loading) {
+        return (
+            <div className="card__wrapper mb-0 flex h-full min-h-[280px] flex-col sm:min-h-[320px]">
+                <div className="mb-4 h-6 w-40 animate-pulse rounded-md bg-bgLightest dark:bg-white/10" />
+                <div className="space-y-4">
+                    {[1, 2, 3].map((k) => (
+                        <div key={k} className="flex gap-3">
+                            <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-bgLightest dark:bg-white/10" />
+                            <div className="flex-1 space-y-2 pt-1">
+                                <div className="h-4 w-[72%] max-w-[180px] animate-pulse rounded bg-bgLightest dark:bg-white/10" />
+                                <div className="h-3 w-24 animate-pulse rounded bg-bgLightest dark:bg-white/10" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     return (
-        <div className="flex flex-col gap-6">
-            {renderList("Upcoming Birthdays", birthdays, "No upcoming birthdays.", "fa-light fa-cake-candles")}
-            {renderList("Work Anniversaries", anniversaries, "No upcoming anniversaries.", "fa-light fa-medal")}
+        <div className="card__wrapper mb-0 flex h-full min-h-0 w-full flex-col overflow-hidden">
+            <div className="card__title-wrap mb-4 shrink-0 border-b border-borderLightest pb-3 dark:border-white/10">
+                <h5 className="card__heading-title mb-0">Upcoming milestones</h5>
+                <p className="mb-0 mt-1 text-xs text-muted">Birthdays and work anniversaries in the next 7 days</p>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col gap-8">
+                {renderSection(
+                    "Birthdays",
+                    birthdays,
+                    "No upcoming birthdays in the next week.",
+                    "fa-light fa-cake-candles",
+                    (emp) =>
+                        new Date(emp.birthday!).toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+                )}
+                {renderSection(
+                    "Work anniversaries",
+                    anniversaries,
+                    "No upcoming anniversaries in the next week.",
+                    "fa-light fa-medal",
+                    (emp) =>
+                        `Joined ${new Date(emp.date_of_join!).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`,
+                )}
+                <div className="min-h-0 flex-1" aria-hidden />
+            </div>
         </div>
     );
 };

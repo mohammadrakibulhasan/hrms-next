@@ -19,9 +19,19 @@ import { useTheme } from "@mui/material/styles";
 import NextLink from "next/link";
 import useGlobalContext from "@/hooks/use-context";
 
-export type AttendanceSummaryDetailKind = "late" | "wfh" | "half_day" | "leave";
+export type AttendanceSummaryDetailKind =
+  | "present"
+  | "absent"
+  | "holiday"
+  | "late"
+  | "wfh"
+  | "half_day"
+  | "leave";
 
 const TITLES: Record<AttendanceSummaryDetailKind, string> = {
+  present: "Present (on time)",
+  absent: "Absent",
+  holiday: "On company holiday",
   late: "Late employees",
   wfh: "Work from home",
   half_day: "Half day",

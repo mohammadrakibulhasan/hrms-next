@@ -9,31 +9,73 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import Pagination from "@mui/material/Pagination";
 import TableRow from "@mui/material/TableRow";
-import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
 import Popover from "@mui/material/Popover";
 import Typography from "@mui/material/Typography";
-import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
-import Image from "next/image";
-import Link from "next/link";
-import {
-  adminAttendanceData,
-  dateKeys,
-} from "@/data/hrm/admin-attendance-data";
 import { IAdminAttendance } from "@/interface/table.interface";
-import { useAttendanceHook } from "@/hooks/use-condition-class";
-import AttendanceTypeIcons from "../attendance/AttendanceTypeIcons";
-import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head-user";
-import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
-interface IEmployeeAttendanceTableProps {
+import { attendanceLabelToBadge } from "@/lib/attendanceBadge";
+import { buildMyAttendanceGridRow } from "@/lib/myAttendanceGrid";
+import { dateKeysForMonth, getDaysInMonth, weekdayShortForDay } from "@/lib/attendanceMonthUtils";
+import useGlobalContext from "@/hooks/use-context";
+import AttendanceStatusLegend from "../attendance/AttendanceStatusLegend";
+
+export interface IEmployeeAttendanceTableProps {
   attendanceData?: any[];
   loading?: boolean;
+  /** Calendar month for column layout (defaults: current month). */
+  year?: number;
+  month?: number;
+  /** Inclusive day range highlight (defaults: full month). */
+  highlightFromDay?: number;
+  highlightToDay?: number;
 }
 
-const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanceTableProps) => {
+const EmployeeAttendanceTable = ({
+  attendanceData,
+  loading,
+  year: yearProp,
+  month: monthProp,
+  highlightFromDay: hFromProp,
+  highlightToDay: hToProp,
+}: IEmployeeAttendanceTableProps) => {
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [popoverContent, setPopoverContent] = React.useState<string>("");
+
+  const { theme: appTheme } = useGlobalContext();
+  const isDarkUi = appTheme === "dark";
+
+  const now = new Date();
+  const y = yearProp ?? now.getFullYear();
+  const m = monthProp ?? now.getMonth() + 1;
+  const last = getDaysInMonth(y, m);
+  const highlightLo = Math.min(hFromProp ?? 1, hToProp ?? last);
+  const highlightHi = Math.max(hFromProp ?? 1, hToProp ?? last);
+
+  const dateKeys = React.useMemo(() => dateKeysForMonth(y, m), [y, m]);
+
+  const headCells = React.useMemo(
+    () =>
+      dateKeys.map((dk, i) => {
+        const dayNum = i + 1;
+        const wd = weekdayShortForDay(y, m, dayNum);
+        return { id: dk, label: `${dayNum}\n${wd}` };
+      }),
+    [dateKeys, y, m],
+  );
+
+  const dynamicRows = React.useMemo(() => {
+    if (!attendanceData || attendanceData.length === 0) return [];
+    return [buildMyAttendanceGridRow(attendanceData, y, m)];
+  }, [attendanceData, y, m]);
+
+  const displayData = React.useMemo(
+    () => (attendanceData && attendanceData.length > 0 ? dynamicRows : []),
+    [attendanceData, dynamicRows],
+  );
+
+  const { selected, page, rowsPerPage, paginatedRows, filteredRows, handleClick, handleChangePage } =
+    useMaterialTableHook<IAdminAttendance | any>(displayData, 15);
 
   const handlePopoverOpen = (event: React.MouseEvent<HTMLElement>, content: string) => {
     if (!content) return;
@@ -48,97 +90,32 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
 
   const open = Boolean(anchorEl);
 
-  // Transform personal attendance data into the grid format (date1, date2, etc.)
-  const dynamicRows = React.useMemo(() => {
-    if (!attendanceData || attendanceData.length === 0) return [];
-
-    // Create a base row
-    const row: any = {
-      name: "My Attendance",
-      employeeImg: "/assets/images/user/user.png",
-    };
-
-    // Map each day from the 31-day array to the dateN keys
-    attendanceData.forEach((record: any) => {
-      if (!record.date) return;
-      const date = new Date(record.date);
-      const day = date.getDate();
-
-      // Map API status to table status labels
-      let displayStatus = "";
-      switch (record.status) {
-        case 'present': displayStatus = "Present"; break;
-        case 'absent': displayStatus = "Absent"; break;
-        case 'weekend': displayStatus = "Holiday"; break;
-        case 'holiday': displayStatus = "Day Off"; break;
-        case 'leave': displayStatus = "On Leave"; break;
-        case 'late': displayStatus = "Late"; break;
-        case 'half_day': displayStatus = "Half Day"; break;
-        case 'upcoming': displayStatus = "Upcoming"; break;
-        default: displayStatus = record.status;
-      }
-
-      row[`date${day}`] = {
-        status: displayStatus,
-        checkIn: record.checkin_time,
-        toString: () => displayStatus
-      };
-    });
-
-    return [row];
-  }, [attendanceData]);
-
-  const displayData = React.useMemo(() =>
-    attendanceData && attendanceData.length > 0 ? dynamicRows : [],
-    [attendanceData, dynamicRows]);
-
-  const {
-    order,
-    orderBy,
-    selected,
-    page,
-    rowsPerPage,
-    searchQuery,
-    paginatedRows,
-    filteredRows,
-    handleRequestSort,
-    handleClick,
-    handleChangePage,
-    handleChangeRowsPerPage,
-    handleSearchChange,
-  } = useMaterialTableHook<IAdminAttendance | any>(displayData, 15);
+  const stickyBodyBg = isDarkUi ? "#1e293b" : "#ffffff";
 
   return (
     <>
       <div className="col-span-12">
         <div className="card__wrapper">
-          <AttendanceTypeIcons />
+          <div className="mb-5">
+            <AttendanceStatusLegend title="Key" />
+          </div>
           <div className="manaz-common-mat-list mat-list-without-checkbox w-full table__wrapper">
-            {/* <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            /> */}
-
             <Box
               className="table-search-box mb-[20px] multiple_tables dataTable no-footer table-responsive"
               sx={{ width: "100%" }}
             >
               <Paper sx={{ width: "100%", mb: 2 }}>
                 <TableContainer className="table mb-[20px] hover multiple_tables w-full">
-                  <Table
-                    aria-labelledby="tableTitle"
-                    className="whitespace-nowrap"
-                  >
+                  <Table aria-labelledby="tableTitle" className="whitespace-nowrap">
                     <TableHead>
                       <TableRow className="table__title">
-                        {adminAttendanceHeadCells.map((headCell: any) => (
+                        {headCells.map((headCell) => (
                           <TableCell
                             className="table__title table_head_custom text-center"
                             key={headCell.id}
+                            sx={{ whiteSpace: "pre-line", lineHeight: 1.2, verticalAlign: "middle" }}
                           >
-                             {headCell.label}
+                            {headCell.label}
                           </TableCell>
                         ))}
                       </TableRow>
@@ -146,68 +123,79 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
                     <TableBody className="table__body">
                       {loading ? (
                         <TableRow>
-                          <TableCell colSpan={32} className="text-center py-10">
+                          <TableCell colSpan={Math.max(1, dateKeys.length)} className="text-center py-10">
                             Loading attendance data...
                           </TableCell>
                         </TableRow>
-                      ) : paginatedRows.map((row, index) => {
-                        return (
-                          <TableRow
-                            key={index}
-                            selected={selected.includes(index)}
-                            onClick={() => handleClick(index)}
-                          >
-                            {/* <TableCell className="sorting_1">
-                              <span className="table-avatar flex justify-start items-center">
-                                <Link
-                                  className="me-2.5 avatar-img"
-                                  href={`/hrm/employee-profile/${index + 1}`}
-                                >
-                                  <Image
-                                    className=" border-circle"
-                                    src={row?.employeeImg || '/assets/images/user/user.png'}
-                                    alt="User Image"
-                                    width={40}
-                                    height={40}
-                                  />
-                                </Link>
-                                <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
-                                  className="avatar-name"
-                                >
-                                  {row?.name || row?.employee?.name}
-                                </Link>
-                              </span>
-                            </TableCell> */}
-                            {dateKeys.map((dateKey) => {
-                              const cellData = row?.[dateKey];
-                              const status = cellData?.status || cellData;
-                              const checkIn = cellData?.checkIn;
-                              
-                              // Dynamically call the useAttendanceHook for each dateKey
-                              const attendanceStatus = useAttendanceHook(
-                                status
-                              );
+                      ) : (
+                        paginatedRows.map((row, index) => {
+                          return (
+                            <TableRow
+                              key={index}
+                              selected={selected.includes(index)}
+                              onClick={() => handleClick(index)}
+                            >
+                              {dateKeys.map((dateKey) => {
+                                const cellData = row?.[dateKey];
+                                const status =
+                                  typeof cellData === "object" && cellData !== null
+                                    ? cellData.status
+                                    : cellData;
+                                const checkIn =
+                                  typeof cellData === "object" && cellData !== null
+                                    ? cellData.checkIn
+                                    : null;
+                                const badge = attendanceLabelToBadge(
+                                  typeof status === "string" ? status : String(status ?? ""),
+                                );
+                                const dayNum = parseInt(String(dateKey).replace(/^date/, ""), 10);
+                                const inRange =
+                                  !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
 
-                              return (
-                                <TableCell key={dateKey}>
-                                  <button
-                                    onClick={(e) => {
-                                        if (checkIn) {
-                                            e.stopPropagation();
-                                            handlePopoverOpen(e, checkIn);
-                                        }
+                                return (
+                                  <TableCell
+                                    key={dateKey}
+                                    sx={{
+                                      textAlign: "center",
+                                      verticalAlign: "middle",
+                                      backgroundColor: inRange
+                                        ? isDarkUi
+                                          ? "rgba(14, 165, 233, 0.1)"
+                                          : "rgba(14, 165, 233, 0.12)"
+                                        : stickyBodyBg,
+                                      boxShadow: inRange
+                                        ? `inset 0 0 0 1px ${
+                                            isDarkUi
+                                              ? "rgba(56, 189, 248, 0.35)"
+                                              : "rgba(14, 165, 233, 0.35)"
+                                          }`
+                                        : undefined,
                                     }}
-                                    style={{ cursor: checkIn ? 'pointer' : 'default' }}
                                   >
-                                    <i className={attendanceStatus}></i>
-                                  </button>
-                                </TableCell>
-                              );
-                            })}
-                          </TableRow>
-                        );
-                      })}
+                                    <button
+                                      type="button"
+                                      className="mx-auto flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-transparent p-0.5 text-center leading-none transition hover:opacity-90"
+                                      onClick={(e) => {
+                                        if (checkIn) {
+                                          e.stopPropagation();
+                                          handlePopoverOpen(e, checkIn);
+                                        }
+                                      }}
+                                      style={{ cursor: checkIn ? "pointer" : "default" }}
+                                    >
+                                      <span
+                                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-sm ${badge.className}`}
+                                      >
+                                        {badge.code}
+                                      </span>
+                                    </button>
+                                  </TableCell>
+                                );
+                              })}
+                            </TableRow>
+                          );
+                        })
+                      )}
                     </TableBody>
                   </Table>
                 </TableContainer>
@@ -217,7 +205,7 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
               <Box>
                 {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
                   page * rowsPerPage,
-                  filteredRows.length
+                  filteredRows.length,
                 )} of ${filteredRows.length} entries`}
               </Box>
               <Pagination
@@ -234,19 +222,10 @@ const EmployeeAttendanceTable = ({ attendanceData, loading }: IEmployeeAttendanc
       </div>
       <Popover
         id="mouse-over-popover"
-        sx={{
-          // pointerEvents: 'none',
-        }}
         open={open}
         anchorEl={anchorEl}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'center',
-        }}
-        transformOrigin={{
-          vertical: 'top',
-          horizontal: 'center',
-        }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        transformOrigin={{ vertical: "top", horizontal: "center" }}
         onClose={handlePopoverClose}
         disableRestoreFocus
       >

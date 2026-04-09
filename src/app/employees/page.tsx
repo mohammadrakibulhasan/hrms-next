@@ -5,7 +5,7 @@ import MetaData from '@/hooks/useMetaData';
 const EmployeePage = () => {
   return (
     <>
-      <MetaData pageTitle="Employee">
+      <MetaData>
         <Wrapper>
           <EmployeeMainArea />
         </Wrapper>

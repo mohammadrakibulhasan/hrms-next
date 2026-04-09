@@ -6,7 +6,7 @@ import React from 'react';
 const EmplyeeProfileDetailsPage = ({ params }: { params: { slug: string } }) => {
   return (
     <>
-      <MetaData pageTitle="Employee Profile">
+      <MetaData>
         <Wrapper>
           <EmployeeProfileMainArea id={Number(params.slug)} />
         </Wrapper>

@@ -58,29 +58,6 @@
     }
 }
 
-.attendant__info-icon {
-    @apply inline-flex gap-2.5 relative items-center px-2.5 py-0;
-
-    &:not(:last-child) {
-        &::before {
-            @apply absolute content-[""] h-4 w-px -translate-y-2/4 top-2/4 end-0;
-            @apply bg-medium dark:bg-medium-dark;
-
-        }
-    }
-
-}
-
-.attachment__info-arrow {
-    @apply text-[14px];
-
-    @include rtl {
-        i {
-            @apply -rotate-180;
-        }
-    }
-}
-
 .profile {
     &-view {
         @apply flex justify-between items-start gap-[30px];
@@ -223,7 +200,8 @@
 
     .personal-info li {
         display: grid;
-        grid-template-columns: minmax(7.25rem, 9.5rem) minmax(0, 1fr);
+        /* Second track: min ~3.5rem so short values like "N/A" are not squeezed to 1–2ch */
+        grid-template-columns: minmax(7.25rem, 9.5rem) minmax(3.5rem, 1fr);
         column-gap: 1rem;
         align-items: baseline;
         min-width: 0;
@@ -239,15 +217,15 @@
         }
 
         .text {
-            @apply min-w-0 text-[13px] sm:text-[14px] text-body dark:text-body-dark leading-[1.5] text-start;
+            @apply min-w-0 text-[13px] sm:text-[14px] text-body dark:text-body-dark leading-[1.5] text-start break-words;
             justify-self: stretch;
             word-break: normal;
-            overflow-wrap: anywhere;
+            overflow-wrap: break-word;
         }
 
         .text a {
-            @apply text-primary dark:text-primary-dark hover:underline text-start;
-            overflow-wrap: anywhere;
+            @apply text-primary dark:text-primary-dark hover:underline text-start break-words;
+            overflow-wrap: break-word;
         }
     }
 }

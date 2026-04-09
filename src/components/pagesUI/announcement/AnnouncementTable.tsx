@@ -1,6 +1,8 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Box from "@mui/material/Box";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
 import TableCell from "@mui/material/TableCell";
@@ -10,6 +12,11 @@ import Pagination from "@mui/material/Pagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
+import Dialog from "@mui/material/Dialog";
+import DialogTitle from "@mui/material/DialogTitle";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import Button from "@mui/material/Button";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IAnnouncement } from "@/interface/table.interface";
@@ -20,14 +27,63 @@ import DeleteModal from "@/components/common/DeleteModal";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { usePermission } from "@/hooks/usePermission";
+import { ANNOUNCEMENT_ADMIN_LIST_WORDS, truncateWords } from "@/lib/truncateWords";
+import { AnnouncementContentBody } from "@/components/common/AnnouncementContentBody";
+import { renderPlainTextWithLinks, stripHtmlToPlain } from "@/lib/linkifyAnnouncement";
+
+const announcementCellWrap = {
+  whiteSpace: "normal" as const,
+  wordBreak: "break-word" as const,
+  overflowWrap: "break-word" as const,
+  verticalAlign: "top" as const,
+};
+
+/** Keeps header labels and title previews readable on narrow viewports (see table-layout + maxWidth:0 on content col). */
+const TITLE_COL_MIN = "10rem";
+
+function actionColumnSx(compact: boolean) {
+  const w = compact ? "5.25rem" : "7rem";
+  return {
+    width: w,
+    minWidth: w,
+    maxWidth: w,
+    flexShrink: 0,
+    boxSizing: "border-box" as const,
+    verticalAlign: "top" as const,
+    paddingLeft: compact ? "0.25rem" : "0.5rem",
+    paddingRight: compact ? "0.25rem" : "0.5rem",
+  };
+}
 
 const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
+  const theme = useTheme();
+  const compactTable = useMediaQuery(theme.breakpoints.down("sm"));
+  const actionColSx = useMemo(() => actionColumnSx(compactTable), [compactTable]);
+  const titleColWidth = compactTable ? "26%" : "22%";
+  const titleHeadBodySx = useMemo(
+    () =>
+      compactTable
+        ? { minWidth: TITLE_COL_MIN, maxWidth: "42%", width: "auto" as const }
+        : { minWidth: TITLE_COL_MIN },
+    [compactTable],
+  );
+  const contentCellSx = useMemo(
+    () => ({
+      ...announcementCellWrap,
+      minWidth: 0,
+      // Desktop: let the content column absorb remaining width; `maxWidth: 0` on small screens collapses the title col.
+      ...(!compactTable ? { maxWidth: 0, width: "100%" as const } : {}),
+    }),
+    [compactTable],
+  );
+
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [editData, setEditData] = useState<IAnnouncement | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<number | string>(0);
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [viewerRow, setViewerRow] = useState<IAnnouncement | null>(null);
 
   const { checkPermission } = usePermission();
 
@@ -40,7 +96,6 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
     try {
       setLoading(true);
       const response = await apiService.get("/tenant/announcements");
-      console.log(response);
       if (response && Array.isArray(response.data)) {
         setApiData(response.data);
       } else if (Array.isArray(response)) {
@@ -63,18 +118,19 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const {
     order,
     orderBy,
-    selected,
     page,
     rowsPerPage,
     searchQuery,
     paginatedRows,
     filteredRows,
     handleRequestSort,
-    handleClick,
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
   } = useMaterialTableHook<IAnnouncement | any>(apiData, 10);
+
+  const showActionCol = canEditAnnouncement || canDeleteAnnouncement;
+  const tableColSpan = announcementHeadCells.length + (showActionCol ? 1 : 0);
 
   const handleDeleteApi = async () => {
     try {
@@ -96,19 +152,47 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
       <div className="col-span-12">
         <div className="card__wrapper">
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
+            <p className="mb-3 px-1 text-xs text-gray-500 dark:text-gray-400">
+              Content shows the first {ANNOUNCEMENT_ADMIN_LIST_WORDS} words with &quot;...&quot;. Click a row for the full announcement. Use edit to change it.
+            </p>
             <TableControls
               rowsPerPage={rowsPerPage}
               searchQuery={searchQuery}
               handleChangeRowsPerPage={handleChangeRowsPerPage}
               handleSearchChange={handleSearchChange}
+              searchPlaceholder="Search title or description…"
             />
-            <Box sx={{ width: "100%" }} className="table-responsive">
-              <Paper sx={{ width: "100%", mb: 2 }}>
-                <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+            <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }} className="table-responsive">
+              <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2 }}>
+                <TableContainer
+                  className="table mb-[20px] hover multiple_tables w-full announcement-admin-mat-table"
+                  sx={{ maxWidth: "100%", overflowX: "auto" }}
+                >
                   <Table
                     aria-labelledby="tableTitle"
-                    className="whitespace-nowrap"
+                    sx={{
+                      // `auto` on small screens works better with a min-width title column; `fixed` + content maxWidth:0 was crushing col 1.
+                      tableLayout: compactTable ? "auto" : "fixed",
+                      width: "100%",
+                      minWidth: 0,
+                      "& .MuiTableCell-root": {
+                        whiteSpace: "normal",
+                        wordBreak: "break-word",
+                        overflowWrap: "break-word",
+                      },
+                    }}
                   >
+                    <colgroup>
+                      <col
+                        style={{
+                          width: compactTable ? TITLE_COL_MIN : titleColWidth,
+                        }}
+                      />
+                      <col />
+                      {showActionCol ? (
+                        <col style={{ width: compactTable ? "5.25rem" : "7rem" }} />
+                      ) : null}
+                    </colgroup>
                     <TableHead>
                       <TableRow className="table__title">
                         {announcementHeadCells.map((headCell) => (
@@ -118,6 +202,11 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             sortDirection={
                               orderBy === headCell.id ? order : false
                             }
+                            sx={{
+                              ...announcementCellWrap,
+                              ...(headCell.id === "title" ? titleHeadBodySx : {}),
+                              textAlign: "center",
+                            }}
                           >
                             <TableSortLabel
                               active={orderBy === headCell.id}
@@ -125,6 +214,11 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                                 orderBy === headCell.id ? order : "asc"
                               }
                               onClick={() => handleRequestSort(headCell.id)}
+                              sx={{
+                                display: "inline-flex",
+                                justifyContent: "center",
+                                width: "100%",
+                              }}
                             >
                               {headCell.label}
                               {orderBy === headCell.id ? (
@@ -137,21 +231,26 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             </TableSortLabel>
                           </TableCell>
                         ))}
-                        {(canEditAnnouncement || canDeleteAnnouncement) && (
-                          <TableCell className="table__title">Action</TableCell>
-                        )}
+                        {showActionCol ? (
+                          <TableCell
+                            className="table__title"
+                            sx={{ ...actionColSx, textAlign: "center" }}
+                          >
+                            Action
+                          </TableCell>
+                        ) : null}
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
                       {loading ? (
                         <TableRow>
-                          <TableCell colSpan={4} className="text-center">
+                          <TableCell colSpan={tableColSpan} className="text-center">
                             Loading...
                           </TableCell>
                         </TableRow>
                       ) : paginatedRows.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={4} className="text-center">
+                          <TableCell colSpan={tableColSpan} className="text-center">
                             No data found
                           </TableCell>
                         </TableRow>
@@ -159,44 +258,59 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                         paginatedRows.map((row, index) => (
                           <TableRow
                             key={row.id || index}
-                            selected={selected.includes(index)}
-                            onClick={() => handleClick(index)}
+                            hover
+                            onClick={() => setViewerRow(row)}
+                            sx={{ cursor: "pointer" }}
                           >
-                            <TableCell>{row?.title}</TableCell>
-                            <TableCell sx={{ minWidth: 250, maxWidth: 500 }}>
-                              <div style={{ whiteSpace: "normal", overflowWrap: "break-word" }}>
-                                {row?.content}
-                              </div>
-                            </TableCell>
-                            <TableCell className="table__icon-box">
-                                <div className="flex items-center justify-start gap-[10px]">
-                              {canEditAnnouncement && (
-                                  <button
-                                    type="button"
-                                    className="table__icon edit"
-                                    onClick={(e) => {
-                                    e.stopPropagation();
-                                    setModalOpen(true);
-                                    setEditData(row);
-                                  }}
-                                >
-                                  <i className="fa-sharp fa-light fa-pen"></i>
-                                </button>
+                            <TableCell
+                              className="capitalize"
+                              sx={{ ...announcementCellWrap, ...titleHeadBodySx }}
+                            >
+                              {truncateWords(
+                                stripHtmlToPlain(row?.title),
+                                ANNOUNCEMENT_ADMIN_LIST_WORDS,
                               )}
-                              {canDeleteAnnouncement && (
-                                <button
-                                  className="removeBtn table__icon delete"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setDeleteId(row.id || 0);
-                                    setModalDeleteOpen(true);
-                                  }}
-                                >
-                                  <i className="fa-regular fa-trash"></i>
-                                </button>
-                              )}
-                              </div>
                             </TableCell>
+                            <TableCell sx={contentCellSx}>
+                              {renderPlainTextWithLinks(
+                                truncateWords(
+                                  stripHtmlToPlain(row?.content),
+                                  ANNOUNCEMENT_ADMIN_LIST_WORDS,
+                                ),
+                              )}
+                            </TableCell>
+                            {showActionCol ? (
+                              <TableCell className="table__icon-box" sx={actionColSx}>
+                                <div className="flex items-center justify-start gap-1 sm:gap-[10px]">
+                                  {canEditAnnouncement && (
+                                    <button
+                                      type="button"
+                                      className="table__icon edit"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setModalOpen(true);
+                                        setEditData(row);
+                                      }}
+                                    >
+                                      <i className="fa-sharp fa-light fa-pen"></i>
+                                    </button>
+                                  )}
+                                  {canDeleteAnnouncement && (
+                                    <button
+                                      type="button"
+                                      className="removeBtn table__icon delete"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setDeleteId(row.id || 0);
+                                        setModalDeleteOpen(true);
+                                      }}
+                                    >
+                                      <i className="fa-regular fa-trash"></i>
+                                    </button>
+                                  )}
+                                </div>
+                              </TableCell>
+                            ) : null}
                           </TableRow>
                         ))
                       )}
@@ -244,6 +358,43 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
           deleteId={deleteId}
         />
       )}
+
+      <Dialog
+        open={!!viewerRow}
+        onClose={() => setViewerRow(null)}
+        fullWidth
+        maxWidth="md"
+        scroll="paper"
+        aria-labelledby="announcement-viewer-title"
+      >
+        <DialogTitle
+          id="announcement-viewer-title"
+          className="break-words pr-10 capitalize"
+          sx={{ textAlign: "center", width: "100%" }}
+        >
+          {stripHtmlToPlain(viewerRow?.title) || viewerRow?.title || "Announcement"}
+        </DialogTitle>
+        <DialogContent dividers className="min-w-0">
+          <AnnouncementContentBody content={viewerRow?.content || ""} />
+        </DialogContent>
+        <DialogActions className="px-4 pb-3">
+          <Button variant="contained" color="primary" onClick={() => setViewerRow(null)}>
+            Close
+          </Button>
+          {canEditAnnouncement && viewerRow ? (
+            <Button
+              variant="outlined"
+              onClick={() => {
+                setEditData(viewerRow);
+                setModalOpen(true);
+                setViewerRow(null);
+              }}
+            >
+              Edit
+            </Button>
+          ) : null}
+        </DialogActions>
+      </Dialog>
     </>
   );
 };

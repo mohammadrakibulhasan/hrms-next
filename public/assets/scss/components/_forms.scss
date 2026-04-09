@@ -300,7 +300,14 @@ span.MuiSlider-colorPrimary {
 }
 
 .form-control::placeholder {
-	@apply text-placeholder opacity-100;
+	@apply text-placeholder opacity-100 text-[16px];
+}
+
+select.form-control {
+	@apply text-[16px] text-body dark:text-body-dark;
+	option {
+		@apply text-[16px];
+	}
 }
 
 .form-control::file-selector-button {
@@ -459,6 +466,15 @@ textarea.form-control-lg {
 .MuiButtonBase-root {
 	&.MuiButton-root {
 		@apply border border-primary text-primary;
+
+		/* Contained buttons must use contrast text; global text-primary made labels invisible on primary fill */
+		&.MuiButton-contained {
+			@apply border-transparent text-white dark:text-white;
+
+			&:hover {
+				@apply text-white dark:text-white;
+			}
+		}
 	}
 }
 
@@ -507,6 +523,9 @@ textarea.form-control-lg {
 			@apply mb-0 !important;
 			&:focus{
 				@apply border-primary;
+			}
+			&::placeholder {
+				@apply text-[16px] text-placeholder opacity-100;
 			}
 		}
 		

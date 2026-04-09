@@ -25,12 +25,18 @@ const LeavesEditModal = ({
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
     setError,
     clearErrors,
     setValue,
     reset
   } = useForm<IEmployeeLeave>();
+  const selectedCategoryId = watch("leave_category_id");
+  const selectedCategory = leaveCategories.find(
+    (c) => String(c.id) === String(selectedCategoryId),
+  );
+  const isBalanceExempt = Boolean(selectedCategory?.balance_exempt);
   const handleToggle = () => setOpen(!open);
 
   useEffect(() => {
@@ -137,7 +143,7 @@ const LeavesEditModal = ({
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm">
         <DialogTitle>
           <div className="flex justify-between">
-            <h5 className="modal-title">Employee Leave Edit</h5>
+            <h5 className="modal-title">Edit leave or work from home</h5>
             <button
               onClick={handleToggle}
               type="button"
@@ -171,6 +177,11 @@ const LeavesEditModal = ({
                             ))}
                           </select>
                         </div>
+                        {isBalanceExempt && (
+                          <p className="text-muted dark:text-slate-400 text-xs mt-1 mb-0">
+                            Work from home does not use your annual leave balance.
+                          </p>
+                        )}
                         {errors.leave_category_id && (
                           <span className="text-red-500 text-sm">
                             {(errors.leave_category_id as any).message}

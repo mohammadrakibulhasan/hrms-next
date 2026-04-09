@@ -11,23 +11,20 @@ import Pagination from "@mui/material/Pagination";
 import TableRow from "@mui/material/TableRow";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Paper from "@mui/material/Paper";
-import Select from "@mui/material/Select";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IEmployeeLeave } from "@/interface/table.interface";
 import { employeeLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { useTableStatusHook } from "@/hooks/use-condition-class";
 import LeavesEditModal from "./LeavesEditModal";
-import { employeeLeaveData } from "@/data/hrm/employee-leave";
-import Link from "next/link";
-import Image from "next/image";
 import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
+import TableExportButtons from "@/components/common/TableExportButtons";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { formatLeaveDaysWithCasual } from "@/lib/leaveBalance";
+import { formatLeaveDurationDhaka } from "@/lib/utils/calendarDate";
+import * as XLSX from "xlsx";
 
 interface LeavesTableProps {
   data: IEmployeeLeave[];
@@ -58,6 +55,40 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
     handleSearchChange,
   } = useMaterialTableHook<IEmployeeLeave | any>(memoizedData, 10);
 
+  const formatStatus = (s: string | undefined) =>
+    s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : "-";
+
+  const handleExportExcel = () => {
+    const exportData = filteredRows.map((row: IEmployeeLeave) => ({
+      "Leave Type": row?.leave_category?.name || "N/A",
+      "Duration": formatLeaveDurationDhaka(row.start_date, row.end_date),
+      "Reason": row.reason || "-",
+      Status: formatStatus(row.status),
+    }));
+    const headers = ["Leave Type", "Duration", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "My Leaves");
+    XLSX.writeFile(workbook, "my_leave_data.xlsx");
+  };
+
+  const handleExportCSV = () => {
+    const exportData = filteredRows.map((row: IEmployeeLeave) => ({
+      "Leave Type": row?.leave_category?.name || "N/A",
+      "Duration": formatLeaveDurationDhaka(row.start_date, row.end_date),
+      "Reason": row.reason || "-",
+      Status: formatStatus(row.status),
+    }));
+    const headers = ["Leave Type", "Duration", "Reason", "Status"];
+    const worksheet = XLSX.utils.json_to_sheet(exportData, { header: headers });
+    const csvOutput = XLSX.utils.sheet_to_csv(worksheet);
+    const blob = new Blob([csvOutput], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "my_leave_data.csv";
+    link.click();
+  };
+
   const handleDeleteLeave = async (id: number) => {
     try {
       const result = await apiService.delete(`/user/leave-requests/${id}`);
@@ -75,20 +106,29 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
   return (
     <>
       <div className="col-span-12">
-        <div className="card__wrapper">
+        <div className="card__wrapper rounded-xl border border-borderLightest dark:border-borderLightest-dark">
           <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <TableControls
-              rowsPerPage={rowsPerPage}
-              searchQuery={searchQuery}
-              handleChangeRowsPerPage={handleChangeRowsPerPage}
-              handleSearchChange={handleSearchChange}
-            />
+            <div className="mb-4 w-full min-w-0">
+              <TableControls
+                rowsPerPage={rowsPerPage}
+                searchQuery={searchQuery}
+                handleChangeRowsPerPage={handleChangeRowsPerPage}
+                handleSearchChange={handleSearchChange}
+                endAdornment={
+                  <TableExportButtons
+                    onExportCSV={handleExportCSV}
+                    onExportExcel={handleExportExcel}
+                  />
+                }
+              />
+            </div>
             <Box sx={{ width: "100%" }} className="table-responsive">
               <Paper sx={{ width: "100%", mb: 2 }}>
                 <TableContainer className="table mb-[20px] hover multiple_tables w-full">
                   <Table
                     aria-labelledby="tableTitle"
-                    className="whitespace-nowrap"
+                    className="admin-leave-table whitespace-nowrap min-w-0 w-full"
+                    sx={{ tableLayout: "fixed", width: "100%" }}
                   >
                     <TableHead>
                       <TableRow className="table__title">

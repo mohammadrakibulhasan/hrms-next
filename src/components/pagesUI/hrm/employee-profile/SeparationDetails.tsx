@@ -9,6 +9,9 @@ interface propsType {
     };
 }
 
+/** "N/A" must not wrap (UAX line-breaking allows a break after "/"). */
+const na = <span className="whitespace-nowrap">N/A</span>;
+
 const SeparationDetails = ({ data }: propsType) => {
     // if (!data?.separation_date && !data?.separation_reason && !data?.separation_destination) {
     //     return null;
@@ -25,16 +28,22 @@ const SeparationDetails = ({ data }: propsType) => {
                         <li className="min-w-0">
                             <div className="title">Date:</div>
                             <div className="text break-words">
-                                {data.separation_date ? new Date(data.separation_date).toLocaleDateString() : "N/A"}
+                                {data.separation_date
+                                    ? new Date(data.separation_date).toLocaleDateString()
+                                    : na}
                             </div>
                         </li>
                         <li className="min-w-0">
                             <div className="title">Reason:</div>
-                            <div className="text break-words">{data.separation_reason || "N/A"}</div>
+                            <div className="text break-words">
+                                {data.separation_reason?.trim() ? data.separation_reason : na}
+                            </div>
                         </li>
                         <li className="min-w-0">
                             <div className="title">Destination:</div>
-                            <div className="text break-words">{data.separation_destination || "N/A"}</div>
+                            <div className="text break-words">
+                                {data.separation_destination?.trim() ? data.separation_destination : na}
+                            </div>
                         </li>
                     </ul>
                 </div>

@@ -6,7 +6,7 @@ import React from 'react';
 const AdminattendancePage = () => {
   return (
     <>
-      <MetaData pageTitle="Attendance">
+      <MetaData>
         <Wrapper>
           <AttendanceMainArea />
         </Wrapper>

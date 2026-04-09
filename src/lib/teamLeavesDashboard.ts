@@ -1,0 +1,359 @@
+import { parseBackendDate, todayYmdDhaka, ymdInDhaka } from "@/lib/utils/calendarDate";
+
+/** Group leave category names into dashboard buckets (English labels from tenant DB). */
+export type LeaveCategoryBucket = "annual" | "sick" | "other";
+
+export function bucketLeaveCategoryName(name: string | undefined | null): LeaveCategoryBucket {
+  const n = String(name ?? "").toLowerCase();
+  if (/(^|[^a-z])(annual|year\s*long|earned)([^a-z]|$)/i.test(n) || n.includes("annual")) {
+    return "annual";
+  }
+  if (/(sick|medical|maternity|paternity)/i.test(n)) {
+    return "sick";
+  }
+  return "other";
+}
+
+/** Matches backend `Leave::scopeWorkFromHome` — category name trimmed, case-insensitive. */
+export function isWorkFromHomeCategoryName(name: string | undefined | null): boolean {
+  return String(name ?? "")
+    .trim()
+    .toLowerCase() === "work from home";
+}
+
+export function isWorkFromHomeRow(row: any): boolean {
+  const n = row?.leave_category?.name ?? row?.leaveType ?? "";
+  return isWorkFromHomeCategoryName(n);
+}
+
+export function leaveStartYmdDhaka(row: { start_date?: unknown }): string | null {
+  const d = parseBackendDate(row.start_date);
+  return d ? ymdInDhaka(d) : null;
+}
+
+export function parseYmd(d: unknown): Date | null {
+  if (d == null) return null;
+  const t = new Date(d as string);
+  return Number.isNaN(t.getTime()) ? null : t;
+}
+
+export function leaveStartsInCalendarMonth(row: { start_date?: unknown }, year: number, month1to12: number): boolean {
+  const t = parseYmd(row.start_date);
+  if (!t) return false;
+  return t.getFullYear() === year && t.getMonth() + 1 === month1to12;
+}
+
+export function statusOf(row: { status?: unknown }): string {
+  return String(row?.status ?? "").toLowerCase();
+}
+
+export function rowLeaveCategoryId(row: any): number | null {
+  const raw = row?.leave_category_id ?? row?.leave_category?.id;
+  if (raw == null || raw === "") return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function minYmd(a: string, b: string): string {
+  return a <= b ? a : b;
+}
+
+export function addDaysToYmd(ymd: string, deltaDays: number): string {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const dt = new Date(y, m - 1, d + deltaDays);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+
+/** Every calendar YYYY-MM-DD from start through end inclusive (local date arithmetic). */
+export function eachYmdInclusive(startYmd: string, endYmd: string): string[] {
+  if (!startYmd || !endYmd || startYmd > endYmd) return [];
+  const [y1, m1, d1] = startYmd.split("-").map(Number);
+  const [y2, m2, d2] = endYmd.split("-").map(Number);
+  const out: string[] = [];
+  const cur = new Date(y1, m1 - 1, d1);
+  const end = new Date(y2, m2 - 1, d2);
+  while (cur <= end) {
+    out.push(
+      `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`,
+    );
+    cur.setDate(cur.getDate() + 1);
+  }
+  return out;
+}
+
+/** Default dashboard range: full current calendar month in Asia/Dhaka. */
+export function defaultDashboardMonthRangeYmd(): { start: string; end: string } {
+  const t = todayYmdDhaka();
+  const [y, m] = t.split("-").map(Number);
+  const start = `${y}-${String(m).padStart(2, "0")}-01`;
+  const last = new Date(y, m, 0).getDate();
+  const end = `${y}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  return { start, end };
+}
+
+/** Short label for KPI footers, e.g. "1 Apr – 30 Apr 2026". */
+export function formatDashboardPeriodLabel(startYmd: string, endYmd: string): string {
+  const parse = (ymd: string) => {
+    const [y, mo, d] = ymd.split("-").map(Number);
+    return new Date(y, mo - 1, d);
+  };
+  const a = parse(startYmd);
+  const b = parse(endYmd);
+  const sameYear = a.getFullYear() === b.getFullYear();
+  const o1: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" };
+  const o2: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+  if (sameYear) {
+    return `${a.toLocaleDateString(undefined, o1)} – ${b.toLocaleDateString(undefined, o2)}`;
+  }
+  return `${a.toLocaleDateString(undefined, o2)} – ${b.toLocaleDateString(undefined, o2)}`;
+}
+
+/** Rows whose leave **start** (Dhaka YMD) falls in [startYmd, endYmd], optionally excluding Work From Home. */
+export function filterRowsByDashboardRange(
+  rows: any[],
+  startYmd: string,
+  endYmd: string,
+  options: { excludeWorkFromHome: boolean },
+): any[] {
+  return (rows || []).filter((row) => {
+    if (options.excludeWorkFromHome && isWorkFromHomeRow(row)) return false;
+    const ymd = leaveStartYmdDhaka(row);
+    if (!ymd) return false;
+    return ymd >= startYmd && ymd <= endYmd;
+  });
+}
+
+/** Sum `total_days` for approved leaves in `rows` (already range-/WFH-filtered) for one category id. */
+export function sumApprovedDaysForCategoryInFilteredRows(rows: any[], categoryId: number): number {
+  let sum = 0;
+  for (const row of rows) {
+    if (statusOf(row) !== "approved") continue;
+    const cid = rowLeaveCategoryId(row);
+    if (cid == null || cid !== categoryId) continue;
+    sum += Number(row.total_days ?? row.days ?? 0) || 0;
+  }
+  return Math.round(sum * 10) / 10;
+}
+
+/** Sum `total_days` for approved leaves whose start falls in the month, by bucket. */
+export function sumApprovedDaysThisMonthByBucket(
+  rows: any[],
+  year: number,
+  month1to12: number,
+): Record<LeaveCategoryBucket, number> {
+  const out: Record<LeaveCategoryBucket, number> = { annual: 0, sick: 0, other: 0 };
+  for (const row of rows) {
+    if (statusOf(row) !== "approved") continue;
+    if (!leaveStartsInCalendarMonth(row, year, month1to12)) continue;
+    const name = row.leave_category?.name ?? row.leaveType ?? "";
+    const b = bucketLeaveCategoryName(name);
+    const days = Number(row.total_days ?? row.days ?? 0) || 0;
+    out[b] += days;
+  }
+  return out;
+}
+
+/** Approved leave days this calendar month for a specific leave category id. */
+export function sumApprovedDaysThisMonthByCategoryId(
+  rows: any[],
+  categoryId: number,
+  year: number,
+  month1to12: number,
+): number {
+  let sum = 0;
+  for (const row of rows) {
+    if (statusOf(row) !== "approved") continue;
+    if (!leaveStartsInCalendarMonth(row, year, month1to12)) continue;
+    const cid = rowLeaveCategoryId(row);
+    if (cid == null || cid !== categoryId) continue;
+    sum += Number(row.total_days ?? row.days ?? 0) || 0;
+  }
+  return Math.round(sum * 10) / 10;
+}
+
+/** Count pending requests whose start date falls in the calendar month. */
+export function countPendingThisMonth(rows: any[], year: number, month1to12: number): number {
+  return rows.filter((r) => statusOf(r) === "pending" && leaveStartsInCalendarMonth(r, year, month1to12)).length;
+}
+
+export type TrendView = "week" | "month";
+
+export type LeaveCategoryRef = { id: number; name: string };
+
+/** Colors for stacked trend (cycles if there are more categories than entries). */
+export const LEAVE_TREND_COLOR_PALETTE = [
+  "#1d4ed8",
+  "#0d9488",
+  "#38bdf8",
+  "#a855f7",
+  "#f59e0b",
+  "#ec4899",
+  "#22c55e",
+  "#f97316",
+  "#6366f1",
+  "#14b8a6",
+];
+
+function formatTrendDayLabel(ymd: string): string {
+  const [yy, mm, dd] = ymd.split("-").map(Number);
+  const d = new Date(yy, mm - 1, dd);
+  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+
+/** Single-day or multi-day bucket label for the x-axis. */
+function formatTrendBucketLabel(startYmd: string, endYmd: string): string {
+  if (startYmd === endYmd) {
+    return formatTrendDayLabel(startYmd);
+  }
+  const [y1, m1, d1] = startYmd.split("-").map(Number);
+  const [y2, m2, d2] = endYmd.split("-").map(Number);
+  const a = new Date(y1, m1 - 1, d1);
+  const b = new Date(y2, m2 - 1, d2);
+  const oShort: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+  const oYear: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
+  const sameYear = a.getFullYear() === b.getFullYear();
+  return `${a.toLocaleDateString(undefined, sameYear ? oShort : oYear)}–${b.toLocaleDateString(undefined, oYear)}`;
+}
+
+/**
+ * Stacked bars for approved leave volume by **start date** (`total_days` per row).
+ * - If the selected range has at most 7 (weekly) or 14 (14-day mode) calendar days: **one bar per day**.
+ * - If the range is longer: it is split into **7 or 14 contiguous buckets covering the full range** (not only the last week),
+ *   so totals across bars match KPIs for the same period (each approved leave is counted once in the bucket where its start falls).
+ * `rows` should be **approved** only; categories should exclude WFH if you hide that type from the chart.
+ */
+export function buildLeaveStartTrend(
+  rows: any[],
+  view: TrendView,
+  categories: LeaveCategoryRef[],
+  rangeStartYmd: string,
+  rangeEndYmd: string,
+): {
+  labels: string[];
+  series: { name: string; data: number[] }[];
+} {
+  if (!rangeStartYmd || !rangeEndYmd || rangeStartYmd > rangeEndYmd || !categories.length) {
+    return { labels: [], series: categories.map((c) => ({ name: c.name, data: [] })) };
+  }
+
+  const allDays = eachYmdInclusive(rangeStartYmd, rangeEndYmd);
+  const n = allDays.length;
+  if (n === 0) {
+    return { labels: [], series: categories.map((c) => ({ name: c.name, data: [] })) };
+  }
+
+  const maxBars = view === "week" ? 7 : 14;
+  const useDailyBars = n <= maxBars;
+  const bucketCount = useDailyBars ? n : maxBars;
+
+  const labels: string[] = [];
+  const seriesData: number[][] = categories.map(() => []);
+
+  for (let b = 0; b < bucketCount; b++) {
+    let yStart: string;
+    let yEnd: string;
+    if (useDailyBars) {
+      yStart = allDays[b];
+      yEnd = allDays[b];
+      labels.push(formatTrendDayLabel(yStart));
+    } else {
+      const i0 = Math.floor((b * n) / bucketCount);
+      const i1 = Math.floor(((b + 1) * n) / bucketCount) - 1;
+      yStart = allDays[i0];
+      yEnd = allDays[i1];
+      labels.push(formatTrendBucketLabel(yStart, yEnd));
+    }
+
+    const dayTotals = categories.map(() => 0);
+    for (const row of rows) {
+      if (statusOf(row) !== "approved") continue;
+      const ymd = leaveStartYmdDhaka(row);
+      if (!ymd || ymd < yStart || ymd > yEnd) continue;
+      const cid = rowLeaveCategoryId(row);
+      if (cid == null) continue;
+      const idx = categories.findIndex((c) => c.id === cid);
+      if (idx < 0) continue;
+      const days = Number(row.total_days ?? row.days ?? 0) || 0;
+      dayTotals[idx] += days;
+    }
+    for (let c = 0; c < categories.length; c++) {
+      seriesData[c].push(Math.round(dayTotals[c] * 10) / 10);
+    }
+  }
+
+  return {
+    labels,
+    series: categories.map((c, idx) => ({
+      name: c.name,
+      data: seriesData[idx] ?? [],
+    })),
+  };
+}
+
+export function upcomingLeaves(rows: any[], limit = 8): any[] {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return rows
+    .filter((r) => {
+      const st = statusOf(r);
+      if (st !== "approved" && st !== "pending") return false;
+      const t = parseYmd(r.start_date);
+      if (!t) return false;
+      t.setHours(0, 0, 0, 0);
+      return t.getTime() >= today.getTime();
+    })
+    .sort((a, b) => {
+      const ta = parseYmd(a.start_date)?.getTime() ?? 0;
+      const tb = parseYmd(b.start_date)?.getTime() ?? 0;
+      return ta - tb;
+    })
+    .slice(0, limit);
+}
+
+/** Upcoming leaves (start ≥ today Dhaka) with start in [rangeStartYmd, rangeEndYmd]. */
+export function upcomingLeavesInRange(
+  rows: any[],
+  limit: number,
+  rangeStartYmd: string,
+  rangeEndYmd: string,
+  excludeWorkFromHome: boolean,
+): any[] {
+  const today = todayYmdDhaka();
+  return (rows || [])
+    .filter((r) => {
+      if (excludeWorkFromHome && isWorkFromHomeRow(r)) return false;
+      const st = statusOf(r);
+      if (st !== "approved" && st !== "pending") return false;
+      const ymd = leaveStartYmdDhaka(r);
+      if (!ymd) return false;
+      if (ymd < today) return false;
+      if (ymd < rangeStartYmd || ymd > rangeEndYmd) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      const ta = parseBackendDate(a.start_date)?.getTime() ?? 0;
+      const tb = parseBackendDate(b.start_date)?.getTime() ?? 0;
+      return ta - tb;
+    })
+    .slice(0, limit);
+}
+
+export function pendingLeaves(rows: any[]): any[] {
+  return rows.filter((r) => statusOf(r) === "pending");
+}
+
+/** Pending with start (Dhaka) in range; optionally exclude Work From Home. */
+export function pendingLeavesInRange(
+  rows: any[],
+  rangeStartYmd: string,
+  rangeEndYmd: string,
+  excludeWorkFromHome: boolean,
+): any[] {
+  return (rows || []).filter((r) => {
+    if (statusOf(r) !== "pending") return false;
+    if (excludeWorkFromHome && isWorkFromHomeRow(r)) return false;
+    const ymd = leaveStartYmdDhaka(r);
+    if (!ymd) return false;
+    return ymd >= rangeStartYmd && ymd <= rangeEndYmd;
+  });
+}

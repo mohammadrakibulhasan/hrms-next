@@ -5,6 +5,9 @@ import type {
 } from "./AttendanceSummaryDetailModal";
 
 const STATUS_BY_KIND: Record<AttendanceSummaryDetailKind, string[]> = {
+  present: ["Present"],
+  absent: ["Absent"],
+  holiday: ["Holiday"],
   late: ["Late"],
   wfh: ["WFH"],
   half_day: ["Half Day"],

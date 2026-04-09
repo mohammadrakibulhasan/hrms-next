@@ -1,22 +1,53 @@
 "use client";
-import { usePathname } from 'next/navigation';
+import { usePathname } from "next/navigation";
+
+/**
+ * Browser tab titles aligned with sidebar module names (see sidebar-data.ts).
+ */
+export function getPageTitle(pathname: string | null): string {
+  const p = pathname || "/";
+
+  if (p === "/") return "Dashboard";
+
+  if (p.startsWith("/auth/sign-in")) return "Sign In";
+  if (p.startsWith("/auth/forget-password")) return "Forgot Password";
+  if (p.startsWith("/auth/reset-password")) return "Reset Password";
+
+  if (p.startsWith("/hrm/employee-profile")) return "Employee Profile";
+  if (/^\/employees\/[^/]+$/.test(p)) return "Employee Profile";
+  if (p === "/employees") return "Employees";
+
+  if (p === "/my-attendance") return "My Attendance";
+  if (p === "/my-leaves") return "My Leaves";
+  if (p === "/my-profile") return "My Profile";
+
+  if (p === "/admin-attendance") return "Team Attendance";
+  if (p === "/admin-leaves") return "Team Leaves";
+  if (p === "/admin-work-from-home") return "Work from home";
+  if (p === "/admin-leave-category") return "Leave Category";
+  if (p === "/admin-leave-balance") return "Leave Balance";
+
+  if (p === "/holidays") return "Holidays";
+  if (p === "/events") return "Events";
+  if (p === "/calendar") return "Calendar";
+  if (p === "/announcement") return "Announcement";
+
+  if (p === "/company/departments") return "Departments";
+  if (p === "/company/designations") return "Designations";
+  if (p === "/company/privacy-and-policy") return "Privacy and Policy";
+
+  if (p.startsWith("/administration/roles-permissions")) return "Roles & Permissions";
+
+  if (p === "/404-error" || p === "/not-found") return "Page Not Found";
+
+  if (p.includes("/dashboard")) return "Dashboard";
+
+  return "HRM System";
+}
 
 const usePageTitle = () => {
   const pathname = usePathname();
-
-  const getTitle = (path: string): string => {
-    if (path === '/') return 'HRM Dashboard';
-    if (path.includes('/auth/sign-in')) return 'Sign In - HRM';
-    if (path.includes('/auth/sign-up')) return 'Sign Up - HRM';
-    if (path.includes('/auth/forgot-password')) return 'Forgot Password - HRM';
-    if (path.includes('/auth/reset-password')) return 'Reset Password - HRM';
-    if (path.includes('/hrm/')) return 'HRM Management';
-    if (path.includes('/employee')) return 'Employee Management';
-    if (path.includes('/dashboard')) return 'Dashboard';
-    return 'HRM System';
-  };
-
-  return getTitle(pathname);
+  return getPageTitle(pathname);
 };
 
 export default usePageTitle;

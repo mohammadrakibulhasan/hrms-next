@@ -6,7 +6,7 @@ import React, { Suspense } from 'react';
 const AdminLeavesPage = () => {
   return (
     <>
-      <MetaData pageTitle="Admin Leaves">
+      <MetaData>
         <Wrapper>
           <Suspense fallback={<div className="p-8 text-center text-body">Loading…</div>}>
             <AdminLeavesMainArea />

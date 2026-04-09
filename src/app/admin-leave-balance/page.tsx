@@ -7,7 +7,7 @@ import MetaData from "@/hooks/useMetaData";
 const LeaveBalancePage = () => {
     return (
         <>
-            <MetaData pageTitle="Leave Balance">
+            <MetaData>
                 <Wrapper>
                     <LeaveBalanceMainArea />
                 </Wrapper>

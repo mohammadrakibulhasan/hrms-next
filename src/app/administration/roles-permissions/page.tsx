@@ -6,7 +6,7 @@ import React from 'react';
 const RolesPermissionsPage = () => {
     return (
         <>
-        <MetaData pageTitle="Roles & Permissions">
+        <MetaData>
         <Wrapper>
             <RolesPermissionsMainArea />
         </Wrapper>

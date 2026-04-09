@@ -6,7 +6,7 @@ import React from 'react';
 const DesignationsPage = () => {
   return (
     <>
-      <MetaData pageTitle="Designation">
+      <MetaData>
         <Wrapper>
           <DesignationsMainArea />
         </Wrapper>
