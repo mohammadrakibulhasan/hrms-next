@@ -18,6 +18,7 @@ import { attendanceLabelToBadge } from "@/lib/attendanceBadge";
 import { buildMyAttendanceGridRow } from "@/lib/myAttendanceGrid";
 import { dateKeysForMonth, getDaysInMonth, weekdayShortForDay } from "@/lib/attendanceMonthUtils";
 import useGlobalContext from "@/hooks/use-context";
+import { useAuth } from "@/contexts/AuthContext";
 import AttendanceStatusLegend from "../attendance/AttendanceStatusLegend";
 
 export interface IEmployeeAttendanceTableProps {
@@ -39,6 +40,12 @@ const EmployeeAttendanceTable = ({
   highlightFromDay: hFromProp,
   highlightToDay: hToProp,
 }: IEmployeeAttendanceTableProps) => {
+  const { user } = useAuth();
+  const viewerId = Number(user?.id);
+  const viewerUserId = Number.isFinite(viewerId) ? viewerId : 0;
+  const viewerName =
+    typeof user?.name === "string" && user.name.trim() !== "" ? user.name.trim() : "My attendance";
+
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [popoverContent, setPopoverContent] = React.useState<string>("");
 
@@ -66,8 +73,8 @@ const EmployeeAttendanceTable = ({
 
   const dynamicRows = React.useMemo(() => {
     if (!attendanceData || attendanceData.length === 0) return [];
-    return [buildMyAttendanceGridRow(attendanceData, y, m)];
-  }, [attendanceData, y, m]);
+    return [buildMyAttendanceGridRow(attendanceData, y, m, viewerUserId, viewerName)];
+  }, [attendanceData, y, m, viewerUserId, viewerName]);
 
   const displayData = React.useMemo(
     () => (attendanceData && attendanceData.length > 0 ? dynamicRows : []),
@@ -145,6 +152,10 @@ const EmployeeAttendanceTable = ({
                                   typeof cellData === "object" && cellData !== null
                                     ? cellData.checkIn
                                     : null;
+                                const location =
+                                  typeof cellData === "object" && cellData !== null
+                                    ? (cellData as { location?: string | null }).location
+                                    : null;
                                 const badge = attendanceLabelToBadge(
                                   typeof status === "string" ? status : String(status ?? ""),
                                 );
@@ -176,12 +187,20 @@ const EmployeeAttendanceTable = ({
                                       type="button"
                                       className="mx-auto flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-transparent p-0.5 text-center leading-none transition hover:opacity-90"
                                       onClick={(e) => {
-                                        if (checkIn) {
+                                        const details = [
+                                          checkIn ? `Check-in: ${checkIn}` : null,
+                                          location ? `Location: ${location}` : null,
+                                        ]
+                                          .filter(Boolean)
+                                          .join("\n");
+                                        if (details) {
                                           e.stopPropagation();
-                                          handlePopoverOpen(e, checkIn);
+                                          handlePopoverOpen(e, details);
                                         }
                                       }}
-                                      style={{ cursor: checkIn ? "pointer" : "default" }}
+                                      style={{
+                                        cursor: checkIn || location ? "pointer" : "default",
+                                      }}
                                     >
                                       <span
                                         className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-sm ${badge.className}`}
@@ -229,7 +248,7 @@ const EmployeeAttendanceTable = ({
         onClose={handlePopoverClose}
         disableRestoreFocus
       >
-        <Typography sx={{ p: 1 }}>Check In: {popoverContent}</Typography>
+        <Typography sx={{ p: 1, whiteSpace: "pre-line" }}>{popoverContent}</Typography>
       </Popover>
     </>
   );

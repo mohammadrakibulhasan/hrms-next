@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
 import UserIcon from '@/svg/header-svg/Profile/UserIcon';
 import AddAccountIcon from '@/svg/header-svg/Profile/AddAccountIcon';
@@ -14,14 +14,36 @@ import { getImageUrl } from '@/lib/utils/imageUrl';
 type TUserProps = {
   handleShowUserDrowdown: () => void;
   isOpenUserDropdown: boolean;
+  closeUserDropdown: () => void;
 };
 
 const HeaderUserProfile = ({
   handleShowUserDrowdown,
   isOpenUserDropdown,
+  closeUserDropdown,
 }: TUserProps) => {
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpenUserDropdown) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const root = containerRef.current;
+      const target = event.target as Node | null;
+      if (root && target && !root.contains(target)) {
+        closeUserDropdown();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [isOpenUserDropdown, closeUserDropdown]);
 
   const handleLogout = () => {
     logout();
@@ -29,7 +51,7 @@ const HeaderUserProfile = ({
 
   return (
     <>
-      <div className="nav-item relative">
+      <div ref={containerRef} className="nav-item relative">
         {/* Button avoids href="#" which scrolls the page to the top */}
         <button
           type="button"

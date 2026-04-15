@@ -3,6 +3,34 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html {
+    font-family: "DM Sans", sans-serif;
+  }
+}
+
+/* Global route transition (see GlobalLoadingIndicators.tsx) */
+@keyframes hrms-nav-progress {
+  0% {
+    transform: translateX(-102%);
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0%);
+    opacity: 0;
+  }
+}
+
+.hrms-nav-progress-inner {
+  width: 100%;
+  transform: translateX(-102%);
+  animation: hrms-nav-progress 0.65s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+
 /* Team attendance: calendar above sticky table / overflow parents */
 .attendance-datepicker-popper {
   z-index: 1400;

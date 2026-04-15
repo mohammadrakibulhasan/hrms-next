@@ -161,7 +161,7 @@ const EmailComposeMainArea = () => {
                                   link_default_target: "_blank",
                                   quickbars_insert_toolbar: false,
                                   content_style:
-                                    "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }",
+                                    "body { font-family: 'DM Sans', sans-serif; font-size: 14px }",
                                 }}
                               />
                             </div>

@@ -109,6 +109,14 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
     const openLog = getOpenLog(todayRecord?.logs);
     const isClockedIn = isCheckedInFromDayRow({ attendance: todayRecord });
     const hasAttendanceToday = !!todayRecord?.start_datetime;
+    const checkInLocation =
+        typeof todayRecord?.location === "string" && todayRecord.location.trim() !== ""
+            ? todayRecord.location.trim().toLowerCase() === "office"
+                ? "Office"
+                : todayRecord.location.trim().toLowerCase() === "remote"
+                  ? "Remote"
+                  : todayRecord.location.trim()
+            : null;
 
     return (
         <>
@@ -185,6 +193,12 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                         </div>
                                     ))}
                                 </div>
+                            ) : null}
+                            {checkInLocation ? (
+                                <p className="mt-2 text-center text-xs text-gray-500">
+                                    Check-in location:{" "}
+                                    <span className="font-semibold text-gray-700">{checkInLocation}</span>
+                                </p>
                             ) : null}
                         </div>
 

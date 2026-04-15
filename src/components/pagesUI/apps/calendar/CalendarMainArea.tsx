@@ -1,87 +1,132 @@
-"use client"
+"use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import FullCalendar from "@fullcalendar/react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
-import AddEventModal from "./AddEventModal";
+import type { DatesSetArg } from "@fullcalendar/core";
 import ViewEventModal from "./ViewEventModal";
 import { apiService } from "@/services/apiService";
-import { toFullCalendarAllDayRange } from "@/lib/calendarHolidayRange";
+import {
+  toFullCalendarAllDayRange,
+  holidayNamedDatesSet,
+} from "@/lib/calendarHolidayRange";
+import { buildMyAttendanceFullCalendarEvents } from "@/lib/calendarAttendanceEvents";
+import AttendanceStatusLegend from "@/components/pagesUI/hrm/attendance/AttendanceStatusLegend";
+
+const weekendBackgroundEvents = [
+  {
+    daysOfWeek: [5, 6],
+    display: "background" as const,
+    color: "#dc3545",
+    allDay: true,
+  },
+];
 
 const CalendarMainArea = () => {
-  const [modalOpen, setModalOpen] = useState(false);
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
-  const [events, setEvents] = useState<any[]>([]);
+  const [holidayRows, setHolidayRows] = useState<any[]>([]);
+  const [attendanceRecords, setAttendanceRecords] = useState<any[]>([]);
+  const attendanceYmRef = useRef<{ y: number; m: number } | null>(null);
 
   useEffect(() => {
     const fetchHolidays = async () => {
       try {
         const response = await apiService.get("/tenant/holidays");
-        let fetchedEvents: any[] = [];
-
-        if (response && response.data && Array.isArray(response.data)) {
-          fetchedEvents = response.data.flatMap((holiday: any) => {
-            const range = toFullCalendarAllDayRange(holiday);
-            if (!range) return [];
-            const { start: startDate, end: endDate } = range;
-
-            return [
-              {
-                id: holiday.id,
-                title: holiday.title || holiday.holidayName,
-                start: startDate,
-                end: endDate,
-                allDay: true,
-                backgroundColor: "#dc3545", // Red for holidays
-                borderColor: "#dc3545",
-                extendedProps: {
-                  description: holiday.description,
-                  type: holiday.type,
-                  holiday: holiday,
-                },
-              },
-            ];
-          });
-        }
-
-        // Add Friday and Saturday as weekend (background color)
-        const weekendEvents = [
-          {
-            daysOfWeek: [5, 6], // Friday, Saturday
-            display: "background",
-            color: "#dc3545", // Light red background for weekends
-            allDay: true
-          }
-        ];
-
-        setEvents([...fetchedEvents, ...weekendEvents]);
+        const rows =
+          response?.data && Array.isArray(response.data) ? response.data : [];
+        setHolidayRows(rows);
       } catch (error) {
         console.error("Failed to fetch holidays for calendar:", error);
-        // Even on error, show weekends
-        setEvents([{
-          daysOfWeek: [5, 6],
-          display: "background",
-          color: "#dc3545",
-          allDay: true
-        }]);
+        setHolidayRows([]);
       }
     };
 
     fetchHolidays();
   }, []);
 
+  const holidayFcEvents = useMemo(() => {
+    return holidayRows.flatMap((holiday: any) => {
+      const range = toFullCalendarAllDayRange(holiday);
+      if (!range) return [];
+      const { start: startDate, end: endDate } = range;
+
+      return [
+        {
+          id: `holiday-${holiday.id}`,
+          title: holiday.title || holiday.holidayName,
+          start: startDate,
+          end: endDate,
+          allDay: true,
+          backgroundColor: "#dc3545",
+          borderColor: "#dc3545",
+          extendedProps: {
+            description: holiday.description,
+            type: holiday.type,
+            holiday,
+          },
+        },
+      ];
+    });
+  }, [holidayRows]);
+
+  const holidayDateSet = useMemo(
+    () => holidayNamedDatesSet(holidayRows),
+    [holidayRows],
+  );
+
+  const attendanceFcEvents = useMemo(
+    () =>
+      buildMyAttendanceFullCalendarEvents(attendanceRecords, {
+        omitWeekend: true,
+        omitHolidayWhenDateIn: holidayDateSet,
+      }),
+    [attendanceRecords, holidayDateSet],
+  );
+
+  const events = useMemo(
+    () => [...holidayFcEvents, ...weekendBackgroundEvents, ...attendanceFcEvents],
+    [holidayFcEvents, attendanceFcEvents],
+  );
+
+  const handleDatesSet = useCallback(async (info: DatesSetArg) => {
+    const d = info.view.calendar.getDate();
+    const cy = d.getFullYear();
+    const cm = d.getMonth() + 1;
+    const prev = attendanceYmRef.current;
+    if (prev?.y === cy && prev?.m === cm) return;
+    attendanceYmRef.current = { y: cy, m: cm };
+
+    try {
+      const params = new URLSearchParams();
+      params.append("month", String(cm));
+      params.append("year", String(cy));
+      const response = await apiService.put(
+        `/user/my-attendence?${params.toString()}`,
+        {},
+      );
+      if (response?.success && response.data) {
+        setAttendanceRecords(response.data);
+      } else if (Array.isArray(response)) {
+        setAttendanceRecords(response);
+      } else {
+        setAttendanceRecords([]);
+      }
+    } catch (error) {
+      console.error("Failed to fetch my attendance for calendar:", error);
+      setAttendanceRecords([]);
+    }
+  }, []);
+
   const handleEventClick = (clickInfo: any) => {
-    // Prevent clicking on background events (weekends)
-    if (clickInfo.event.display === 'background') return;
+    if (clickInfo.event.display === "background") return;
 
     setSelectedEvent(clickInfo.event);
     setViewModalOpen(true);
   };
 
-  /* Fits month grid to the screen; liquid layout avoids inner .fc-scroller (tall scrollbar). */
   const calendarHeight = "calc(100dvh - 14rem)";
 
   return (
@@ -124,37 +169,35 @@ const CalendarMainArea = () => {
           cursor: pointer;
         }
       `}</style>
-      {/* -- App side area start -- */}
       <div className="app__slide-wrapper flex min-h-0 w-full flex-1 flex-col">
         <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-2 sm:px-3 xl:px-4 4xl:max-w-[1320px]">
           <Breadcrumb breadTitle="Calendar" subTitle="Home" />
+          <div className="mb-4">
+            <AttendanceStatusLegend title="Attendance & leave key" />
+          </div>
           <div className="grid min-h-0 flex-1 grid-cols-12">
-            {/* <div className="col-span-12 flex mb-5 justify-end text-end">
-            <button type="button" onClick={() => setModalOpen(true)} className="btn btn-primary">Add
-              New Event</button>
-          </div> */}
             <div className="col-span-12 flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="card__wrapper calendar-wrapper mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col">
                 <FullCalendar
                   plugins={[dayGridPlugin, timeGridPlugin, listPlugin]}
                   initialView="dayGridMonth"
                   headerToolbar={{
-                    left: 'prev next today',
-                    center: 'title',
-                    right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+                    left: "prev next today",
+                    center: "title",
+                    right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                   }}
                   height={calendarHeight}
                   handleWindowResize={true}
                   allDayText="All-Day"
                   navLinks={true}
                   businessHours={{
-                    daysOfWeek: [0, 1, 2, 3, 4], // Sunday - Thursday
+                    daysOfWeek: [0, 1, 2, 3, 4],
                   }}
-                  editable={true}
-                  selectable={true}
+                  editable={false}
+                  selectable={false}
                   events={events}
                   eventClick={handleEventClick}
-                  /* true + short month cells => only 1 row fits; rest become "+N more" (often misread / misplaced on mobile) */
+                  datesSet={handleDatesSet}
                   dayMaxEvents={false}
                 />
               </div>
@@ -162,13 +205,11 @@ const CalendarMainArea = () => {
           </div>
         </div>
       </div>
-      {/* -- App side area end -- */}
-      {modalOpen && <AddEventModal open={modalOpen} setOpen={setModalOpen} />}
       {viewModalOpen && selectedEvent && (
-        <ViewEventModal 
-          open={viewModalOpen} 
-          setOpen={setViewModalOpen} 
-          event={selectedEvent} 
+        <ViewEventModal
+          open={viewModalOpen}
+          setOpen={setViewModalOpen}
+          event={selectedEvent}
         />
       )}
     </div>

@@ -486,6 +486,10 @@ const AdminAttendanceTable = ({
                                   typeof cellData === "object" && cellData !== null
                                     ? cellData.checkIn
                                     : null;
+                                const location =
+                                  typeof cellData === "object" && cellData !== null
+                                    ? (cellData as { location?: string | null }).location
+                                    : null;
                                 const badge = attendanceLabelToBadge(
                                   typeof status === "string" ? status : String(status ?? ""),
                                 );
@@ -495,6 +499,12 @@ const AdminAttendanceTable = ({
                                   dayNum >= highlightLo &&
                                   dayNum <= highlightHi;
                                 const wd = weekdayShortForDay(year, month, dayNum);
+                                const dayDetails = [
+                                  checkIn ? `Check-in: ${checkIn}` : null,
+                                  location ? `Location: ${location}` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join("\n");
                                 return (
                                   <Box
                                     key={dateKey}
@@ -543,12 +553,12 @@ const AdminAttendanceTable = ({
                                       type="button"
                                       className="flex min-h-[30px] min-w-[30px] items-center justify-center rounded-full border border-transparent p-0.5 transition hover:opacity-90"
                                       onClick={(e) => {
-                                        if (checkIn) {
+                                        if (dayDetails) {
                                           e.stopPropagation();
-                                          handlePopoverOpen(e, checkIn);
+                                          handlePopoverOpen(e, dayDetails);
                                         }
                                       }}
-                                      style={{ cursor: checkIn ? "pointer" : "default" }}
+                                      style={{ cursor: dayDetails ? "pointer" : "default" }}
                                     >
                                       <span
                                         className={`inline-flex min-h-[26px] min-w-[26px] items-center justify-center rounded-full px-0.5 text-[0.65rem] font-bold shadow-sm ${badge.className}`}
@@ -778,12 +788,21 @@ const AdminAttendanceTable = ({
                               const cellData = row?.[dateKey];
                               const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : cellData;
                               const checkIn = (typeof cellData === 'object' && cellData !== null) ? cellData.checkIn : null;
+                              const location = (typeof cellData === 'object' && cellData !== null)
+                                ? (cellData as { location?: string | null }).location
+                                : null;
                               const badge = attendanceLabelToBadge(
                                 typeof status === "string" ? status : String(status ?? "")
                               );
                               const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
                               const inRange =
                                 !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
+                              const dayDetails = [
+                                checkIn ? `Check-in: ${checkIn}` : null,
+                                location ? `Location: ${location}` : null,
+                              ]
+                                .filter(Boolean)
+                                .join("\n");
 
                               return (
                                 <TableCell
@@ -805,12 +824,12 @@ const AdminAttendanceTable = ({
                                     type="button"
                                     className="mx-auto flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-transparent p-0.5 text-center leading-none transition hover:opacity-90"
                                     onClick={(e) => {
-                                        if (checkIn) {
+                                        if (dayDetails) {
                                             e.stopPropagation();
-                                            handlePopoverOpen(e, checkIn);
+                                            handlePopoverOpen(e, dayDetails);
                                         }
                                     }}
-                                    style={{ cursor: checkIn ? 'pointer' : 'default' }}
+                                    style={{ cursor: dayDetails ? 'pointer' : 'default' }}
                                   >
                                     <span
                                       className={`inline-flex min-h-[28px] min-w-[28px] max-w-[36px] items-center justify-center rounded-full px-1 text-[0.7rem] font-bold shadow-sm ${badge.className}`}
@@ -896,7 +915,7 @@ const AdminAttendanceTable = ({
         onClose={handlePopoverClose}
         disableRestoreFocus
       >
-        <Typography sx={{ p: 1 }}>Check In: {popoverContent}</Typography>
+        <Typography sx={{ p: 1, whiteSpace: "pre-line" }}>{popoverContent}</Typography>
       </Popover>
     </>
   );

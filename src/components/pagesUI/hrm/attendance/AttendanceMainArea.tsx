@@ -1,6 +1,7 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import AttendancePastelSummary from "./AttendancePastelSummary";
 import AdminAttendanceTable from "./AdminAttendanceTable";
 import AttendanceStatusLegend from "./AttendanceStatusLegend";
@@ -14,17 +15,61 @@ import AttendanceSummaryDetailModal, {
 import { buildAttendanceSummaryDetailRows } from "./attendanceSummaryDetailRows";
 import { apiService } from "@/services/apiService";
 import { IAdminAttendance, IAttendanceSummary } from "@/interface/table.interface";
-import { dateKeysForMonth, clampDayToMonth } from "@/lib/attendanceMonthUtils";
-import { summarizeAttendanceGridRange } from "@/lib/attendanceRangeSummary";
+import { dateKeysForMonth, clampDayToMonth, parseIsoDateParts } from "@/lib/attendanceMonthUtils";
+import {
+  summarizeAttendanceGridRange,
+  getPendingLeaveOverlapStats,
+} from "@/lib/attendanceRangeSummary";
+import { usePermission } from "@/hooks/usePermission";
+
+const YMD_PARAM = /^\d{4}-\d{2}-\d{2}$/;
 
 const AttendanceMainArea = () => {
+  const searchParams = useSearchParams();
+  const { checkRole, hasAnyRole } = usePermission();
+  const isLineManager = checkRole("Line Manager");
+  const hrLeadershipSummary = hasAnyRole(["Super Admin", "Tenant Admin", "HR", "Line Manager"]);
   const [filters, setFilters] = useState<TeamAttendanceFilters>(() => getDefaultTeamAttendanceFilters());
   const [tableData, setTableData] = useState<IAdminAttendance[]>([]);
   const [totalEmployee, setTotalEmployee] = useState(0);
-  const [pendingLeaveCount, setPendingLeaveCount] = useState(0);
+  const [adminLeaveRequests, setAdminLeaveRequests] = useState<
+    Array<{ status?: string; user_id?: number; user?: { id?: number }; start_date?: string; end_date?: string }>
+  >([]);
   const [viewTab, setViewTab] = useState<"summary" | "detail">("summary");
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailKind, setDetailKind] = useState<AttendanceSummaryDetailKind | null>(null);
+
+  const urlFrom = searchParams.get("from");
+  const urlTo = searchParams.get("to");
+  const urlTab = searchParams.get("tab");
+
+  useEffect(() => {
+    if (urlTab === "detail" || urlTab === "summary") {
+      setViewTab(urlTab);
+    }
+    if (
+      !urlFrom ||
+      !urlTo ||
+      !YMD_PARAM.test(urlFrom) ||
+      !YMD_PARAM.test(urlTo)
+    ) {
+      return;
+    }
+    const lo = urlFrom <= urlTo ? urlFrom : urlTo;
+    const hi = urlFrom <= urlTo ? urlTo : urlFrom;
+    const [y1, m1, d1] = lo.split("-").map(Number);
+    const [y2, m2, d2] = hi.split("-").map(Number);
+    if (y1 !== y2 || m1 !== m2) {
+      return;
+    }
+    setFilters((prev) => ({
+      ...prev,
+      year: String(y1),
+      month: String(m1),
+      highlightFromDay: String(d1),
+      highlightEndDay: String(d2),
+    }));
+  }, [urlFrom, urlTo, urlTab]);
 
   const y = parseInt(filters.year, 10) || new Date().getFullYear();
   const m = parseInt(filters.month, 10) || 1;
@@ -35,23 +80,29 @@ const AttendanceMainArea = () => {
       const params = new URLSearchParams();
       if (currentFilters.month) params.append("month", currentFilters.month);
       if (currentFilters.year) params.append("year", currentFilters.year);
-      if (currentFilters.department) params.append("department_id", currentFilters.department);
+      if (currentFilters.department && !isLineManager) {
+        params.append("department_id", currentFilters.department);
+      }
       if (currentFilters.search.trim()) params.append("search", currentFilters.search.trim());
       /* Omit `day` — full month grid per user. */
 
       const queryString = params.toString();
       const endpoint = queryString ? `/tenant/attendance-dashboard?${queryString}` : "/tenant/attendance-dashboard";
 
+      const gridYear = parseInt(currentFilters.year, 10) || new Date().getFullYear();
+      const gridMonth = parseInt(currentFilters.month, 10) || 1;
+
       const [result, leaveRes] = await Promise.all([
         apiService.get(endpoint),
-        apiService.get("/tenant/leaves/leave-data").catch(() => null),
+        apiService.get(`/tenant/leaves/leave-data?year=${gridYear}`).catch(() => null),
       ]);
 
-      let pending = 0;
-      if (leaveRes && typeof leaveRes === "object" && (leaveRes as any).success && (leaveRes as any).data?.count) {
-        pending = Number((leaveRes as any).data.count.pending_leave) || 0;
+      if (leaveRes && typeof leaveRes === "object" && (leaveRes as any).success && (leaveRes as any).data) {
+        const raw = (leaveRes as any).data.leave_requests;
+        setAdminLeaveRequests(Array.isArray(raw) ? raw : []);
+      } else {
+        setAdminLeaveRequests([]);
       }
-      setPendingLeaveCount(pending);
 
       if (result.success) {
         setTotalEmployee(result.data.counts?.total_employee ?? 0);
@@ -103,14 +154,26 @@ const AttendanceMainArea = () => {
                 displayStatus = status || "";
             }
 
-            let day = 1;
+            let day: number | null = null;
             if (att.date) {
-              day = new Date(att.date).getDate();
+              const parts = parseIsoDateParts(att.date);
+              if (parts && parts.y === gridYear && parts.m === gridMonth) {
+                day = parts.d;
+              } else {
+                const fallback = new Date(att.date);
+                if (!Number.isNaN(fallback.getTime())) {
+                  if (fallback.getFullYear() === gridYear && fallback.getMonth() + 1 === gridMonth) {
+                    day = fallback.getDate();
+                  }
+                }
+              }
             }
+            if (day == null || day < 1) return;
 
             employeeRow[`date${day}`] = {
               status: displayStatus,
               checkIn: att.checkin_time,
+              location: att.location ?? null,
               toString: () => displayStatus,
             };
           });
@@ -123,11 +186,17 @@ const AttendanceMainArea = () => {
     } catch (error) {
       console.error("Failed to fetch attendance data:", error);
     }
-  }, [filters]);
+  }, [filters, isLineManager]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    if (isLineManager && filters.department) {
+      setFilters((prev) => ({ ...prev, department: "" }));
+    }
+  }, [isLineManager, filters.department]);
 
   const handleFilterChange = (newFilters: TeamAttendanceFilters) => {
     setFilters(newFilters);
@@ -140,17 +209,56 @@ const AttendanceMainArea = () => {
       ? hf
       : clampDayToMonth(parseInt(filters.highlightEndDay, 10) || hf, y, m);
 
+  const visibleUserIds = useMemo(
+    () => new Set(tableData.map((r) => Number(r.id)).filter((id) => Number.isFinite(id))),
+    [tableData],
+  );
+
+  /** When the grid is narrowed, pending should match only people on the grid; otherwise match Leave Admin (full API scope). */
+  const restrictPendingToAttendanceGrid =
+    Boolean(filters.search.trim()) || (!isLineManager && Boolean(filters.department));
+
+  const pendingLeaveOverlap = useMemo(
+    () =>
+      getPendingLeaveOverlapStats(adminLeaveRequests, y, m, Math.min(hf, ht), Math.max(hf, ht), {
+        restrictToUserIds: restrictPendingToAttendanceGrid ? visibleUserIds : undefined,
+        excludeWorkFromHome: true,
+      }),
+    [
+      adminLeaveRequests,
+      y,
+      m,
+      hf,
+      ht,
+      restrictPendingToAttendanceGrid,
+      visibleUserIds,
+    ],
+  );
+
   const summaryData: IAttendanceSummary | null = useMemo(() => {
-    return summarizeAttendanceGridRange(
+    const base = summarizeAttendanceGridRange(
       tableData,
       Math.min(hf, ht),
       Math.max(hf, ht),
       totalEmployee,
-      pendingLeaveCount,
+      pendingLeaveOverlap.requestCount,
     );
-  }, [tableData, hf, ht, totalEmployee, pendingLeaveCount]);
+    return {
+      ...base,
+      unique_pending_leave_employees: pendingLeaveOverlap.uniqueEmployees,
+    };
+  }, [tableData, hf, ht, totalEmployee, pendingLeaveOverlap]);
 
-  const selectedDayForModal = Math.min(hf, ht);
+  /** Same highlighted range as summary cards, for deep-linking to Leave Admin (`from` / `to`). */
+  const leaveDashboardRange = useMemo(() => {
+    const lo = Math.min(hf, ht);
+    const hi = Math.max(hf, ht);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return {
+      start: `${y}-${pad(m)}-${pad(lo)}`,
+      end: `${y}-${pad(m)}-${pad(hi)}`,
+    };
+  }, [y, m, hf, ht]);
 
   const detailDateLabel = useMemo(() => {
     const a = new Date(y, m - 1, Math.min(hf, ht));
@@ -168,8 +276,15 @@ const AttendanceMainArea = () => {
 
   const detailRows = useMemo(() => {
     if (!detailKind) return [];
-    return buildAttendanceSummaryDetailRows(tableData, selectedDayForModal, detailKind);
-  }, [detailKind, tableData, selectedDayForModal]);
+    return buildAttendanceSummaryDetailRows(
+      tableData,
+      Math.min(hf, ht),
+      Math.max(hf, ht),
+      detailKind,
+      y,
+      m,
+    );
+  }, [detailKind, tableData, hf, ht, y, m]);
 
   const openDetail = useCallback((kind: AttendanceSummaryDetailKind) => {
     setDetailKind(kind);
@@ -191,9 +306,10 @@ const AttendanceMainArea = () => {
               <h1 className="text-xl font-semibold tracking-tight text-title dark:text-title-dark sm:text-2xl">
                 Team attendance report
               </h1>
-              <p className="mt-1 text-sm text-muted">
-                Use the date picker to choose the month and the days to highlight; the grid always shows that full
-                month. Summary totals use the highlighted days only.
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                {viewTab === "summary"
+                  ? "Set the month and highlighted days below. Summary totals use that range. Summary cards link to Team attendance (detail), Work from home, or Team leaves with the same date range where applicable."
+                  : "Use the date picker for the month and days to highlight; the grid shows the full month. Summary totals use the highlighted days only."}
               </p>
             </div>
             <div
@@ -208,7 +324,7 @@ const AttendanceMainArea = () => {
                 className={`rounded-md px-4 py-2 text-sm font-medium transition ${
                   viewTab === "summary"
                     ? "bg-white text-primary shadow-sm dark:bg-card-dark dark:text-sky-300"
-                    : "text-muted hover:text-title dark:hover:text-title-dark"
+                    : "text-gray-500 hover:text-title dark:text-gray-400 dark:hover:text-title-dark"
                 }`}
                 onClick={() => setViewTab("summary")}
               >
@@ -221,7 +337,7 @@ const AttendanceMainArea = () => {
                 className={`rounded-md px-4 py-2 text-sm font-medium transition ${
                   viewTab === "detail"
                     ? "bg-white text-primary shadow-sm dark:bg-card-dark dark:text-sky-300"
-                    : "text-muted hover:text-title dark:hover:text-title-dark"
+                    : "text-gray-500 hover:text-title dark:text-gray-400 dark:hover:text-title-dark"
                 }`}
                 onClick={() => setViewTab("detail")}
               >
@@ -230,11 +346,31 @@ const AttendanceMainArea = () => {
             </div>
           </div>
         </div>
-        <AttendanceFilter filters={filters} onFilterChange={handleFilterChange} />
+        <AttendanceFilter
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          variant={viewTab === "summary" ? "summary" : "detail"}
+          hideDepartment={isLineManager}
+        />
         <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
           {viewTab === "summary" ? (
             <div className="col-span-12">
-              <AttendancePastelSummary data={summaryData} onOpenDetail={openDetail} />
+              <AttendancePastelSummary
+                data={summaryData}
+                onOpenDetail={openDetail}
+                leaveDashboardRange={leaveDashboardRange}
+                variant={hrLeadershipSummary ? "hrLeadership" : "default"}
+              />
+              {hrLeadershipSummary ? (
+                <p className="mt-2 max-w-3xl text-xs leading-relaxed text-muted">
+                  The first four cards total person-days in the highlighted range (the same employee can add more than
+                  one day). Subtitles are distinct employees with at least one matching day, out of the team. Click a
+                  card to open Team attendance (detail), Work from home, or Team leaves with the same range where the
+                  link supports it. Pending matches Leave Admin: overlapping pending requests in Asia/Dhaka (excluding
+                  Work From Home). If you filter by department or search, pending is limited to people still shown in
+                  the grid. Weekend, holiday, absent, and upcoming days are not counted as present.
+                </p>
+              ) : null}
             </div>
           ) : (
             <div className="col-span-12 flex flex-col gap-6">

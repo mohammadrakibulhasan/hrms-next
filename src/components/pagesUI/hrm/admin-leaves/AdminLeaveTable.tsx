@@ -26,7 +26,6 @@ import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
-import DeleteModal from "@/components/common/DeleteModal";
 import { usePermission } from "@/hooks/usePermission";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -60,8 +59,6 @@ const AdminLeaveTable = ({
 }: AdminLeaveTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
-  const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
-  const [deleteId, setDeleteId] = useState<number>(0);
   const { checkPermission } = usePermission();
 
   const canApproveLeave = checkPermission('approve leave');
@@ -92,7 +89,6 @@ const AdminLeaveTable = ({
     searchQuery,
     paginatedRows,
     filteredRows,
-    handleDelete: tableHandleDelete,
     handleRequestSort,
     handleClick,
     handleChangePage,
@@ -346,18 +342,6 @@ const AdminLeaveTable = ({
                                     <i className="fa-sharp fa-light fa-pen"></i>
                                   </button>
                                 )}
-                                {canManageLeave && (
-                                  <button
-                                    className="removeBtn table__icon delete"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setDeleteId(row.id);
-                                      setModalDeleteOpen(true);
-                                    }}
-                                  >
-                                    <i className="fa-regular fa-trash"></i>
-                                  </button>
-                                )}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -394,26 +378,6 @@ const AdminLeaveTable = ({
           setOpen={setModalOpen}
           editData={editData}
           refetch={refetch}
-        />
-      )}
-
-      {modalDeleteOpen && (
-        <DeleteModal
-          open={modalDeleteOpen}
-          setOpen={setModalDeleteOpen}
-          handleDeleteFunc={async (id: number) => {
-            try {
-              const res = await apiService.delete(`/tenant/leaves/${id}`);
-              if (res.success) {
-                toast.success("Leave request deleted successfully");
-                refetch();
-              }
-            } catch (err: any) {
-              console.error("Delete failed:", err);
-              toast.error(err?.message || "Failed to delete leave request");
-            }
-          }}
-          deleteId={deleteId}
         />
       )}
     </>

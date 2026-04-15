@@ -2,13 +2,14 @@
 import React, { useEffect, useState } from "react";
 import SummarySingleCard from "@/components/common/SummarySingleCard";
 import { apiService } from "@/services/apiService";
-import { IEmployee } from "@/interface/employeeClient.interface";
 
 const AdminStats = () => {
     const [stats, setStats] = useState({
-        presentToday: 0,
-        newJoinersToday: 0,
-        pendingLeaveSubmittedToday: 0,
+        onTime: 0,
+        checkedIn: 0,
+        totalEmployees: 0,
+        workFromHome: 0,
+        pendingLeave: 0,
     });
     const [loading, setLoading] = useState(true);
 
@@ -16,43 +17,17 @@ const AdminStats = () => {
         const fetchStats = async () => {
             try {
                 setLoading(true);
-                // Fetch Users for demographic stats
-                const usersResponse = await apiService.get("/tenant/users");
-                const users: IEmployee[] = Array.isArray(usersResponse) ? usersResponse : (usersResponse?.data || []);
-
-                const todayStr = new Date().toLocaleDateString("en-CA");
-                const newJoinersToday = users.filter((u) => {
-                    if (!u.date_of_join) return false;
-                    const joinDate = new Date(u.date_of_join);
-                    if (Number.isNaN(joinDate.getTime())) return false;
-                    return joinDate.toLocaleDateString("en-CA") === todayStr;
-                }).length;
-
-                let pendingLeaveSubmittedToday = 0;
-                try {
-                    const leaveDataRes = await apiService.get("/tenant/leaves/leave-data");
-                    if (leaveDataRes?.success && leaveDataRes?.data?.count) {
-                        const c = leaveDataRes.data.count as { pending_leave_submitted_today?: number };
-                        pendingLeaveSubmittedToday =
-                            Number(c.pending_leave_submitted_today ?? 0) || 0;
-                    }
-                } catch {
-                    /* Missing view leave permission or network — leave at 0 */
-                }
-
                 const attendanceResponse = await apiService.get("/tenant/attendance-dashboard");
-                let presentToday = 0;
-                if (attendanceResponse.success) {
-                    const counts = attendanceResponse.data.counts;
-                    presentToday = counts.total_present || 0;
+                if (attendanceResponse?.success && attendanceResponse?.data?.counts) {
+                    const c = attendanceResponse.data.counts;
+                    setStats({
+                        onTime: Number(c.total_present_on_time ?? 0) || 0,
+                        checkedIn: Number(c.total_checked_in ?? 0) || 0,
+                        totalEmployees: Number(c.total_employee ?? 0) || 0,
+                        workFromHome: Number(c.total_work_from_home ?? 0) || 0,
+                        pendingLeave: Number(c.pending_leave ?? 0) || 0,
+                    });
                 }
-
-                setStats({
-                    presentToday,
-                    newJoinersToday,
-                    pendingLeaveSubmittedToday,
-                });
-
             } catch (error) {
                 console.error("Failed to fetch admin stats", error);
             } finally {
@@ -60,45 +35,49 @@ const AdminStats = () => {
             }
         };
 
-        fetchStats();
+        void fetchStats();
     }, []);
+
+    const presentFraction = loading ? "—" : `${stats.checkedIn}/${stats.totalEmployees}`;
 
     const cardsData = [
         {
-            iconClass: "fa-regular fa-user-check",
-            title: "Present Today",
-            value: stats.presentToday,
-            description: "Checked In Today",
-            isIncrease: true,
+            iconClass: "fa-regular fa-circle-check",
+            title: "On time arrival",
+            value: loading ? "—" : stats.onTime,
             href: "/admin-attendance",
         },
         {
-            iconClass: "fa-regular fa-user-plus",
-            title: "New Joiners",
-            value: stats.newJoinersToday,
-            description: "Joined Today",
-            isIncrease: true,
-            percentageChange: stats.newJoinersToday > 0 ? "New" : "",
-            href: "/employees",
+            iconClass: "fa-regular fa-user-check",
+            title: "Total present",
+            value: presentFraction,
+            href: "/admin-attendance",
+        },
+        {
+            iconClass: "fa-regular fa-house-laptop",
+            title: "Work from home",
+            value: loading ? "—" : stats.workFromHome,
+            href: "/admin-work-from-home",
         },
         {
             iconClass: "fa-regular fa-hourglass-half",
-            title: "Pending Leave Count",
-            value: stats.pendingLeaveSubmittedToday,
-            description: "Submitted Today, Not Yet Approved",
-            isIncrease: stats.pendingLeaveSubmittedToday > 0,
+            title: "Pending requests",
+            value: loading ? "—" : stats.pendingLeave,
             href: "/admin-leaves?status=pending",
         },
     ];
 
+    /** Parent grid lives in `HomeMainArea` with `ManagerDashboardStats` — 3×2 at `lg+`. */
+    const cellClass = "col-span-12 sm:col-span-6 lg:col-span-4";
+
     return (
-        <div className="col-span-12 grid grid-cols-12 gap-x-4 gap-y-4 sm:gap-x-5 sm:gap-y-5">
+        <>
             {cardsData.map((card, index) => (
-                <div key={index} className="col-span-12 sm:col-span-6 xxl:col-span-4">
+                <div key={index} className={cellClass}>
                     <SummarySingleCard {...card} />
                 </div>
             ))}
-        </div>
+        </>
     );
 };
 

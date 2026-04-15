@@ -44,3 +44,36 @@ export function toFullCalendarAllDayRange(holiday: {
     end: formatYmdLocal(endExclusive),
   };
 }
+
+/** Each calendar day from `startYmd` (inclusive) to `endExclusiveYmd` (exclusive), as `YYYY-MM-DD`. */
+export function eachYmdInHalfOpenRange(
+  startYmd: string,
+  endExclusiveYmd: string,
+): string[] {
+  const start = parseCalendarDay(startYmd);
+  const endEx = parseCalendarDay(endExclusiveYmd);
+  if (!start || !endEx) return [];
+  const out: string[] = [];
+  const cur = new Date(start.getTime());
+  while (cur < endEx) {
+    out.push(formatYmdLocal(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+  return out;
+}
+
+/** All dates covered by company holidays (for deduping generic "Holiday" attendance chips). */
+export function holidayNamedDatesSet(holidays: unknown[]): Set<string> {
+  const set = new Set<string>();
+  if (!Array.isArray(holidays)) return set;
+  for (const h of holidays) {
+    const range = toFullCalendarAllDayRange(
+      h as { start_date?: string; end_date?: string | null },
+    );
+    if (!range) continue;
+    for (const ymd of eachYmdInHalfOpenRange(range.start, range.end)) {
+      set.add(ymd);
+    }
+  }
+  return set;
+}

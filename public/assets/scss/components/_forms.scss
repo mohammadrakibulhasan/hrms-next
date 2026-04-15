@@ -112,6 +112,32 @@
 	}
 }
 
+/* Field labels: match 16px .form-control text (covers InputField, SelectBox, FormLabel, employee modals) */
+.form__input-title label {
+	@apply mb-1.5 block text-[16px] font-medium leading-snug text-label dark:text-label-dark;
+
+	span {
+		@apply ms-1 inline text-[16px] text-danger;
+	}
+}
+
+/* InputField wrapper typo — align spacing with .from__input-box */
+.form__input-box {
+	&:not(:last-child) {
+		@apply mb-[15px];
+	}
+}
+
+.employee-edit-dialog {
+	.MuiDialogContent-root {
+		@apply text-base text-body dark:text-body-dark;
+	}
+
+	.MuiTab-root {
+		@apply min-h-[44px] text-[15px] font-medium sm:text-base;
+	}
+}
+
 .from__input-box {
 	&.from-flex {
 		@apply flex flex-col sm:flex-row gap-x-[10px] gap-y-0;

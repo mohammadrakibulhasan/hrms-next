@@ -72,6 +72,17 @@ const AdminLeavesMainArea = () => {
   const [rangeStart, setRangeStart] = useState(initialRange.start);
   const [rangeEnd, setRangeEnd] = useState(initialRange.end);
 
+  const fromParam = searchParams.get("from");
+  const toParam = searchParams.get("to");
+  useEffect(() => {
+    if (!fromParam || !toParam) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fromParam) || !/^\d{4}-\d{2}-\d{2}$/.test(toParam)) return;
+    const lo = fromParam <= toParam ? fromParam : toParam;
+    const hi = fromParam <= toParam ? toParam : fromParam;
+    setRangeStart(lo);
+    setRangeEnd(hi);
+  }, [fromParam, toParam]);
+
   const filteredTableData = useMemo(() => {
     const rows = tableData || [];
     if (statusFilter && ["pending", "approved", "rejected"].includes(statusFilter)) {

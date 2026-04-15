@@ -11,6 +11,10 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   isLoading: boolean;
+  /** True while login API + user hydration runs (global overlay). */
+  isAuthActionPending: boolean;
+  /** True after logout until full redirect (global overlay). */
+  isLoggingOut: boolean;
   refreshUserInfo: () => Promise<void>;
   checkPermission: (permissionName: string) => boolean;
   checkRole: (roleName: string) => boolean;
@@ -33,6 +37,8 @@ interface AuthProviderProps {
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAuthActionPending, setIsAuthActionPending] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const fetchUserInfo = async () => {
     try {
@@ -89,6 +95,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
+    setIsAuthActionPending(true);
     try {
       const response: LoginResponse = await authService.login({ email, password });
 
@@ -101,10 +108,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       console.error('Login error:', error);
       toast.error(error.message || 'Login failed');
       return false;
+    } finally {
+      setIsAuthActionPending(false);
     }
   };
 
   const logout = async () => {
+    setIsLoggingOut(true);
     try {
       await authService.logout();
     } catch (error) {
@@ -150,6 +160,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     login,
     logout,
     isLoading,
+    isAuthActionPending,
+    isLoggingOut,
     refreshUserInfo,
     checkPermission,
     checkRole

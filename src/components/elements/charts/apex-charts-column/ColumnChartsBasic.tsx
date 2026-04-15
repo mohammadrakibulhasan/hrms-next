@@ -89,7 +89,7 @@ const ColumnChartsBasic = () => {
                     colors: ['#7A7A7A'],
                     fontWeight: 400,
                     fontSize: '12px',
-                    fontFamily: "'Manrope', sans-serif",
+                    fontFamily: "'DM Sans', sans-serif",
                 },
                 offsetX: 0,
                 offsetY: 0,

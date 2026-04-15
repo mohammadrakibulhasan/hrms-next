@@ -22,6 +22,15 @@ const formatDate = (dateString: string) => {
   });
 };
 
+function experiencePeriodText(exp: any): string | null {
+  const start = formatDate(exp.start_date);
+  const end = formatDate(exp.end_date);
+  if (!start && !end) return null;
+  if (start && end) return `${start} - ${end}`;
+  if (start) return `${start} - Present`;
+  return end;
+}
+
 const ExperienceDetails = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   const { user: authUser } = useAuth();
@@ -47,24 +56,25 @@ const ExperienceDetails = ({ data, employeeId, refetch }: propsType) => {
             <div className="education__box">
               <ul className="education__list">
                 {data && data.length > 0 ? (
-                  data.map((exp, index) => (
-                    <li key={index}>
-                      <div className="education__user">
-                        <div className="before__circle"></div>
-                      </div>
-                      <div className="education__content min-w-0">
-                        <div className="timeline-content min-w-0">
-                          <Link href="#" className="name break-words">
-                            {exp.company || exp.company_name || "Company Name Not Available"}
-                          </Link>
-                          <span className="degree break-words">{exp.designation || "Designation Not Available"}</span>
-                          <span className="year break-words">
-                            {formatDate(exp.start_date) || "Start"} - {formatDate(exp.end_date) || "Present"}
-                          </span>
+                  data.map((exp, index) => {
+                    const period = experiencePeriodText(exp);
+                    return (
+                      <li key={index}>
+                        <div className="education__user">
+                          <div className="before__circle"></div>
                         </div>
-                      </div>
-                    </li>
-                  ))
+                        <div className="education__content min-w-0">
+                          <div className="timeline-content min-w-0">
+                            <Link href="#" className="name break-words">
+                              {exp.company || exp.company_name || "Company Name Not Available"}
+                            </Link>
+                            <span className="degree break-words">{exp.designation || "Designation Not Available"}</span>
+                            {period ? <span className="year break-words">{period}</span> : null}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })
                 ) : (
                   <li>No experience records available.</li>
                 )}

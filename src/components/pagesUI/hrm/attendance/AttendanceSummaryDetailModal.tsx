@@ -21,6 +21,7 @@ import useGlobalContext from "@/hooks/use-context";
 
 export type AttendanceSummaryDetailKind =
   | "present"
+  | "checked_in"
   | "absent"
   | "holiday"
   | "late"
@@ -30,6 +31,7 @@ export type AttendanceSummaryDetailKind =
 
 const TITLES: Record<AttendanceSummaryDetailKind, string> = {
   present: "Present (on time)",
+  checked_in: "Total present (on time, late, WFH, half day)",
   absent: "Absent",
   holiday: "On company holiday",
   late: "Late employees",
@@ -45,6 +47,8 @@ export interface AttendanceSummaryDetailRow {
   email?: string | null;
   department?: string | null;
   checkIn?: string | null;
+  /** Calendar dates in the report month when this status applied */
+  datesLabel: string;
   statusLabel: string;
 }
 
@@ -90,7 +94,7 @@ const AttendanceSummaryDetailModal = ({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="md"
+      maxWidth="lg"
       fullWidth
       scroll="paper"
       PaperProps={{
@@ -154,16 +158,17 @@ const AttendanceSummaryDetailModal = ({
             className="py-6 text-center"
             sx={{ color: isDarkUi ? "rgba(226, 232, 240, 0.65)" : "text.secondary" }}
           >
-            No employees in this category for the selected date.
+            No employees in this category for the selected period.
           </Typography>
         ) : (
           <TableContainer>
-            <Table size="small" className="whitespace-nowrap">
+            <Table size="small">
               <TableHead>
                 <TableRow>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Employee</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Employee ID</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Department</TableCell>
+                  <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Date(s)</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Check-in</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Status</TableCell>
                 </TableRow>
@@ -186,6 +191,9 @@ const AttendanceSummaryDetailModal = ({
                     </TableCell>
                     <TableCell sx={tableCellSx}>{row.employeeId || "—"}</TableCell>
                     <TableCell sx={tableCellSx}>{row.department || "—"}</TableCell>
+                    <TableCell sx={{ ...tableCellSx, whiteSpace: "normal", maxWidth: 280 }}>
+                      {row.datesLabel || "—"}
+                    </TableCell>
                     <TableCell sx={tableCellSx}>{row.checkIn || "—"}</TableCell>
                     <TableCell sx={tableCellSx}>{row.statusLabel}</TableCell>
                   </TableRow>

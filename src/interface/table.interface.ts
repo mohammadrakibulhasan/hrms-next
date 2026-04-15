@@ -406,8 +406,20 @@ export interface IAttendanceSummary {
   total_absent?: number;
   /** Target day: employees on company holiday */
   total_holiday?: number;
+  /** Days marked upcoming / not yet scheduled in range (employee-days) */
+  total_upcoming?: number;
   /** Pending leave requests overlapping target day (scoped users) */
   pending_leave?: number;
+  /** Distinct employees with ≥1 checked-in day in range (Present, Late, WFH, Half Day) */
+  unique_checked_in_employees?: number;
+  /** Distinct employees with ≥1 on-time Present day in range */
+  unique_on_time_employees?: number;
+  /** Distinct employees with ≥1 On Leave day in range */
+  unique_on_leave_employees?: number;
+  /** Distinct employees with ≥1 WFH day in range */
+  unique_wfh_employees?: number;
+  /** Distinct employees with ≥1 pending leave request overlapping the range */
+  unique_pending_leave_employees?: number;
   total_employee_diff?: number;
   total_present_diff?: number;
   total_half_day_diff?: number;

@@ -23,7 +23,12 @@ import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
 
-function isApprovedLeaveActiveToday(row: { status?: string; start_date?: string; end_date?: string }): boolean {
+function isApprovedLeaveActiveToday(row: {
+  status?: string;
+  start_date?: string;
+  end_date?: string;
+  leave_category?: { name?: string };
+}): boolean {
   const status = String(row?.status ?? "").toLowerCase();
   if (status !== "approved") return false;
   return isYmdInLeaveRangeDhaka(row.start_date, row.end_date, todayYmdDhaka());

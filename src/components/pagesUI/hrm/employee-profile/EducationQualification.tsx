@@ -22,6 +22,19 @@ const formatDate = (dateString: string) => {
   });
 };
 
+function educationYearText(edu: any): string | null {
+  const start =
+    (edu.start_year != null && String(edu.start_year).trim() !== "" ? String(edu.start_year).trim() : "") ||
+    formatDate(edu.start_date);
+  const end =
+    (edu.end_year != null && String(edu.end_year).trim() !== "" ? String(edu.end_year).trim() : "") ||
+    formatDate(edu.end_date);
+  if (!start && !end) return null;
+  if (start && end) return `${start} - ${end}`;
+  if (start) return `${start} - Present`;
+  return end;
+}
+
 const EducationQualification = ({ data, employeeId, refetch }: propsType) => {
   const [modalOpen, setModalOpen] = useState(false);
   const { user: authUser } = useAuth();
@@ -47,24 +60,25 @@ const EducationQualification = ({ data, employeeId, refetch }: propsType) => {
             <div className="education__box">
               <ul className="education__list">
                 {data && data.length > 0 ? (
-                  data.map((edu, index) => (
-                    <li key={index}>
-                      <div className="education__user">
-                        <div className="before__circle"></div>
-                      </div>
-                      <div className="education__content min-w-0">
-                        <div className="timeline-content min-w-0">
-                          <Link href="#" className="name break-words">
-                            {edu.institution || "Institution Name Not Available"}
-                          </Link>
-                          <span className="degree break-words">{edu.degree || "Degree Not Available"}</span>
-                          <span className="year break-words">
-                            {edu.start_year || formatDate(edu.start_date) || "Start"} - {edu.end_year || formatDate(edu.end_date) || "Present"}
-                          </span>
+                  data.map((edu, index) => {
+                    const period = educationYearText(edu);
+                    return (
+                      <li key={index}>
+                        <div className="education__user">
+                          <div className="before__circle"></div>
                         </div>
-                      </div>
-                    </li>
-                  ))
+                        <div className="education__content min-w-0">
+                          <div className="timeline-content min-w-0">
+                            <Link href="#" className="name break-words">
+                              {edu.institution || "Institution Name Not Available"}
+                            </Link>
+                            <span className="degree break-words">{edu.degree || "Degree Not Available"}</span>
+                            {period ? <span className="year break-words">{period}</span> : null}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })
                 ) : (
                   <li>No education records available.</li>
                 )}

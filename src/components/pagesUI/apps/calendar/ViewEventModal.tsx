@@ -93,6 +93,76 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                         </div>
                     </div>
 
+                    {event.extendedProps?.kind === 'attendance' ? (
+                        <>
+                            <div className="flex items-start gap-4">
+                                <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                    <i className="fa-solid fa-user-check text-lg"></i>
+                                </div>
+                                <div>
+                                    <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</h6>
+                                    <p className="text-gray-800 dark:text-gray-200 font-medium">
+                                        {event.extendedProps?.statusLabel ?? event.title}
+                                    </p>
+                                </div>
+                            </div>
+                            {(event.extendedProps?.checkIn as string | null | undefined) ? (
+                                <div className="flex items-start gap-4">
+                                    <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                        <i className="fa-regular fa-clock text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Check-in</h6>
+                                        <p className="text-gray-800 dark:text-gray-200 font-medium">
+                                            {String(event.extendedProps.checkIn)}
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : null}
+                            {(() => {
+                                const loc = event.extendedProps?.location as string | null | undefined;
+                                if (!loc) return null;
+                                const label = loc.toLowerCase() === "office" ? "Office" : loc.toLowerCase() === "remote" ? "Remote" : loc;
+                                return (
+                                    <div className="flex items-start gap-4">
+                                        <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                            <i className="fa-solid fa-location-dot text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Location</h6>
+                                            <p className="text-gray-800 dark:text-gray-200 font-medium capitalize">{label}</p>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+                            {(() => {
+                                const rec = event.extendedProps?.record as Record<string, unknown> | undefined;
+                                const leave = rec?.leave as Record<string, unknown> | undefined;
+                                const wfh = rec?.work_from_home as Record<string, unknown> | undefined;
+                                const leaveCat = leave?.leave_category as Record<string, unknown> | undefined
+                                    ?? leave?.leaveCategory as Record<string, unknown> | undefined;
+                                const wfhCat = wfh?.leave_category as Record<string, unknown> | undefined
+                                    ?? wfh?.leaveCategory as Record<string, unknown> | undefined;
+                                const leaveName = leaveCat?.name ?? leaveCat?.title;
+                                const wfhName = wfhCat?.name ?? wfhCat?.title;
+                                if (!leaveName && !wfhName) return null;
+                                return (
+                                    <div className="flex items-start gap-4">
+                                        <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                            <i className="fa-regular fa-calendar-xmark text-lg"></i>
+                                        </div>
+                                        <div>
+                                            <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Leave</h6>
+                                            <p className="text-gray-800 dark:text-gray-200 font-medium">
+                                                {leaveName ? String(leaveName) : wfhName ? `WFH — ${String(wfhName)}` : ''}
+                                            </p>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+                        </>
+                    ) : null}
+
                     {event.extendedProps?.description && (
                         <div className="flex items-start gap-4">
                             <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">

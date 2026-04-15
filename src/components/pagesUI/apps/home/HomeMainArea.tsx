@@ -28,6 +28,8 @@ const HomeMainArea = () => {
   ]);
   const [attendanceData, setAttendanceData] = useState<any>(null);
   const [isCheckedIn, setIsCheckedIn] = useState(false);
+  /** After the first fetch settles (success or error) so the header can avoid guessing “late” before data exists. */
+  const [attendanceReady, setAttendanceReady] = useState(false);
   const fetchAttendance = async () => {
     try {
       const todayStr = new Date().toLocaleDateString('en-CA');
@@ -39,14 +41,16 @@ const HomeMainArea = () => {
       setIsCheckedIn(isCheckedInFromDayRow(todayRecord));
     } catch (error) {
       console.error("Failed to fetch attendance:", error);
+    } finally {
+      setAttendanceReady(true);
     }
   };
 
   useEffect(() => {
-    if (user) {
-      fetchAttendance();
-    }
-  }, [user]);
+    if (!user?.id) return;
+    setAttendanceReady(false);
+    void fetchAttendance();
+  }, [user?.id]);
 
   const isRestrictedUser = hasAnyRole(['Employee']);
   const isManager = hasAnyRole(['Line Manager']);
@@ -92,6 +96,7 @@ const HomeMainArea = () => {
                   <DailyStatusHeader
                     isCheckedIn={isCheckedIn}
                     attendanceData={attendanceData}
+                    attendanceReady={attendanceReady}
                   />
                   <div className="col-span-12 min-w-0 xxl:col-span-7">
                     <EmployeeQuickStats
@@ -105,13 +110,15 @@ const HomeMainArea = () => {
                   </div>
                 </>
               )}
+              <div className="col-span-12 grid grid-cols-12 gap-x-4 gap-y-4 sm:gap-x-5 sm:gap-y-5">
+                <AdminStats />
+                <ManagerDashboardStats />
+              </div>
               {showLeaveOverview ? (
                 <div className="col-span-12 min-w-0">
                   <DashboardLeavesOverview />
                 </div>
               ) : null}
-              <AdminStats />
-              <ManagerDashboardStats />
               {isManager ? (
                 <div className="col-span-12 min-w-0">
                   <HRReminders />
@@ -142,6 +149,7 @@ const HomeMainArea = () => {
               <DailyStatusHeader
                 isCheckedIn={isCheckedIn}
                 attendanceData={attendanceData}
+                attendanceReady={attendanceReady}
               />
               <div className="col-span-12 min-w-0 xxl:col-span-7">
                 <EmployeeQuickStats

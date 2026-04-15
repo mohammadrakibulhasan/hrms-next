@@ -19,6 +19,10 @@ export type TeamAttendanceFilters = {
 interface AttendanceFilterProps {
   filters: TeamAttendanceFilters;
   onFilterChange: (next: TeamAttendanceFilters) => void;
+  /** `summary` = month/range only; `detail` = range + department + search. */
+  variant?: "summary" | "detail";
+  /** Line managers are scoped to their department on the server; hide the department control. */
+  hideDepartment?: boolean;
 }
 
 export const getDefaultTeamAttendanceFilters = (): TeamAttendanceFilters => {
@@ -79,7 +83,12 @@ function useFilterSelectStyles(isDark: boolean) {
   }, [isDark]);
 }
 
-const AttendanceFilter = ({ filters, onFilterChange }: AttendanceFilterProps) => {
+const AttendanceFilter = ({
+  filters,
+  onFilterChange,
+  variant = "detail",
+  hideDepartment = false,
+}: AttendanceFilterProps) => {
   const { theme: appTheme } = useGlobalContext();
   const isDark = appTheme === "dark";
   const { selectSx, menuPaper } = useFilterSelectStyles(isDark);
@@ -101,6 +110,7 @@ const AttendanceFilter = ({ filters, onFilterChange }: AttendanceFilterProps) =>
   }, [y, m, lastDay, filters.highlightEndDay]);
 
   useEffect(() => {
+    if (hideDepartment || variant === "summary") return;
     const fetchDepartments = async () => {
       try {
         const depRes = await apiService.get("/tenant/departments");
@@ -112,8 +122,8 @@ const AttendanceFilter = ({ filters, onFilterChange }: AttendanceFilterProps) =>
         console.error("Failed to fetch departments", err);
       }
     };
-    fetchDepartments();
-  }, []);
+    void fetchDepartments();
+  }, [hideDepartment, variant]);
 
   const push = (next: TeamAttendanceFilters) => {
     onFilterChange(next);
@@ -168,10 +178,12 @@ const AttendanceFilter = ({ filters, onFilterChange }: AttendanceFilterProps) =>
 
   return (
     <>
-      <div className="card__wrapper mb-4 px-4 py-4 sm:px-5">
+      <div
+        className={`card__wrapper px-4 py-4 sm:px-5 ${variant === "summary" ? "mb-6" : "mb-4"}`}
+      >
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
           <div className="min-w-0 w-full sm:flex-1 sm:min-w-[260px]">
-            <span className="mb-1 block text-xs font-medium text-muted">
+            <span className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
               Month and days to highlight
             </span>
             <div className="datepicker-style w-full">
@@ -194,58 +206,64 @@ const AttendanceFilter = ({ filters, onFilterChange }: AttendanceFilterProps) =>
         </div>
       </div>
 
-      <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 mb-[20px] items-stretch">
-        <div className="col-span-12 md:col-span-6 xxl:col-span-6 flex">
-          <div className="card__wrapper w-full flex flex-col min-h-[52px]">
-            <div className="from__input-box select-wrapper flex-1 flex items-center py-1">
-              <div className="mz-default-select w-full">
-                <FormControl sx={{ m: 0, width: "100%", minWidth: "100%" }}>
-                  <Select
-                    variant="outlined"
-                    displayEmpty
-                    value={filters.department}
-                    onChange={(e) => handleSelectChange(e, "department")}
-                    renderValue={(selected) => {
-                      if (selected.length === 0) {
-                        return (
-                          <span className={isDark ? "text-slate-400" : "text-gray-500"}>Department</span>
-                        );
-                      }
-                      const selectedDep = departments.find((d) => String(d.id) === selected);
-                      return selectedDep ? selectedDep.name : selected;
-                    }}
-                    MenuProps={menuProps}
-                    sx={selectSx}
-                  >
-                    <MenuItem value="">
-                      <em>All Departments</em>
-                    </MenuItem>
-                    {departments.map((option) => (
-                      <MenuItem key={option.id} value={String(option.id)} className="menu-item">
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+      {variant === "detail" ? (
+        <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 mb-[20px] items-stretch">
+          {!hideDepartment ? (
+            <div className="col-span-12 md:col-span-6 xxl:col-span-6 flex">
+              <div className="card__wrapper w-full flex flex-col min-h-[52px]">
+                <div className="from__input-box select-wrapper flex-1 flex items-center py-1">
+                  <div className="mz-default-select w-full">
+                    <FormControl sx={{ m: 0, width: "100%", minWidth: "100%" }}>
+                      <Select
+                        variant="outlined"
+                        displayEmpty
+                        value={filters.department}
+                        onChange={(e) => handleSelectChange(e, "department")}
+                        renderValue={(selected) => {
+                          if (selected.length === 0) {
+                            return (
+                              <span className={isDark ? "text-slate-400" : "text-gray-500"}>Department</span>
+                            );
+                          }
+                          const selectedDep = departments.find((d) => String(d.id) === selected);
+                          return selectedDep ? selectedDep.name : selected;
+                        }}
+                        MenuProps={menuProps}
+                        sx={selectSx}
+                      >
+                        <MenuItem value="">
+                          <em>All Departments</em>
+                        </MenuItem>
+                        {departments.map((option) => (
+                          <MenuItem key={option.id} value={String(option.id)} className="menu-item">
+                            {option.name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          <div
+            className={`col-span-12 flex ${hideDepartment ? "md:col-span-12 xxl:col-span-12" : "md:col-span-6 xxl:col-span-6"}`}
+          >
+            <div className="card__wrapper w-full flex flex-col min-h-[52px]">
+              <div className="search-box flex-1 flex items-center py-1">
+                <input
+                  type="text"
+                  className="form-control text-body dark:text-body-dark placeholder:text-placeholder"
+                  placeholder="Employee ID or name"
+                  value={filters.search}
+                  onChange={(e) => handleChange("search", e.target.value)}
+                />
               </div>
             </div>
           </div>
         </div>
-
-        <div className="col-span-12 md:col-span-6 xxl:col-span-6 flex">
-          <div className="card__wrapper w-full flex flex-col min-h-[52px]">
-            <div className="search-box flex-1 flex items-center py-1">
-              <input
-                type="text"
-                className="form-control text-body dark:text-body-dark placeholder:text-placeholder"
-                placeholder="Employee ID or name"
-                value={filters.search}
-                onChange={(e) => handleChange("search", e.target.value)}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      ) : null}
     </>
   );
 };

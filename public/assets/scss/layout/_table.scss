@@ -202,12 +202,22 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 
 
 
-// Home dashboard announcements: wrap text, no forced single-line cells
+// Home dashboard announcements: match admin /announcement — break-word only (not `anywhere`, avoids mid-word splits on narrow screens)
 .announcement-home-table {
 	.table__body td {
 		white-space: normal;
 		word-break: break-word;
-		overflow-wrap: anywhere;
+		overflow-wrap: break-word;
+		vertical-align: top;
+	}
+}
+
+// Home announcements MUI table: same as `.announcement-admin-mat-table` (global `.table__body` can force nowrap)
+.announcement-home-mat-table {
+	.MuiTableCell-root {
+		white-space: normal !important;
+		word-break: break-word;
+		overflow-wrap: break-word;
 		vertical-align: top;
 	}
 }

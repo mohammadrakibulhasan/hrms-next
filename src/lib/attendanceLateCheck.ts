@@ -21,6 +21,17 @@ export function isCheckInLateVersusDepartment(
   return now.getTime() > deadline.getTime();
 }
 
+/** True if the actual clock-in instant was after the department start on that day. */
+export function wasCheckInLateVersusDepartment(
+  checkInIso: string | null | undefined,
+  departmentInTime: string | null | undefined,
+): boolean {
+  if (!checkInIso?.trim()) return false;
+  const t = new Date(checkInIso);
+  if (Number.isNaN(t.getTime())) return false;
+  return isCheckInLateVersusDepartment(t, departmentInTime);
+}
+
 /** Short label for UI (12h). */
 export function formatDepartmentStartLabel(departmentInTime: string | null | undefined): string {
   if (!departmentInTime?.trim()) return "—";

@@ -9,9 +9,8 @@ import avatarImg from "../../../../../public/assets/images/avatar/avatar.png";
 const ManagerDashboardStats = () => {
     const { user } = useAuth();
     const [stats, setStats] = useState({
-        present: 0,
         absent: 0,
-        onLeave: 0
+        onLeave: 0,
     });
     const [subordinates, setSubordinates] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -40,7 +39,6 @@ const ManagerDashboardStats = () => {
                 // Get today's index (based on day of month)
                 const today = new Date().getDate();
 
-                let present = 0;
                 let absent = 0;
                 let onLeave = 0;
 
@@ -50,9 +48,8 @@ const ManagerDashboardStats = () => {
                     const todayAtt = attRecord?.attendences?.[today - 1];
                     const status = (todayAtt?.status || 'absent').toLowerCase();
 
-                    if (status === 'present' || status === 'late') present++;
-                    else if (status === 'leave') onLeave++;
-                    else absent++;
+                    if (status === 'leave') onLeave++;
+                    else if (status !== 'present' && status !== 'late') absent++;
 
                     return {
                         id: sub.id,
@@ -63,7 +60,7 @@ const ManagerDashboardStats = () => {
                     };
                 });
 
-                setStats({ present, absent, onLeave });
+                setStats({ absent, onLeave });
                 setSubordinates(tableInfo);
             }
 
@@ -79,15 +76,6 @@ const ManagerDashboardStats = () => {
     }, [fetchData]);
 
     const cardsData = [
-        {
-            iconClass: "fa-regular fa-user-check",
-            title: "Total Present",
-            value: stats.present,
-            description: "Team Members",
-            isIncrease: true,
-            colorClass: "text-green-500",
-            href: "/admin-attendance",
-        },
         {
             iconClass: "fa-regular fa-user-xmark",
             title: "Total Absent",
@@ -108,11 +96,13 @@ const ManagerDashboardStats = () => {
         }
     ];
 
+    const cellClass = "col-span-12 sm:col-span-6 lg:col-span-4";
+
     if (loading) {
         return (
             <>
-                {[0, 1, 2].map((i) => (
-                    <div key={i} className="col-span-12 sm:col-span-6 xxl:col-span-4">
+                {[0, 1].map((i) => (
+                    <div key={i} className={cellClass}>
                         <div className="card__wrapper min-h-[120px]">
                             <div className="flex gap-4">
                                 <div className="h-12 w-12 shrink-0 animate-pulse rounded-xl bg-bgLightest dark:bg-white/10" />
@@ -132,7 +122,7 @@ const ManagerDashboardStats = () => {
     return (
         <>
             {cardsData.map((card, index) => (
-                <div key={index} className="col-span-12 sm:col-span-6 xxl:col-span-4">
+                <div key={index} className={cellClass}>
                     <SummarySingleCard {...card} />
                 </div>
             ))}

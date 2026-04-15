@@ -90,6 +90,10 @@ module.exports = {
       icomoon: ["icomoon"],
     },
     extend: {
+      fontFamily: {
+        /** Default Tailwind `font-sans` → DM Sans only (with generic fallback). */
+        sans: ["'DM Sans'", "sans-serif"],
+      },
       colors: {
         white: {
           DEFAULT: '#FFFFFF', // light mode

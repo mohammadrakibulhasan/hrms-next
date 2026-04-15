@@ -1,5 +1,5 @@
-/** Default preview length for announcement bodies in tables and cards */
-export const ANNOUNCEMENT_PREVIEW_WORDS = 50;
+/** Preview length for announcement title/content in dashboard table (ellipsis via `truncateWords`) */
+export const ANNOUNCEMENT_PREVIEW_WORDS = 10;
 
 /** Admin announcement list table (title + content preview) */
 export const ANNOUNCEMENT_ADMIN_LIST_WORDS = 10;

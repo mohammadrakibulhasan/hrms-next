@@ -19,7 +19,7 @@ const AnnouncementMainArea = () => {
 
   return (
     <>
-      <div className="app__slide-wrapper">
+      <div className="app__slide-wrapper min-w-0 w-full">
         <div className="breadcrumb__wrapper mb-[25px]">
           <nav>
             <ol className="breadcrumb flex items-center mb-0">

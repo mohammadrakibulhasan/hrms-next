@@ -31,42 +31,43 @@
   }
 }
 .app-sidebar {
-  @apply bg-card dark:bg-card-dark;
+  @apply bg-white dark:bg-card-dark;
   @apply fixed z-[103] transition-all duration-[0.5s] ease-[ease-in-out] w-64 h-full start-0;
+  @apply border-e border-solid border-slate-200/90 dark:border-white/10;
   inset-block-start: 0;
 
   .main-sidebar-header {
-    @apply h-[70px] w-64 fixed flex z-[9] items-center justify-start transition-all duration-[0.5s] ease-[ease-in-out] px-5 py-2.5 border-e border-solid border-borderLightest;
-    @apply bg-card dark:bg-card-dark;
-    @apply border-b border-solid border-borderLightest dark:border-borderLightest-dark;
+    @apply h-[70px] w-64 fixed flex z-[9] items-center justify-start transition-all duration-[0.5s] ease-[ease-in-out] px-5 py-2.5 border-e border-solid border-slate-200/90 dark:border-white/10;
+    @apply bg-white dark:bg-card-dark;
+    @apply border-b border-solid border-slate-200/90 dark:border-borderLightest-dark;
   }
   .sidebar-menu.child1 .sidebar__menu-item:hover,
   .sidebar-menu.child2 .sidebar__menu-item:hover,
   .sidebar-menu.child3 .sidebar__menu-item:hover {
-    @apply text-primary dark:text-primary-dark;
+    @apply text-emerald-700 dark:text-emerald-300;
   }
   .sidebar__menu-category {
-    @apply text-body dark:text-body-dark;
-    @apply text-[14px] font-medium tracking-[2px] uppercase whitespace-nowrap relative px-5 py-2.5;
+    @apply text-slate-400 dark:text-slate-500;
+    @apply text-[11px] font-semibold tracking-[0.14em] uppercase whitespace-nowrap relative px-4 pt-5 pb-2 first:pt-4;
   }
 
   .sidebar__menu-item {
-    @apply relative flex items-center text-sm px-5 py-3 font-medium rounded-md;
+    @apply relative flex items-center text-[13px] leading-snug mx-3 px-3 py-2.5 mb-0.5 font-medium rounded-xl;
+    @apply border-s-[3px] border-transparent outline-none outline-0;
     text-decoration: none;
-    @apply text-body dark:text-body-dark;
-    @apply border-0 border-none outline-none outline-0;
+    @apply text-slate-600 dark:text-slate-300;
     &.active {
-      @apply text-primary dark:text-primary-dark;
+      @apply bg-emerald-50 text-emerald-900 border-s-emerald-500 dark:bg-emerald-950/35 dark:text-emerald-100 dark:border-emerald-400;
       .sidebar__menu-label,
       .side-menu__angle {
-        @apply text-primary dark:text-primary-dark;
+        @apply text-emerald-900 dark:text-emerald-100;
       }
       .side-menu__icon {
-        @apply text-primary dark:text-primary-dark;
+        @apply text-emerald-600 dark:text-emerald-300;
       }
     }
-    &:hover {
-      @apply bg-light/5;
+    &:hover:not(.active) {
+      @apply bg-slate-100/80 dark:bg-white/5 text-slate-800 dark:text-slate-100;
     }
   }
   .sidebar-menu {
@@ -90,7 +91,7 @@
     &.child1,
     &.child2 {
       .sidebar__menu-item {
-        @apply p-1.5;
+        @apply py-2 px-3 text-[13px] rounded-lg mb-0.5;
       }
     }
   }
@@ -101,9 +102,13 @@
     &.child3 {
 
       .sidebar__menu-item {
+        @apply border-s-0;
         &:before {
-          @apply absolute content-["\e404"] text-[12px] opacity-80 -start-[10px];
+          @apply absolute content-["\e404"] text-[11px] opacity-50 text-emerald-600/70 -start-[10px];
           font-family: "Font Awesome 6 Pro";
+        }
+        &.active {
+          @apply bg-emerald-50/80 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100;
         }
       }
 
@@ -113,7 +118,7 @@
     }
 
     &.child1 li {
-      @apply ps-[56px];
+      @apply ps-[52px];
     }
 
     &.child2 li {
@@ -125,18 +130,16 @@
     }
   }
   .sidebar__menu-label {
-    @apply whitespace-nowrap relative text-[14px] leading-none flex items-center capitalize font-bold;
-    @apply text-body dark:text-body-dark;
+    @apply whitespace-nowrap relative text-[13px] leading-snug flex items-center font-medium normal-case;
+    @apply text-inherit;
   }
   .side-menu__icon {
-    @apply leading-[0] text-[14px] text-center rounded me-2.5;
-    @apply text-body dark:text-body-dark;
-    
+    @apply leading-[0] text-[16px] w-8 shrink-0 flex items-center justify-center text-center rounded-lg me-3;
+    @apply text-slate-500 dark:text-slate-400;
   }
   .side-menu__angle {
-    @apply origin-center absolute leading-none text-[14px] transition-all duration-[0.5s] ease-[ease-in-out] opacity-80 end-5;
-    @apply text-body dark:text-body-dark;
-  
+    @apply origin-center absolute leading-none text-xs transition-all duration-[0.5s] ease-[ease-in-out] opacity-70 end-3;
+    @apply text-slate-400 dark:text-slate-500;
   }
 }
 

@@ -7,24 +7,50 @@ import {
     getFirstCheckInOfDay,
     getLastCompletedCheckout,
     getOpenLog,
+    sortLogsByStart,
 } from "@/lib/todayAttendance";
+import {
+    formatDepartmentStartLabel,
+    isCheckInLateVersusDepartment,
+    wasCheckInLateVersusDepartment,
+} from "@/lib/attendanceLateCheck";
 
 interface DailyStatusHeaderProps {
     isCheckedIn?: boolean;
     attendanceData?: any;
+    /** First attendance fetch has finished (so we do not infer “late” from the clock alone). */
+    attendanceReady?: boolean;
 }
 
-const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderProps) => {
+function displayUserFirstName(user: ReturnType<typeof useAuth>["user"]): string {
+    if (user?.first_name?.trim()) return user.first_name.trim();
+    const n = user?.name;
+    if (typeof n === "string" && n.trim()) return n.trim().split(/\s+/)[0] || "Employee";
+    if (n && typeof n === "object" && "name" in n && typeof (n as { name?: string }).name === "string") {
+        const s = (n as { name: string }).name.trim();
+        return s.split(/\s+/)[0] || "Employee";
+    }
+    return "Employee";
+}
+
+const DailyStatusHeader = ({
+    isCheckedIn,
+    attendanceData,
+    attendanceReady = false,
+}: DailyStatusHeaderProps) => {
     const { user } = useAuth();
     const { isNonWorkingDay, isWeekend, publicHolidayTitle, loadingHolidays } = useNonWorkingDay();
     const [statusMessage, setStatusMessage] = useState({
         title: "Welcome back!",
         subTitle: "Have a productive day.",
-        colorClass: "text-primary"
+        colorClass: "text-primary",
     });
 
     useEffect(() => {
         const setStatus = () => {
+            if (!user) return;
+
+            // Resolve public holidays before treating a weekday as a normal workday
             if (!isNonWorkingDay && loadingHolidays && !isWeekend) {
                 return;
             }
@@ -54,17 +80,47 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
                 return;
             }
 
+            const deptInTime = user?.department?.in_time;
+            const firstName = displayUserFirstName(user);
+
+            if (!attendanceReady) {
+                setStatusMessage({
+                    title: `Good morning, ${firstName}!`,
+                    subTitle: "Loading your attendance for today…",
+                    colorClass: "text-blue-600 dark:text-blue-400",
+                });
+                return;
+            }
+
             if (isCheckedIn && attendanceData?.attendance) {
-                const openLog = getOpenLog(attendanceData.attendance.logs);
-                const sub = openLog
-                    ? `You clocked in at ${formatAttendanceClock(openLog.start_time)}`
-                    : attendanceData.checkin_time
-                      ? `You clocked in at ${attendanceData.checkin_time}`
-                      : "Have a productive day!";
+                const att = attendanceData.attendance;
+                const logs = sortLogsByStart(att.logs);
+                const openLog = getOpenLog(att.logs);
+                const firstStart =
+                    logs[0]?.start_time ?? getFirstCheckInOfDay(att) ?? openLog?.start_time ?? null;
+                const displayClock = openLog?.start_time ?? firstStart;
+                const subBase = displayClock
+                    ? `You clocked in at ${formatAttendanceClock(displayClock)}`
+                    : "You are clocked in.";
+
+                let subTitle = subBase;
+                let colorClass = "text-green-600 dark:text-green-500";
+
+                if (deptInTime?.trim() && firstStart) {
+                    const late = wasCheckInLateVersusDepartment(firstStart, deptInTime);
+                    const startLbl = formatDepartmentStartLabel(deptInTime);
+                    if (late) {
+                        subTitle = `${subBase} — late (after ${startLbl} start).`;
+                        colorClass = "text-amber-600 dark:text-amber-400";
+                    } else {
+                        subTitle = `${subBase} — on time.`;
+                    }
+                }
+
                 setStatusMessage({
                     title: "You are clocked in!",
-                    subTitle: sub,
-                    colorClass: "text-green-600"
+                    subTitle,
+                    colorClass,
                 });
                 return;
             }
@@ -86,31 +142,45 @@ const DailyStatusHeader = ({ isCheckedIn, attendanceData }: DailyStatusHeaderPro
                         parts.length > 0
                             ? parts.join(" · ")
                             : "You can check in again when you return.",
-                    colorClass: "text-blue-600 dark:text-blue-400"
+                    colorClass: "text-blue-600 dark:text-blue-400",
                 });
                 return;
             }
 
-            const currentHour = new Date().getHours();
-            if (currentHour >= 10) {
+            const now = new Date();
+            const hasDeptDeadline = Boolean(deptInTime?.trim());
+            const lateNow = hasDeptDeadline && isCheckInLateVersusDepartment(now, deptInTime);
+
+            if (lateNow) {
                 setStatusMessage({
                     title: "You are late!",
-                    subTitle: "Please clock in as soon as possible.",
-                    colorClass: "text-red-500"
+                    subTitle: hasDeptDeadline
+                        ? `Please clock in as soon as possible. Expected from ${formatDepartmentStartLabel(deptInTime)}.`
+                        : "Please clock in as soon as possible.",
+                    colorClass: "text-red-500 dark:text-red-400",
                 });
             } else {
                 setStatusMessage({
-                    title: `Good Morning, ${user?.name || 'Employee'}!`,
-                    subTitle: "Ready to start your day?",
-                    colorClass: "text-blue-600"
+                    title: `Good morning, ${firstName}!`,
+                    subTitle: hasDeptDeadline
+                        ? `Ready to start your day? Office hours from ${formatDepartmentStartLabel(deptInTime)}.`
+                        : "Ready to start your day?",
+                    colorClass: "text-blue-600 dark:text-blue-400",
                 });
             }
         };
 
-        if (user) {
-            setStatus();
-        }
-    }, [user, isCheckedIn, attendanceData, isNonWorkingDay, isWeekend, publicHolidayTitle, loadingHolidays]);
+        setStatus();
+    }, [
+        user,
+        isCheckedIn,
+        attendanceData,
+        attendanceReady,
+        isNonWorkingDay,
+        isWeekend,
+        publicHolidayTitle,
+        loadingHolidays,
+    ]);
 
     return (
         <div className="col-span-12 mb-6 min-w-0">

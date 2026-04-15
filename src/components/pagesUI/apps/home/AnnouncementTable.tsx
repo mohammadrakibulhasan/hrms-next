@@ -1,6 +1,8 @@
 "use client";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Box from "@mui/material/Box";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -39,7 +41,6 @@ const headCells = [
   },
 ];
 
-/** break-word only — avoid overflow-wrap:anywhere (splits mid-word in narrow columns) */
 const cellWrapSx = {
   whiteSpace: "normal" as const,
   wordBreak: "break-word" as const,
@@ -47,7 +48,28 @@ const cellWrapSx = {
   verticalAlign: "top" as const,
 };
 
+/** Same floor as admin /announcement page for readable titles on small viewports */
+const TITLE_COL_MIN = "10rem";
+
 const AnnouncementTable = () => {
+  const theme = useTheme();
+  const compactTable = useMediaQuery(theme.breakpoints.down("sm"));
+  const titleColWidth = compactTable ? "26%" : "34%";
+  const titleHeadBodySx = useMemo(
+    () =>
+      compactTable
+        ? { minWidth: TITLE_COL_MIN, maxWidth: "42%", width: "auto" as const }
+        : { minWidth: TITLE_COL_MIN, width: titleColWidth },
+    [compactTable, titleColWidth],
+  );
+  const contentCellSx = useMemo(
+    () => ({
+      ...cellWrapSx,
+      minWidth: 0,
+      ...(!compactTable ? { maxWidth: 0, width: "100%" as const } : {}),
+    }),
+    [compactTable],
+  );
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [detailRow, setDetailRow] = useState<IAnnouncement | null>(null);
@@ -106,17 +128,34 @@ const AnnouncementTable = () => {
             handleSearchChange={handleSearchChange}
             searchPlaceholder="Search title or description…"
           />
-          <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden" }}>
-            <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2, overflow: "hidden" }}>
+          <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}>
+            <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2 }}>
               <TableContainer
-                className="table mb-[20px] hover multiple_tables w-full"
-                sx={{ overflowX: "hidden", maxWidth: "100%" }}
+                className="table mb-[20px] hover multiple_tables w-full announcement-home-mat-table"
+                sx={{ maxWidth: "100%", overflowX: "auto" }}
               >
                 <Table
                   aria-labelledby="tableTitle"
                   size="medium"
-                  sx={{ tableLayout: "fixed", width: "100%" }}
+                  sx={{
+                    tableLayout: compactTable ? "auto" : "fixed",
+                    width: "100%",
+                    minWidth: 0,
+                    "& .MuiTableCell-root": {
+                      whiteSpace: "normal",
+                      wordBreak: "break-word",
+                      overflowWrap: "break-word",
+                    },
+                  }}
                 >
+                  <colgroup>
+                    <col
+                      style={{
+                        width: compactTable ? TITLE_COL_MIN : titleColWidth,
+                      }}
+                    />
+                    <col />
+                  </colgroup>
                   <TableHead>
                     <TableRow className="table__title">
                       {headCells.map((headCell) => (
@@ -128,8 +167,7 @@ const AnnouncementTable = () => {
                           }
                           sx={{
                             ...cellWrapSx,
-                            width: headCell.id === "title" ? "34%" : "66%",
-                            minWidth: headCell.id === "title" ? "9.5rem" : 0,
+                            ...(headCell.id === "title" ? titleHeadBodySx : {}),
                             fontWeight: 600,
                           }}
                         >
@@ -179,7 +217,7 @@ const AnnouncementTable = () => {
                         >
                           <TableCell
                             className="table__designation"
-                            sx={{ ...cellWrapSx, width: "34%", minWidth: "9.5rem" }}
+                            sx={{ ...cellWrapSx, ...titleHeadBodySx }}
                           >
                             <span className="font-medium text-body dark:text-body-dark capitalize">
                               {truncateWords(
@@ -188,10 +226,7 @@ const AnnouncementTable = () => {
                               )}
                             </span>
                           </TableCell>
-                          <TableCell
-                            className="table__department"
-                            sx={{ ...cellWrapSx, width: "66%" }}
-                          >
+                          <TableCell className="table__department" sx={contentCellSx}>
                             {renderPlainTextWithLinks(
                               truncateWords(
                                 stripHtmlToPlain(row?.content),

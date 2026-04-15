@@ -123,7 +123,7 @@ const TeamLeaveTrendChart: React.FC<TeamLeaveTrendChartProps> = ({
         position: "top",
         horizontalAlign: "center",
         labels: { colors: isDark ? "#e2e8f0" : "#334155" },
-        markers: { width: 10, height: 10, radius: 2 },
+        markers: { size: 10, shape: "square" },
       },
       tooltip: {
         theme: isDark ? "dark" : "light",

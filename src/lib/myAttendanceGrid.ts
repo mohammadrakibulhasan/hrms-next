@@ -36,10 +36,12 @@ export function buildMyAttendanceGridRow(
   attendanceRecords: any[],
   year: number,
   month: number,
+  userId: number,
+  displayName?: string,
 ): IAdminAttendance {
   const row: Record<string, unknown> = {
-    id: 0,
-    name: "My Attendance",
+    id: Number.isFinite(userId) ? userId : 0,
+    name: displayName?.trim() || "My attendance",
     employeeImg: "/assets/images/user/user.png",
   };
 
@@ -53,9 +55,14 @@ export function buildMyAttendanceGridRow(
     if (day < 1 || day > maxDay) return;
 
     const displayStatus = mapMyAttendanceApiStatusToLabel(record.status);
+    const location =
+      record.location ??
+      record.attendance?.location ??
+      null;
     row[`date${day}`] = {
       status: displayStatus,
       checkIn: record.checkin_time,
+      location: location ? String(location) : null,
       toString: () => displayStatus,
     };
   });

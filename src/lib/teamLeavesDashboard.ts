@@ -27,7 +27,7 @@ export function isWorkFromHomeRow(row: any): boolean {
 }
 
 export function leaveStartYmdDhaka(row: { start_date?: unknown }): string | null {
-  const d = parseBackendDate(row.start_date);
+  const d = parseBackendDate(row.start_date as string | number | Date | null | undefined);
   return d ? ymdInDhaka(d) : null;
 }
 
@@ -89,6 +89,53 @@ export function defaultDashboardMonthRangeYmd(): { start: string; end: string } 
   const last = new Date(y, m, 0).getDate();
   const end = `${y}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
   return { start, end };
+}
+
+const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * `/admin-leaves` URL with optional `from`/`to` (YYYY-MM-DD) and extra query pairs (e.g. status=pending).
+ * Used from Team attendance summary cards so Leave Admin opens on the same highlighted range.
+ */
+export function buildAdminLeavesHref(
+  range: { start: string; end: string } | null | undefined,
+  extraParams?: Record<string, string>,
+): string {
+  const p = new URLSearchParams();
+  if (range?.start && range?.end && YMD_RE.test(range.start) && YMD_RE.test(range.end)) {
+    const lo = range.start <= range.end ? range.start : range.end;
+    const hi = range.start <= range.end ? range.end : range.start;
+    p.set("from", lo);
+    p.set("to", hi);
+  }
+  if (extraParams) {
+    for (const [k, v] of Object.entries(extraParams)) {
+      if (v != null && v !== "") p.set(k, v);
+    }
+  }
+  const qs = p.toString();
+  return qs ? `/admin-leaves?${qs}` : "/admin-leaves";
+}
+
+/**
+ * `/admin-attendance` with optional `from`/`to` (YYYY-MM-DD, same calendar month) and `tab=summary|detail`.
+ */
+export function buildTeamAttendanceHref(
+  range: { start: string; end: string } | null | undefined,
+  extra?: { tab?: "summary" | "detail" },
+): string {
+  const p = new URLSearchParams();
+  if (range?.start && range?.end && YMD_RE.test(range.start) && YMD_RE.test(range.end)) {
+    const lo = range.start <= range.end ? range.start : range.end;
+    const hi = range.start <= range.end ? range.end : range.start;
+    p.set("from", lo);
+    p.set("to", hi);
+  }
+  if (extra?.tab) {
+    p.set("tab", extra.tab);
+  }
+  const qs = p.toString();
+  return qs ? `/admin-attendance?${qs}` : "/admin-attendance";
 }
 
 /** Short label for KPI footers, e.g. "1 Apr – 30 Apr 2026". */

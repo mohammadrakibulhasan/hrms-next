@@ -102,7 +102,7 @@ const AdminCharts = () => {
             fontFamily: 'inherit',
             fontWeight: 500,
             itemMargin: { horizontal: 12, vertical: 6 },
-            markers: { width: 10, height: 10, radius: 10 },
+            markers: { size: 10, shape: 'circle' },
             labels: {
                 colors: isDark ? '#f3f4f6' : '#1f2937',
                 useSeriesColors: false,

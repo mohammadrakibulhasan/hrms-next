@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Notification from './Notification';
 import HeaderUserProfile from './HeaderUserProfile';
 import ZoomScreen from '@/svg/header-svg/ZoomScreen';
@@ -38,6 +38,10 @@ const HeaderAction = () => {
     setIsOpenNotification(false);
     setIsOpenLanguage(false);
   };
+
+  const closeUserDropdown = useCallback(() => {
+    setUserDropdown(false);
+  }, []);
 
   const handleToggleFullScreen = () => {
     if (!isFullScreen) {
@@ -96,6 +100,7 @@ const HeaderAction = () => {
       <HeaderUserProfile
         handleShowUserDrowdown={handleShowUserDrowdown}
         isOpenUserDropdown={isOpenUserDropdown}
+        closeUserDropdown={closeUserDropdown}
       />
     </>
   );

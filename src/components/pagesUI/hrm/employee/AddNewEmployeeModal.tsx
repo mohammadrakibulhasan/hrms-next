@@ -508,7 +508,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   };
 
   return (
-    <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="lg">
+    <Dialog
+      open={open}
+      onClose={handleToggle}
+      fullWidth
+      maxWidth="lg"
+      PaperProps={{ className: "employee-edit-dialog" }}
+    >
       <DialogTitle>
         <div className="flex justify-between items-center">
           <h5 className="modal-title">{editId ? "Edit Employee" : "Add New Employee"}</h5>
@@ -600,22 +606,28 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <SelectBox id="lead_id" label="Team Lead" options={managers} control={control} error={errors.lead_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <label className="block text-sm font-medium mb-1">Joining Date</label>
-                  <Controller
-                    name="date_of_join"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        id="date_of_join"
-                        selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
-                        dateFormat="yyyy-MM-dd"
-                        className={`form-control ${errors.date_of_join ? "is-invalid" : ""}`}
-                        placeholderText="Select Joining Date"
+                  <div className="form__input-box w-full">
+                    <div className="form__input-title">
+                      <label htmlFor="date_of_join">Joining Date</label>
+                    </div>
+                    <div className="datepicker-style w-full">
+                      <Controller
+                        name="date_of_join"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            id="date_of_join"
+                            selected={field.value ? new Date(field.value) : null}
+                            onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
+                            dateFormat="yyyy-MM-dd"
+                            className={`form-control ${errors.date_of_join ? "is-invalid" : ""}`}
+                            placeholderText="Select Joining Date"
+                          />
+                        )}
                       />
-                    )}
-                  />
-                  <ErrorMessage error={errors.date_of_join} />
+                    </div>
+                    <ErrorMessage error={errors.date_of_join} />
+                  </div>
                 </div>
                 {/* <div className="col-span-12 md:col-span-6">
                   <label className="block text-sm font-medium mb-1">Work Anniversary</label>
@@ -628,43 +640,55 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             <CustomTabPanel value={tabValue} index={2}>
               <div className="grid grid-cols-12 gap-x-5 gap-y-3">
                 <div className="col-span-12 md:col-span-6">
-                  <label className="block text-sm font-medium mb-1">Date of Birth</label>
-                  <Controller
-                    name="birthday"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        id="birthday"
-                        selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
-                        dateFormat="yyyy-MM-dd"
-                        className={`form-control ${errors.birthday ? "is-invalid" : ""}`}
-                        placeholderText="Select DOB"
+                  <div className="form__input-box w-full">
+                    <div className="form__input-title">
+                      <label htmlFor="birthday">Date of Birth</label>
+                    </div>
+                    <div className="datepicker-style w-full">
+                      <Controller
+                        name="birthday"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            id="birthday"
+                            selected={field.value ? new Date(field.value) : null}
+                            onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
+                            dateFormat="yyyy-MM-dd"
+                            className={`form-control ${errors.birthday ? "is-invalid" : ""}`}
+                            placeholderText="Select DOB"
+                          />
+                        )}
                       />
-                    )}
-                  />
-                  <ErrorMessage error={errors.birthday} />
+                    </div>
+                    <ErrorMessage error={errors.birthday} />
+                  </div>
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="marital_status" label="Marital Status" options={[{ value: "single", label: "Single" }, { value: "married", label: "Married" }, { value: "divorced", label: "Divorced" }, { value: "widowed", label: "Widowed" }]} control={control} error={errors.marital_status} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <label className="block text-sm font-medium mb-1">Marriage Date</label>
-                  <Controller
-                    name="marriage_anniversary"
-                    control={control}
-                    render={({ field }) => (
-                      <DatePicker
-                        id="marriage_anniversary"
-                        selected={field.value ? new Date(field.value) : null}
-                        onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
-                        dateFormat="yyyy-MM-dd"
-                        className={`form-control ${errors.marriage_anniversary ? "is-invalid" : ""}`}
-                        placeholderText="Select Anniversary"
+                  <div className="form__input-box w-full">
+                    <div className="form__input-title">
+                      <label htmlFor="marriage_anniversary">Marriage Date</label>
+                    </div>
+                    <div className="datepicker-style w-full">
+                      <Controller
+                        name="marriage_anniversary"
+                        control={control}
+                        render={({ field }) => (
+                          <DatePicker
+                            id="marriage_anniversary"
+                            selected={field.value ? new Date(field.value) : null}
+                            onChange={(date) => field.onChange(date ? date.toLocaleDateString("en-CA") : "")}
+                            dateFormat="yyyy-MM-dd"
+                            className={`form-control ${errors.marriage_anniversary ? "is-invalid" : ""}`}
+                            placeholderText="Select Anniversary"
+                          />
+                        )}
                       />
-                    )}
-                  />
-                  <ErrorMessage error={errors.marriage_anniversary} />
+                    </div>
+                    <ErrorMessage error={errors.marriage_anniversary} />
+                  </div>
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <InputField label="Personality Type" id="personality_type" type="text" register={register("personality_type")} error={errors.personality_type} />
@@ -811,15 +835,33 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                       <div className="col-span-12 md:col-span-6">
                         <InputField label="Designation" id={`experiences.${index}.designation`} type="text" register={register(`experiences.${index}.designation` as any, { required: "Required" })} error={errors?.experiences?.[index]?.designation as any} required={false} />
                       </div>
-                      <div className="col-span-12 md:col-span-6 col-span-6">
-                        <label className="block text-sm font-medium mb-1">Start Date</label>
-                        <input type="date" className="form-control w-full" {...register(`experiences.${index}.start_date` as any)} />
-                        <ErrorMessage error={errors?.experiences?.[index]?.start_date} />
+                      <div className="col-span-12 md:col-span-6">
+                        <div className="form__input-box w-full">
+                          <div className="form__input-title">
+                            <label htmlFor={`experiences.${index}.start_date`}>Start Date</label>
+                          </div>
+                          <input
+                            id={`experiences.${index}.start_date`}
+                            type="date"
+                            className="form-control w-full"
+                            {...register(`experiences.${index}.start_date` as any)}
+                          />
+                          <ErrorMessage error={errors?.experiences?.[index]?.start_date} />
+                        </div>
                       </div>
-                      <div className="col-span-12 md:col-span-6 col-span-6">
-                        <label className="block text-sm font-medium mb-1">End Date</label>
-                        <input type="date" className="form-control w-full" {...register(`experiences.${index}.end_date` as any)} />
-                        <ErrorMessage error={errors?.experiences?.[index]?.end_date} />
+                      <div className="col-span-12 md:col-span-6">
+                        <div className="form__input-box w-full">
+                          <div className="form__input-title">
+                            <label htmlFor={`experiences.${index}.end_date`}>End Date</label>
+                          </div>
+                          <input
+                            id={`experiences.${index}.end_date`}
+                            type="date"
+                            className="form-control w-full"
+                            {...register(`experiences.${index}.end_date` as any)}
+                          />
+                          <ErrorMessage error={errors?.experiences?.[index]?.end_date} />
+                        </div>
                       </div>
                     </div>
                   </div>

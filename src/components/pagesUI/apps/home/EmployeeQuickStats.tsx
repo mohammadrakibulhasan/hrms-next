@@ -74,10 +74,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                 .map((cat: ILeaveCategory) => {
                     // API: days_per_year = this year's entitlement (pro rata); policy_days_per_year = admin max.
                     const entitlementCap = cat.days_per_year ?? 0;
-                    const policyTotal =
-                        cat.policy_days_per_year !== undefined
-                            ? cat.policy_days_per_year
-                            : entitlementCap;
+                    const policyTotal = cat.policy_days_per_year ?? entitlementCap;
                     const apiUsed = cat.used_days;
                     const apiRemaining = cat.remaining_days;
 
@@ -95,7 +92,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             category: cat.name,
                             used: apiUsed,
                             total: policyTotal,
-                            remaining: apiRemaining,
+                            remaining: Math.max(0, apiRemaining ?? 0),
                             entitlementCap,
                         };
                     } else {
@@ -198,15 +195,17 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const hidePunchButton = isNonWorkingDay && !isCheckedIn;
 
     /**
-     * Below `md` (768px): 2-col grid so both buttons share row height and width.
-     * At `sm` (576px) the profile row becomes horizontal but buttons stayed flex before — that broke parity ~580px.
+     * Grid at all breakpoints when two actions show: same row height for both cells.
+     * Solid buttons use a transparent border so total box matches 1px outline buttons.
      */
     const actionRowClass = hidePunchButton
         ? "grid w-full grid-cols-1 gap-2 md:flex md:w-auto md:gap-3"
-        : "grid w-full grid-cols-2 gap-2 md:flex md:flex-row md:w-auto md:gap-3";
+        : "grid w-full grid-cols-2 gap-2 md:grid md:w-auto md:grid-cols-2 md:gap-3";
 
-    const actionBtnBase =
-        "box-border inline-flex h-full min-h-[2.875rem] w-full max-w-full flex-1 basis-0 items-center justify-center gap-1.5 whitespace-nowrap px-2 py-2 text-center text-[13px] font-medium leading-tight md:min-h-[2.75rem] md:max-w-none md:gap-0 md:whitespace-normal md:px-3 md:text-base md:font-normal md:leading-normal";
+    const actionBtnCore =
+        "box-border !inline-flex !h-11 !max-h-11 !min-h-0 !py-0 w-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-center text-sm font-medium leading-none md:text-base md:font-normal";
+    /** Matches outline button outer box (1px border) so heights align with `.btn-outline-secondary`. */
+    const actionBtnSolid = `${actionBtnCore} border border-transparent`;
 
     const attendanceSubtitle = (() => {
         if (isNonWorkingDay) {
@@ -269,7 +268,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             isCheckedIn ? (
                                 <button
                                     type="button"
-                                    className={`btn btn-danger btn-sm ${actionBtnBase}`}
+                                    className={`btn btn-danger btn-sm ${actionBtnSolid}`}
                                     onClick={() => handleMarkAttendance("clock_out")}
                                     disabled={attendanceLoading}
                                 >
@@ -279,7 +278,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         ) : !isCheckedIn ? (
                             <button
                                 type="button"
-                                className={`btn btn-primary btn-sm ${actionBtnBase} max-md:whitespace-normal max-md:text-[12px]`}
+                                className={`btn btn-primary btn-sm ${actionBtnSolid} max-md:whitespace-normal max-md:text-[12px]`}
                                 onClick={onCheckInClick}
                                 disabled={attendanceLoading}
                             >
@@ -289,7 +288,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         ) : (
                             <button
                                 type="button"
-                                className={`btn btn-danger btn-sm ${actionBtnBase}`}
+                                className={`btn btn-danger btn-sm ${actionBtnSolid}`}
                                 onClick={() => handleMarkAttendance("clock_out")}
                                 disabled={attendanceLoading}
                             >
@@ -299,7 +298,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
 
                         <Link
                             href="/my-profile"
-                            className={`btn btn-outline-secondary btn-sm ${actionBtnBase}`}
+                            className={`btn btn-outline-secondary btn-sm ${actionBtnCore}`}
                         >
                             View Profile
                         </Link>

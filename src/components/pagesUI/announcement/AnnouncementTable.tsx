@@ -41,8 +41,14 @@ const announcementCellWrap = {
 /** Keeps header labels and title previews readable on narrow viewports (see table-layout + maxWidth:0 on content col). */
 const TITLE_COL_MIN = "10rem";
 
+/** Below ~sm the table is at least this wide so columns stay readable; container scrolls horizontally. */
+const COMPACT_TABLE_MIN_WIDTH_PX = 520;
+
+/** Minimum width for the preview column on compact (avoids one-letter-per-line headers). */
+const CONTENT_COL_MIN_COMPACT = "12rem";
+
 function actionColumnSx(compact: boolean) {
-  const w = compact ? "5.25rem" : "7rem";
+  const w = "7rem";
   return {
     width: w,
     minWidth: w,
@@ -68,12 +74,15 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
     [compactTable],
   );
   const contentCellSx = useMemo(
-    () => ({
-      ...announcementCellWrap,
-      minWidth: 0,
-      // Desktop: let the content column absorb remaining width; `maxWidth: 0` on small screens collapses the title col.
-      ...(!compactTable ? { maxWidth: 0, width: "100%" as const } : {}),
-    }),
+    () =>
+      compactTable
+        ? { ...announcementCellWrap, minWidth: CONTENT_COL_MIN_COMPACT }
+        : {
+            ...announcementCellWrap,
+            minWidth: 0,
+            maxWidth: 0,
+            width: "100%" as const,
+          },
     [compactTable],
   );
 
@@ -149,9 +158,9 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
 
   return (
     <>
-      <div className="col-span-12">
-        <div className="card__wrapper">
-          <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
+      <div className="col-span-12 min-w-0">
+        <div className="card__wrapper min-w-0">
+          <div className="manaz-common-mat-list w-full min-w-0 table__wrapper table-responsive mat-list-without-checkbox">
             <p className="mb-3 px-1 text-xs text-gray-500 dark:text-gray-400">
               Content shows the first {ANNOUNCEMENT_ADMIN_LIST_WORDS} words with &quot;...&quot;. Click a row for the full announcement. Use edit to change it.
             </p>
@@ -166,7 +175,11 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
               <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2 }}>
                 <TableContainer
                   className="table mb-[20px] hover multiple_tables w-full announcement-admin-mat-table"
-                  sx={{ maxWidth: "100%", overflowX: "auto" }}
+                  sx={{
+                    maxWidth: "100%",
+                    overflowX: "auto",
+                    WebkitOverflowScrolling: "touch",
+                  }}
                 >
                   <Table
                     aria-labelledby="tableTitle"
@@ -174,7 +187,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                       // `auto` on small screens works better with a min-width title column; `fixed` + content maxWidth:0 was crushing col 1.
                       tableLayout: compactTable ? "auto" : "fixed",
                       width: "100%",
-                      minWidth: 0,
+                      minWidth: compactTable ? COMPACT_TABLE_MIN_WIDTH_PX : 0,
                       "& .MuiTableCell-root": {
                         whiteSpace: "normal",
                         wordBreak: "break-word",
@@ -189,9 +202,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                         }}
                       />
                       <col />
-                      {showActionCol ? (
-                        <col style={{ width: compactTable ? "5.25rem" : "7rem" }} />
-                      ) : null}
+                      {showActionCol ? <col style={{ width: "7rem" }} /> : null}
                     </colgroup>
                     <TableHead>
                       <TableRow className="table__title">
@@ -205,6 +216,9 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             sx={{
                               ...announcementCellWrap,
                               ...(headCell.id === "title" ? titleHeadBodySx : {}),
+                              ...(headCell.id === "content" && compactTable
+                                ? { minWidth: CONTENT_COL_MIN_COMPACT }
+                                : {}),
                               textAlign: "center",
                             }}
                           >
@@ -217,7 +231,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                               sx={{
                                 display: "inline-flex",
                                 justifyContent: "center",
-                                width: "100%",
+                                ...(compactTable ? {} : { width: "100%" }),
                               }}
                             >
                               {headCell.label}

@@ -44,7 +44,7 @@ const AreaChartsStackedSmooth = () => {
                 style: {
                     colors: '#7A7A7A',
                     fontSize: '12px',
-                    fontFamily: '14px',
+                    fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 400,
                     cssClass: 'apexcharts-xaxis-label',
                 },
@@ -58,7 +58,7 @@ const AreaChartsStackedSmooth = () => {
                 style: {
                     colors: '#7A7A7A',
                     fontSize: '12px',
-                    fontFamily: '14px',
+                    fontFamily: "'DM Sans', sans-serif",
                     fontWeight: 400,
                     cssClass: 'apexcharts-yaxis-label',
                 },

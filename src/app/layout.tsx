@@ -7,6 +7,8 @@ import Setting from '@/common/setting/Setting';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import DynamicTitle from '@/components/DynamicTitle';
+import GlobalLoadingIndicators from '@/components/common/GlobalLoadingIndicators';
+import MuiDmSansThemeProvider from '@/components/common/MuiDmSansThemeProvider';
 
 export default function RootLayout({
   children,
@@ -34,15 +36,18 @@ export default function RootLayout({
         <body suppressHydrationWarning={true} className="body-area">
           <ReduxProvider>
             <AuthProvider>
-              <DynamicTitle>
-                <AppProvider>
-                  <DirectionProvider>
-                    {children}
-                    <Setting />
-                  </DirectionProvider>
-                </AppProvider>
-                <Toaster position="top-center" richColors />
-              </DynamicTitle>
+              <MuiDmSansThemeProvider>
+                <GlobalLoadingIndicators />
+                <DynamicTitle>
+                  <AppProvider>
+                    <DirectionProvider>
+                      {children}
+                      <Setting />
+                    </DirectionProvider>
+                  </AppProvider>
+                  <Toaster position="top-center" richColors />
+                </DynamicTitle>
+              </MuiDmSansThemeProvider>
             </AuthProvider>
           </ReduxProvider>
         </body>
