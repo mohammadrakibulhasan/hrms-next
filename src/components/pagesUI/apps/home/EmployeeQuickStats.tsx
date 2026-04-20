@@ -24,8 +24,10 @@ import {
     getLastCompletedCheckout,
     getOpenLog,
     hasPriorCheckInToday,
-    sortLogsByStart,
+    isAttendancePunchResponseOk,
+    isIdempotentPunchMessage,
 } from "@/lib/todayAttendance";
+import { nowTimeHmsInDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
 import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
 
 interface EmployeeQuickStatsProps {
@@ -136,11 +138,10 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     ) => {
         setAttendanceLoading(true);
         try {
-            const now = new Date();
             const payload: Record<string, string> = {
                 type,
-                date: now.toLocaleDateString("en-CA"),
-                time: now.toLocaleTimeString("en-GB", { hour12: false }),
+                date: todayYmdDhaka(),
+                time: nowTimeHmsInDhaka(),
             };
             if (type === "clock_in" && lateReason?.trim()) {
                 payload.late_reason = lateReason.trim();
@@ -148,13 +149,16 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
 
             const response = await apiService.post("/user/punch", payload);
 
-            if (response.success) {
-                toast.success(
-                    response?.message ||
-                        `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
-                );
+            if (isAttendancePunchResponseOk(response)) {
+                const msg = response?.message;
                 setLateModalOpen(false);
-                if (refetchAttendance) refetchAttendance();
+                if (refetchAttendance) void refetchAttendance();
+                if (!isIdempotentPunchMessage(type, msg)) {
+                    toast.success(
+                        msg ||
+                            `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                    );
+                }
             } else {
                 toast.error(
                     response?.message ||
@@ -192,8 +196,6 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const openLog = getOpenLog(dayAttendance?.logs);
     const lastOutIso = getLastCompletedCheckout(dayAttendance?.logs);
     const firstInIso = getFirstCheckInOfDay(dayAttendance);
-    const sortedLogs = sortLogsByStart(dayAttendance?.logs);
-
     /** Weekend/holiday & not clocked in → only profile link */
     const hidePunchButton = isNonWorkingDay && !isCheckedIn;
 
@@ -220,15 +222,15 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
             return "Today is a company weekend (Friday/Saturday). No check-in required.";
         }
         if (isCheckedIn && openLog) {
-            return `Clocked in at ${formatAttendanceClock(openLog.start_time)}`;
+            return `Checked in at ${formatAttendanceClock(openLog.start_time)}`;
         }
         if (dayAttendance && (firstInIso || lastOutIso)) {
             const parts: string[] = [];
             if (firstInIso) {
-                parts.push(`First in ${formatAttendanceClock(firstInIso)}`);
+                parts.push(`Checked in at ${formatAttendanceClock(firstInIso)}`);
             }
             if (lastOutIso) {
-                parts.push(`Last out ${formatAttendanceClock(lastOutIso)}`);
+                parts.push(`Checked out at ${formatAttendanceClock(lastOutIso)}`);
             }
             return parts.join(" · ");
         }
@@ -257,11 +259,6 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             <p className="text-gray-500 dark:text-gray-400 text-sm break-words leading-relaxed mt-0.5">
                                 {attendanceSubtitle}
                             </p>
-                            {!isNonWorkingDay && sortedLogs.length > 1 ? (
-                                <p className="text-gray-400 dark:text-gray-500 text-xs mt-1 break-words leading-snug">
-                                    {sortedLogs.length} check-in blocks today — use Check In / Check Out for each visit.
-                                </p>
-                            ) : null}
                         </div>
                     </div>
 
@@ -286,7 +283,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                                 disabled={attendanceLoading}
                             >
                                 <i className="fa-light fa-clock shrink-0 md:mr-2" aria-hidden />
-                                {dayAttendance ? "Check In again" : "Check In"}
+                                Check In
                             </button>
                         ) : (
                             <button

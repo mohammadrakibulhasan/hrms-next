@@ -100,7 +100,7 @@ const DailyStatusHeader = ({
                     logs[0]?.start_time ?? getFirstCheckInOfDay(att) ?? openLog?.start_time ?? null;
                 const displayClock = openLog?.start_time ?? firstStart;
                 const subBase = displayClock
-                    ? `You clocked in at ${formatAttendanceClock(displayClock)}`
+                    ? `You checked in at ${formatAttendanceClock(displayClock)}`
                     : "You are clocked in.";
 
                 let subTitle = subBase;
@@ -131,10 +131,10 @@ const DailyStatusHeader = ({
                 const firstIn = getFirstCheckInOfDay(att);
                 const parts: string[] = [];
                 if (firstIn) {
-                    parts.push(`First in ${formatAttendanceClock(firstIn)}`);
+                    parts.push(`Checked in at ${formatAttendanceClock(firstIn)}`);
                 }
                 if (lastOut) {
-                    parts.push(`Last out ${formatAttendanceClock(lastOut)}`);
+                    parts.push(`Checked out at ${formatAttendanceClock(lastOut)}`);
                 }
                 setStatusMessage({
                     title: "You're clocked out",

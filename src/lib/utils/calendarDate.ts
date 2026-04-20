@@ -66,6 +66,23 @@ export function todayYmdDhaka(): string {
   return ymdInDhaka(new Date());
 }
 
+/** Current wall-clock time in Asia/Dhaka as `HH:mm:ss` (24h) for `/user/punch` payloads. */
+export function nowTimeHmsInDhaka(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: APP_TIMEZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const pad2 = (v: string) => String(v).padStart(2, "0");
+  const hour = parts.find((p) => p.type === "hour")?.value ?? "00";
+  const minute = parts.find((p) => p.type === "minute")?.value ?? "00";
+  const second = parts.find((p) => p.type === "second")?.value ?? "00";
+  return `${pad2(hour)}:${pad2(minute)}:${pad2(second)}`;
+}
+
 /**
  * Holiday API value → `YYYY-MM-DD` in Asia/Dhaka.
  * - Pure `YYYY-MM-DD` is treated as that civil date (government / company calendar day).

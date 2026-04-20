@@ -119,6 +119,19 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                                     </div>
                                 </div>
                             ) : null}
+                            {(event.extendedProps?.checkOut as string | null | undefined) ? (
+                                <div className="flex items-start gap-4">
+                                    <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                        <i className="fa-regular fa-clock text-lg"></i>
+                                    </div>
+                                    <div>
+                                        <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Check-out</h6>
+                                        <p className="text-gray-800 dark:text-gray-200 font-medium">
+                                            {String(event.extendedProps.checkOut)}
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : null}
                             {(() => {
                                 const loc = event.extendedProps?.location as string | null | undefined;
                                 if (!loc) return null;

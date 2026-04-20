@@ -72,6 +72,7 @@ export function buildMyAttendanceFullCalendarEvents(
       const label = mapMyAttendanceApiStatusToLabel(record.status);
       const { backgroundColor, borderColor } = statusLabelToEventColors(label);
         const checkIn = record.checkin_time ?? record.check_in ?? null;
+        const checkOut = record.checkout_time ?? record.check_out ?? null;
         const location = record.location ?? record.attendance?.location ?? null;
         return {
           id: `att-${record.date}`,
@@ -84,6 +85,7 @@ export function buildMyAttendanceFullCalendarEvents(
             kind: "attendance",
             statusLabel: label,
             checkIn,
+            checkOut: checkOut ?? null,
             location: location ? String(location) : null,
             record,
           },

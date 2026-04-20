@@ -16,16 +16,29 @@ export function getOpenLog(logs: AttendanceLogLike[] | null | undefined): Attend
 }
 
 export function isCheckedInFromDayRow(
-    dayRow: { attendance?: { logs?: AttendanceLogLike[]; start_datetime?: string | null } } | null | undefined,
+    dayRow: {
+        attendance?: {
+            logs?: AttendanceLogLike[];
+            start_datetime?: string | null;
+            end_datetime?: string | null;
+        } | null;
+        /** From `/user/my-attendence` day row when checkout time is computed server-side. */
+        checkout_time?: string | null;
+    } | null | undefined,
 ): boolean {
     const open = getOpenLog(dayRow?.attendance?.logs);
     if (open) {
         return true;
     }
+    const checkout = dayRow?.checkout_time;
+    if (checkout != null && String(checkout).trim() !== "") {
+        return false;
+    }
     const att = dayRow?.attendance;
     const logs = att?.logs;
     // Biometric / legacy rows may have start_datetime but no log segments; treat as still in for the day.
     if (att?.start_datetime && (!logs || logs.length === 0)) {
+        if (att.end_datetime) return false;
         return true;
     }
     return false;
@@ -52,6 +65,19 @@ export function getLastCompletedCheckout(logs: AttendanceLogLike[] | null | unde
 
 export function getFirstCheckInOfDay(attendance: { start_datetime?: string } | null | undefined): string | null {
     return attendance?.start_datetime ?? null;
+}
+
+/** Laravel `/user/punch` may return `{ success: true }` or legacy `{ status: "success" }`. */
+export function isAttendancePunchResponseOk(response: { success?: boolean; status?: string } | null | undefined): boolean {
+    return response?.success === true || response?.status === "success";
+}
+
+/** Server idempotent punch — avoid showing a confusing success toast; still refetch. */
+export function isIdempotentPunchMessage(type: "clock_in" | "clock_out", message: unknown): boolean {
+    const m = String(message ?? "").toLowerCase();
+    if (type === "clock_out" && m.includes("already checked out")) return true;
+    if (type === "clock_in" && m.includes("already checked in")) return true;
+    return false;
 }
 
 /** First clock-in of the day may require a late reason; later same-day sessions do not. */

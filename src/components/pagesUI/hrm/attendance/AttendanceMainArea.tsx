@@ -173,6 +173,7 @@ const AttendanceMainArea = () => {
             employeeRow[`date${day}`] = {
               status: displayStatus,
               checkIn: att.checkin_time,
+              checkOut: att.checkout_time ?? null,
               location: att.location ?? null,
               toString: () => displayStatus,
             };

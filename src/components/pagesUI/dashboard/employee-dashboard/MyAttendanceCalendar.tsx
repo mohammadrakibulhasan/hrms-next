@@ -8,6 +8,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import type { DatesSetArg, EventClickArg } from "@fullcalendar/core";
 import AttendanceStatusLegend from "../../hrm/attendance/AttendanceStatusLegend";
 import { buildMyAttendanceFullCalendarEvents } from "@/lib/calendarAttendanceEvents";
+import { parseCalendarDay } from "@/lib/calendarHolidayRange";
 
 export type MyAttendanceCalendarProps = {
   attendanceData: any[];
@@ -21,6 +22,7 @@ type SelectedDay = {
   dateStr: string;
   title: string;
   checkIn?: string | null;
+  checkOut?: string | null;
   location?: string | null;
 };
 
@@ -50,6 +52,24 @@ function buildYearList(centerYear: number) {
   const out: number[] = [];
   for (let y = lo; y <= hi; y += 1) out.push(y);
   return out;
+}
+
+function formatSelectedDayLongDate(dateStr: string): string {
+  const d = parseCalendarDay(dateStr.split("T")[0]);
+  if (!d || Number.isNaN(d.getTime())) return dateStr;
+  return d.toLocaleDateString(undefined, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function formatAttendanceLocationLabel(loc: string): string {
+  const t = loc.toLowerCase();
+  if (t === "office") return "Office";
+  if (t === "remote") return "Remote";
+  return loc;
 }
 
 const MyAttendanceCalendar = ({
@@ -100,15 +120,17 @@ const MyAttendanceCalendar = ({
   );
 
   const handleEventClick = useCallback((info: EventClickArg) => {
-    const { statusLabel, checkIn, location } = info.event.extendedProps as {
+    const { statusLabel, checkIn, checkOut, location } = info.event.extendedProps as {
       statusLabel?: string;
       checkIn?: string | null;
+      checkOut?: string | null;
       location?: string | null;
     };
     setSelected({
       dateStr: info.event.startStr,
       title: statusLabel ?? String(info.event.title),
       checkIn: checkIn ?? null,
+      checkOut: checkOut ?? null,
       location: location ?? null,
     });
   }, []);
@@ -311,26 +333,91 @@ const MyAttendanceCalendar = ({
           onClick={() => setSelected(null)}
         >
           <div
-            className="w-full max-w-sm rounded-xl border border-borderLightest bg-card p-5 shadow-lg dark:border-white/10 dark:bg-card-dark"
+            className="w-full max-w-[500px] overflow-hidden rounded-[10px] border border-borderLightest bg-card shadow-lg dark:border-white/10 dark:bg-card-dark"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="my-attendance-day-title" className="text-lg font-semibold text-title dark:text-title-dark">
-              {selected.dateStr}
-            </h2>
-            <p className="mt-2 text-sm text-muted">Status: {selected.title}</p>
-            {selected.checkIn ? (
-              <p className="mt-1 text-sm text-muted">Check-in: {selected.checkIn}</p>
-            ) : null}
-            {selected.location ? (
-              <p className="mt-1 text-sm text-muted capitalize">Location: {selected.location}</p>
-            ) : null}
-            <button
-              type="button"
-              className="btn btn-primary mt-4 w-full sm:w-auto"
-              onClick={() => setSelected(null)}
-            >
-              Close
-            </button>
+            <div className="relative border-b border-borderLightest bg-card p-5 pb-3 dark:border-white/10 dark:bg-card-dark">
+              <div className="flex items-start justify-between gap-3 pr-8">
+                <h2
+                  id="my-attendance-day-title"
+                  className="break-words text-xl font-bold leading-tight text-title dark:text-title-dark"
+                >
+                  {selected.title}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="absolute right-4 top-4 p-1 text-muted transition-colors hover:text-title dark:hover:text-title-dark"
+                  aria-label="Close"
+                >
+                  <i className="fa-solid fa-xmark text-xl" aria-hidden />
+                </button>
+              </div>
+            </div>
+            <div className="common-scrollbar max-h-[80vh] overflow-y-auto p-6 pt-4">
+              <div className="space-y-6">
+                <div className="flex items-start gap-4">
+                  <div className="mt-1 w-6 flex-shrink-0 text-center text-muted">
+                    <i className="fa-regular fa-calendar text-lg" aria-hidden />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted">Date</h3>
+                    <p className="font-medium text-title dark:text-title-dark">
+                      {formatSelectedDayLongDate(selected.dateStr)}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="mt-1 w-6 flex-shrink-0 text-center text-muted">
+                    <i className="fa-solid fa-user-check text-lg" aria-hidden />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted">Status</h3>
+                    <p className="font-medium text-title dark:text-title-dark">{selected.title}</p>
+                  </div>
+                </div>
+                {selected.checkIn ? (
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1 w-6 flex-shrink-0 text-center text-muted">
+                      <i className="fa-regular fa-clock text-lg" aria-hidden />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted">Check-in</h3>
+                      <p className="font-medium text-title dark:text-title-dark">{selected.checkIn}</p>
+                    </div>
+                  </div>
+                ) : null}
+                {selected.checkOut ? (
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1 w-6 flex-shrink-0 text-center text-muted">
+                      <i className="fa-regular fa-clock text-lg" aria-hidden />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted">Check-out</h3>
+                      <p className="font-medium text-title dark:text-title-dark">{selected.checkOut}</p>
+                    </div>
+                  </div>
+                ) : null}
+                {selected.location ? (
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1 w-6 flex-shrink-0 text-center text-muted">
+                      <i className="fa-solid fa-location-dot text-lg" aria-hidden />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="mb-1 text-sm font-semibold uppercase tracking-wider text-muted">Location</h3>
+                      <p className="font-medium capitalize text-title dark:text-title-dark">
+                        {formatAttendanceLocationLabel(String(selected.location))}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+              <div className="mt-8 border-t border-borderLightest pt-4 text-end dark:border-white/10">
+                <button type="button" className="btn btn-primary" onClick={() => setSelected(null)}>
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       ) : null}

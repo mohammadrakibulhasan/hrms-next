@@ -12,6 +12,7 @@ import HRReminders from "./HRReminders";
 import { apiService } from "@/services/apiService";
 import { useAuth } from "@/contexts/AuthContext";
 import { isCheckedInFromDayRow } from "@/lib/todayAttendance";
+import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 
 import ManagerDashboardStats from "./ManagerDashboardStats";
 import DashboardLeavesOverview from "./DashboardLeavesOverview";
@@ -32,8 +33,14 @@ const HomeMainArea = () => {
   const [attendanceReady, setAttendanceReady] = useState(false);
   const fetchAttendance = async () => {
     try {
-      const todayStr = new Date().toLocaleDateString('en-CA');
-      const response = await apiService.put('/user/my-attendence', {});
+      const todayStr = todayYmdDhaka();
+      const [yStr, mStr] = todayStr.split("-");
+      const year = Number(yStr);
+      const month = Number(mStr);
+      const response = await apiService.put(
+        `/user/my-attendence?year=${year}&month=${month}`,
+        {},
+      );
       const data = response?.data || [];
       const todayRecord = data.find((record: any) => record.date === todayStr);
 
@@ -137,7 +144,7 @@ const HomeMainArea = () => {
               )}
               <div className="col-span-12">
                 {/* Add more charts here like Attendance Trends if available */}
-                <CalanderSection />
+                {/* <CalanderSection /> */}
               </div>
               <div className="col-span-12">
                 <AnnouncementTable />
@@ -167,7 +174,7 @@ const HomeMainArea = () => {
                 </div>
               ) : null}
               <div className="col-span-12">
-                <CalanderSection />
+                {/* <CalanderSection /> */}
                 <AnnouncementTable />
               </div>
             </>

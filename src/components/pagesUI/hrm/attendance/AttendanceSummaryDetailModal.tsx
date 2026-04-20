@@ -47,6 +47,7 @@ export interface AttendanceSummaryDetailRow {
   email?: string | null;
   department?: string | null;
   checkIn?: string | null;
+  checkOut?: string | null;
   /** Calendar dates in the report month when this status applied */
   datesLabel: string;
   statusLabel: string;
@@ -170,6 +171,7 @@ const AttendanceSummaryDetailModal = ({
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Department</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Date(s)</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Check-in</TableCell>
+                  <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Check-out</TableCell>
                   <TableCell sx={{ ...tableCellSx, fontWeight: 700 }}>Status</TableCell>
                 </TableRow>
               </TableHead>
@@ -195,6 +197,7 @@ const AttendanceSummaryDetailModal = ({
                       {row.datesLabel || "—"}
                     </TableCell>
                     <TableCell sx={tableCellSx}>{row.checkIn || "—"}</TableCell>
+                    <TableCell sx={tableCellSx}>{row.checkOut || "—"}</TableCell>
                     <TableCell sx={tableCellSx}>{row.statusLabel}</TableCell>
                   </TableRow>
                 ))}

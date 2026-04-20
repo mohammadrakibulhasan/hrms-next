@@ -13,8 +13,11 @@ import {
     formatAttendanceClock,
     getOpenLog,
     hasPriorCheckInToday,
+    isAttendancePunchResponseOk,
     isCheckedInFromDayRow,
+    isIdempotentPunchMessage,
 } from "@/lib/todayAttendance";
+import { nowTimeHmsInDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
 
 interface IMarkAttendanceModalProps extends statePropsType {
     todayRecord?: any;
@@ -41,8 +44,8 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
         try {
             const payload: Record<string, string> = {
                 type,
-                date: currentTime.toLocaleDateString("en-CA"),
-                time: currentTime.toLocaleTimeString("en-GB", { hour12: false }),
+                date: todayYmdDhaka(),
+                time: nowTimeHmsInDhaka(),
             };
             if (type === "clock_in" && lateReason?.trim()) {
                 payload.late_reason = lateReason.trim();
@@ -50,13 +53,16 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
 
             const response = await apiService.post("/user/punch", payload);
 
-            if (response.success) {
-                toast.success(
-                    response?.message ||
-                        `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
-                );
+            if (isAttendancePunchResponseOk(response)) {
+                const msg = response?.message;
                 setLateModalOpen(false);
-                if (refetch) refetch();
+                if (refetch) void refetch();
+                if (!isIdempotentPunchMessage(type, msg)) {
+                    toast.success(
+                        msg ||
+                            `Successfully marked ${type === "clock_in" ? "Clock In" : "Clock Out"}!`,
+                    );
+                }
                 setTimeout(() => setOpen(false), 500);
             } else {
                 toast.error(
@@ -240,25 +246,6 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                 </button>
                             )}
 
-                            {!isNonWorkingDay && !isClockedIn && hasAttendanceToday && (
-                                <button
-                                    onClick={onClockInClick}
-                                    disabled={loading}
-                                    className="group relative overflow-hidden flex flex-col items-center justify-center gap-2 p-5 rounded-2xl w-full transition-all active:scale-95 disabled:opacity-70"
-                                    style={{
-                                        background: "linear-gradient(45deg, #6C5FFC 0%, #8A80FF 100%)",
-                                        boxShadow: "0 10px 15px -3px rgba(108, 95, 252, 0.3)"
-                                    }}
-                                >
-                                    <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white mb-1 group-hover:scale-110 transition-transform">
-                                        <i className="fa-solid fa-right-to-bracket text-xl font-bold"></i>
-                                    </div>
-                                    <span className="text-white font-bold tracking-wide text-lg">Check In again</span>
-                                    <span className="text-white/90 text-xs font-medium px-2">Start another on-site block today</span>
-                                </button>
-                            )}
-
                             {isClockedIn && (
                                 <button
                                     onClick={() => handleMarkAttendance("clock_out")}
@@ -280,9 +267,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                             {!isNonWorkingDay && !isClockedIn && hasAttendanceToday && (
                                 <div className="text-center p-3 bg-gray-100 rounded-xl text-gray-500 text-sm font-medium">
                                     <i className="fa-solid fa-circle-check text-success mr-2"></i>
-                                    {displaySessions.length > 1
-                                        ? "You're between visits — clock in when you're back."
-                                        : "You're clocked out — check in again if you return today."}
+                                    You have completed attendance for today. Further check-ins are not allowed.
                                 </div>
                             )}
                         </div>

@@ -486,6 +486,10 @@ const AdminAttendanceTable = ({
                                   typeof cellData === "object" && cellData !== null
                                     ? cellData.checkIn
                                     : null;
+                                const checkOut =
+                                  typeof cellData === "object" && cellData !== null
+                                    ? (cellData as { checkOut?: string | null }).checkOut
+                                    : null;
                                 const location =
                                   typeof cellData === "object" && cellData !== null
                                     ? (cellData as { location?: string | null }).location
@@ -501,6 +505,7 @@ const AdminAttendanceTable = ({
                                 const wd = weekdayShortForDay(year, month, dayNum);
                                 const dayDetails = [
                                   checkIn ? `Check-in: ${checkIn}` : null,
+                                  checkOut ? `Check-out: ${checkOut}` : null,
                                   location ? `Location: ${location}` : null,
                                 ]
                                   .filter(Boolean)
@@ -788,6 +793,9 @@ const AdminAttendanceTable = ({
                               const cellData = row?.[dateKey];
                               const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : cellData;
                               const checkIn = (typeof cellData === 'object' && cellData !== null) ? cellData.checkIn : null;
+                              const checkOut = (typeof cellData === 'object' && cellData !== null)
+                                ? (cellData as { checkOut?: string | null }).checkOut
+                                : null;
                               const location = (typeof cellData === 'object' && cellData !== null)
                                 ? (cellData as { location?: string | null }).location
                                 : null;
@@ -799,6 +807,7 @@ const AdminAttendanceTable = ({
                                 !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
                               const dayDetails = [
                                 checkIn ? `Check-in: ${checkIn}` : null,
+                                checkOut ? `Check-out: ${checkOut}` : null,
                                 location ? `Location: ${location}` : null,
                               ]
                                 .filter(Boolean)

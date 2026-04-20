@@ -19,6 +19,7 @@ type RowAcc = {
   row: IAdminAttendance;
   dayNumbers: number[];
   firstCheckIn: string | null;
+  lastCheckOut: string | null;
   status: string;
 };
 
@@ -63,7 +64,7 @@ export function buildAttendanceSummaryDetailRows(
   for (let d = lo; d <= hi; d++) {
     const dateKey = `date${d}`;
     for (const row of tableData) {
-      const cell = row[dateKey] as { status?: string; checkIn?: string } | undefined;
+      const cell = row[dateKey] as { status?: string; checkIn?: string; checkOut?: string | null } | undefined;
       const status = typeof cell === "object" && cell?.status ? cell.status : "";
       if (!want.includes(status)) continue;
 
@@ -72,6 +73,10 @@ export function buildAttendanceSummaryDetailRows(
         typeof cell === "object" && cell.checkIn != null && cell.checkIn !== ""
           ? String(cell.checkIn)
           : null;
+      const checkOut =
+        typeof cell === "object" && cell.checkOut != null && cell.checkOut !== ""
+          ? String(cell.checkOut)
+          : null;
 
       const existing = byKey.get(k);
       if (!existing) {
@@ -79,10 +84,14 @@ export function buildAttendanceSummaryDetailRows(
           row,
           dayNumbers: [d],
           firstCheckIn: checkIn,
+          lastCheckOut: checkOut,
           status,
         });
       } else {
         existing.dayNumbers.push(d);
+        if (checkOut) {
+          existing.lastCheckOut = checkOut;
+        }
       }
     }
   }
@@ -106,6 +115,7 @@ export function buildAttendanceSummaryDetailRows(
       email: r.email ?? null,
       department: r.department ?? null,
       checkIn: acc.firstCheckIn,
+      checkOut: acc.lastCheckOut,
       datesLabel,
       statusLabel,
     });
