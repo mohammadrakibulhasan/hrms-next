@@ -206,15 +206,15 @@ const MyAttendanceCalendar = ({
 
       <div className="col-span-12">
         <div className="card__wrapper">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h5 className="card__heading-title mb-0">Attendance calendar</h5>
+          {/* <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h5 className="card__heading-title mb-0">My Attendance Calendar</h5>
             {loading ? (
               <span className="text-sm text-muted">Updating…</span>
             ) : null}
           </div>
           <div className="mb-5">
             <AttendanceStatusLegend title="Key" />
-          </div>
+          </div> */}
 
           <div ref={calendarShellRef} className="calendar-wrapper my-attendance-calendar relative min-w-0">
             <FullCalendar

@@ -182,7 +182,7 @@ const CalendarMainArea = () => {
         <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-2 sm:px-3 xl:px-4 4xl:max-w-[1320px]">
           <Breadcrumb breadTitle="Calendar" subTitle="Home" />
           <div className="mb-4">
-            <AttendanceStatusLegend title="Attendance & leave key" />
+            {/* <AttendanceStatusLegend title="Attendance & leave key" /> */}
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-12">
             <div className="col-span-12 flex min-h-0 min-w-0 flex-1 flex-col">
