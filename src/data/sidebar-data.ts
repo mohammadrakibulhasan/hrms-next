@@ -83,6 +83,12 @@ const sidebarData: SidebarCategory[] = [
             link: "/admin-leave-balance",
             permissions: ["view leave"],
           },
+          {
+            label: "Per-user leave limits",
+            link: "/admin-leave-limits",
+            permissions: ["view leave"],
+            roles: ["Tenant Admin"],
+          },
         ],
       },
     ],

@@ -34,6 +34,11 @@ export type BuildMyAttendanceCalendarEventsOptions = {
   omitWeekend?: boolean;
   /** Omit generic "Holiday" status on these dates — named company holiday events already shown. */
   omitHolidayWhenDateIn?: Set<string>;
+  /**
+   * When true, never show attendance rows with status `holiday` (blue chip).
+   * Use on the main calendar so public holidays come only from `GET /tenant/holidays/by-year/*`, not from my-attendance.
+   */
+  omitHolidayFromAttendance?: boolean;
 };
 
 /**
@@ -46,12 +51,14 @@ export function buildMyAttendanceFullCalendarEvents(
   if (!Array.isArray(records)) return [];
   const skipHolidayDates = options?.omitHolidayWhenDateIn ?? null;
   const omitWeekend = options?.omitWeekend ?? false;
+  const omitHolidayFromAttendance = options?.omitHolidayFromAttendance ?? false;
 
   return records
     .filter((r) => r?.date)
     .filter((r) => {
       const s = String(r.status ?? "").toLowerCase().replace(/-/g, "_");
       if (omitWeekend && s === "weekend") return false;
+      if (omitHolidayFromAttendance && s === "holiday") return false;
       if (
         skipHolidayDates &&
         s === "holiday" &&

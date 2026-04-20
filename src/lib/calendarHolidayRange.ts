@@ -1,11 +1,33 @@
+import { APP_TIMEZONE, parseBackendDate } from "@/lib/utils/calendarDate";
+
 /**
- * Parse API date strings (YYYY-MM-DD) as local calendar dates.
- * `new Date("2026-05-01")` is UTC midnight and can show as the prior day in local time.
+ * Parse API holiday dates as calendar days for FullCalendar all-day cells.
+ *
+ * - `YYYY-MM-DD` only: treat as that civil date (never use `Date.parse`, which uses UTC for ISO dates).
+ * - ISO datetimes (e.g. `…T18:00:00.000Z`): take the **Asia/Dhaka** calendar day so May 1 in Dhaka is not shown as April 30.
  */
 export function parseCalendarDay(ymd: string | undefined | null): Date | null {
   if (ymd == null || ymd === "") return null;
-  const part = String(ymd).split("T")[0];
-  const nums = part.split("-").map((n) => parseInt(n, 10));
+  const s = String(ymd).trim();
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    const nums = s.split("-").map((n) => parseInt(n, 10));
+    if (nums.length < 3 || nums.some((n) => Number.isNaN(n))) return null;
+    const [y, m, d] = nums;
+    return new Date(y, m - 1, d);
+  }
+
+  const instant = parseBackendDate(s);
+  if (!instant) return null;
+
+  const dhakaYmd = new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(instant);
+
+  const nums = dhakaYmd.split("-").map((n) => parseInt(n, 10));
   if (nums.length < 3 || nums.some((n) => Number.isNaN(n))) return null;
   const [y, m, d] = nums;
   return new Date(y, m - 1, d);

@@ -497,6 +497,10 @@ export interface ILeaveCategory {
   /** From GET /user/leave-categories/available */
   /** Full-year policy max from admin (denominator for "used / total" on dashboard). */
   policy_days_per_year?: number;
+  /** Annual cap after per-user override, if any; otherwise same as category default. */
+  effective_policy_days_per_year?: number | null;
+  /** Set when this user has a stored override for this category (half-day row reflects casual pool override). */
+  user_override_days_per_year?: number | null;
   used_days?: number;
   remaining_days?: number | null;
   /** Work from home: does not consume annual leave balance (see backend checkLeaveLimit). */

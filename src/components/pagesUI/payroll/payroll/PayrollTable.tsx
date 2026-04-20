@@ -111,7 +111,7 @@ const PayrollTable = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   <Image
                                     className="img-48 border-circle"
@@ -120,7 +120,7 @@ const PayrollTable = () => {
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   {row?.employeeName}
                                 </Link>

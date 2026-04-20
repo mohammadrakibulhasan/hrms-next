@@ -4,8 +4,7 @@ import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import LeaveBalanceTable from "./LeaveBalanceTable";
-import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
-import { usedDaysForLeaveCategory, isHalfDayCategoryName } from "@/lib/leaveBalance";
+import { ILeaveCategory } from "@/interface/table.interface";
 import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
 
 const LeaveBalanceMainArea = () => {
@@ -16,52 +15,39 @@ const LeaveBalanceMainArea = () => {
     const fetchData = async () => {
         setLoading(true);
         try {
-            // Fetch all required data in parallel
-            const [usersResponse, leavesResponse, categoriesResponse] = await Promise.all([
-                apiService.get("/tenant/users"), // Get all users
-                apiService.get("/tenant/leaves/leave-data"), // Get all leave requests (Admin perspective)
-                apiService.get("/user/leave-categories/available"), // Get leave categories
-            ]);
+            const summaryRes = await apiService.get("/tenant/leave-balances/summary");
 
-            const users = usersResponse?.data || (Array.isArray(usersResponse) ? usersResponse : []);
-            // For admin leaves, the structure might be different. Let's assume standard response structure or handle it.
-            // Based on AdminLeavesMainArea, /tenant/leaves/leave-data returns { count: ..., leave_requests: [...] }
-            const leaveRequests = leavesResponse?.success ? leavesResponse.data.leave_requests : (Array.isArray(leavesResponse) ? leavesResponse : []);
+            if (!summaryRes?.success || !summaryRes.data) {
+                toast.error(summaryRes?.message || "Failed to fetch leave balance summary");
+                setTableData([]);
+                setCategories([]);
+                return;
+            }
 
-            const fetchedCategories = categoriesResponse?.success ? categoriesResponse.data : (Array.isArray(categoriesResponse) ? categoriesResponse : []);
-            const balanceCategories = fetchedCategories.filter(
-                (cat: ILeaveCategory) => !isWorkFromHomeCategoryName(cat.name),
+            const { categories: headerCategories, rows } = summaryRes.data;
+            const balanceCategories: ILeaveCategory[] = (headerCategories || []).map((c: { id: number; name: string }) => ({
+                id: c.id,
+                name: c.name,
+                is_paid: true,
+                requires_documentation: false,
+                is_active: true,
+            }));
+
+            setCategories(
+                balanceCategories.filter((cat) => !isWorkFromHomeCategoryName(cat.name)),
             );
-            setCategories(balanceCategories);
 
-            // Process data to calculate balances for each user
-            const processedData = users.map((user: any) => {
-                const userLeaves = leaveRequests.filter((leave: IEmployeeLeave) => leave.user_id === user.id && leave.status === 'approved');
-
-                const balances = balanceCategories.map((cat: ILeaveCategory) => {
-                    const used = usedDaysForLeaveCategory(userLeaves, cat);
-                    let total = (cat as any).days_per_year || (cat as any).days || 0;
-                    if (isHalfDayCategoryName(cat.name)) {
-                        total = total * 2;
-                    }
-
-                    return {
-                        categoryId: cat.id,
-                        categoryName: cat.name,
-                        used,
-                        total,
-                        remaining: Math.max(0, total - used)
-                    };
-                });
-
-                return {
-                    user,
-                    balances
-                };
-            });
+            const processedData = (rows || []).map((row: { user: any; balances: { categoryId: number; used: number; total: number }[] }) => ({
+                user: row.user,
+                balances: row.balances.map((b) => ({
+                    categoryId: b.categoryId,
+                    used: b.used,
+                    total: b.total,
+                    remaining: Math.max(0, b.total - b.used),
+                })),
+            }));
 
             setTableData(processedData);
-
         } catch (error: any) {
             console.error("Failed to fetch data:", error);
             toast.error(error?.message || "Failed to fetch leave balance data");

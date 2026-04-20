@@ -1,44 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import {
+  findPublicHolidayTitleForYmdDhaka,
+  isCompanyWeekendYmdDhaka,
+  todayYmdDhaka,
+  ymdInDhaka,
+} from "@/lib/utils/calendarDate";
 
-/** Friday (5) and Saturday (6) — company weekly weekend (local calendar). */
+/** Friday (5) and Saturday (6) in Asia/Dhaka for the calendar day of `date`. */
 export function isCompanyWeekendDate(date: Date = new Date()): boolean {
-  const day = date.getDay();
-  return day === 5 || day === 6;
+  return isCompanyWeekendYmdDhaka(ymdInDhaka(date));
 }
 
-function startOfDay(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-function parseHolidayDate(input: string): Date {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(input).trim());
-  if (m) {
-    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  }
-  const d = new Date(input);
-  return startOfDay(d);
-}
-
-/** Returns holiday title if `today` falls within [start_date, end_date] (inclusive). */
+/**
+ * Returns holiday title if `today` (instant) falls on a public holiday in **Asia/Dhaka**
+ * (inclusive start_date / end_date from API).
+ */
 export function findPublicHolidayForDate(
   holidays: { start_date: string; end_date?: string | null; title?: string; holidayName?: string }[],
   today: Date = new Date(),
 ): string | null {
-  const t = startOfDay(today).getTime();
-  for (const h of holidays) {
-    const s = parseHolidayDate(h.start_date);
-    const endRaw = h.end_date
-      ? parseHolidayDate(h.end_date)
-      : s;
-    const sStart = startOfDay(s).getTime();
-    const sEnd = startOfDay(endRaw).getTime();
-    if (t >= sStart && t <= sEnd) {
-      return (h.title || h.holidayName || "Holiday").trim() || "Holiday";
-    }
-  }
-  return null;
+  return findPublicHolidayTitleForYmdDhaka(holidays, ymdInDhaka(today));
 }
 
 /** In-memory cache so Dashboard + QuickStats share one fetch per session/year */
@@ -89,25 +72,26 @@ export function useNonWorkingDay(): NonWorkingDayInfo {
   const [loadingHolidays, setLoadingHolidays] = useState(true);
 
   useLayoutEffect(() => {
-    setIsWeekend(isCompanyWeekendDate(new Date()));
+    setIsWeekend(isCompanyWeekendYmdDhaka(todayYmdDhaka()));
   }, []);
 
   const loadHolidays = useCallback(async () => {
     setLoadingHolidays(true);
-    const today = new Date();
-    const y = today.getFullYear();
+    const ymdToday = todayYmdDhaka();
+    const y = parseInt(ymdToday.slice(0, 4), 10);
 
     let merged: any[];
     if (mergedHolidaysCache && mergedHolidaysCache.year === y) {
       merged = mergedHolidaysCache.list;
     } else {
-      const [listA, listB] = await Promise.all([
-        fetchHolidaysByYearSilent(y),
+      const [listPrev, listCur, listNext] = await Promise.all([
         fetchHolidaysByYearSilent(y - 1),
+        fetchHolidaysByYearSilent(y),
+        fetchHolidaysByYearSilent(y + 1),
       ]);
       merged = [];
       const seen = new Set<number | string>();
-      for (const list of [listA, listB]) {
+      for (const list of [listPrev, listCur, listNext]) {
         if (!list) continue;
         for (const h of list) {
           const id = h.id ?? `${h.start_date}-${h.title}`;
@@ -119,7 +103,7 @@ export function useNonWorkingDay(): NonWorkingDayInfo {
       mergedHolidaysCache = { year: y, list: merged };
     }
 
-    const title = findPublicHolidayForDate(merged, today);
+    const title = findPublicHolidayTitleForYmdDhaka(merged, ymdToday);
     setPublicHolidayTitle(title);
     setLoadingHolidays(false);
   }, []);

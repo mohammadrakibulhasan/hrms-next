@@ -94,7 +94,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                             <TableRow key={index}>
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
-                                                        <Link href={`/hrm/employee-profile/${row.user.id}`}>
+                                                        <Link href={`/employee-profile/${row.user.id}`}>
                                                             <Avatar
                                                                 alt={row.user.name}
                                                                 src={getImageUrl(row.user.avatar_url) || undefined}
@@ -102,7 +102,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                                                             />
                                                         </Link>
                                                         <div>
-                                                            <Link href={`/hrm/employee-profile/${row.user.id}`} className="font-medium text-black dark:text-white">
+                                                            <Link href={`/employee-profile/${row.user.id}`} className="font-medium text-black dark:text-white">
                                                                 {row.user.name}
                                                             </Link>
                                                             <div className="text-xs text-black dark:text-white">{row.user.designation?.name || "Employee"}</div>

@@ -5,6 +5,8 @@ interface SubItem {
   link?: string;
   subItems?: SubItem[];
   permissions?: string[];
+  /** If set, user must have one of these Spatie role names (e.g. Tenant Admin). */
+  roles?: string[];
 };
 
 interface MenuItem {
@@ -14,6 +16,7 @@ interface MenuItem {
   link?: string;
   subItems?: SubItem[];
   permissions?: string[];
+  roles?: string[];
 };
 
 export interface SidebarCategory {

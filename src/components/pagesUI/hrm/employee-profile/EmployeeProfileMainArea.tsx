@@ -12,6 +12,7 @@ import Passport from "./Passport";
 import SalaryHistory from "./SalaryHistory";
 import SeparationDetails from "./SeparationDetails";
 import ChangePassword from "./ChangePassword";
+import EmployeeLeaveLimitsSection from "./EmployeeLeaveLimitsSection";
 import { authService } from "@/services/authService";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
@@ -153,6 +154,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
           {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={() => fetchData(true)} />
           <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={() => fetchData(true)} /> */}
           <SeparationDetails data={user} />
+          {id ? <EmployeeLeaveLimitsSection employeeId={Number(id)} /> : null}
           {(checkRole("Tenant Admin") || Number(authUser?.id) === Number(user?.id)) && (
             <ChangePassword />
           )}

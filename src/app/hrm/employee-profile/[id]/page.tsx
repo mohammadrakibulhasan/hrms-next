@@ -1,18 +1,10 @@
-import Wrapper from '@/components/layouts/DefaultWrapper';
-import EmployeeProfileMainArea from '@/components/pagesUI/hrm/employee-profile/EmployeeProfileMainArea';
-import MetaData from '@/hooks/useMetaData';
-import React from 'react';
+import { redirect } from "next/navigation";
 
-const EmployeeProfileDetailsPage = ({ params }: { params: { id: string } }) => {
-    return (
-        <>
-            <MetaData>
-                <Wrapper>
-                    <EmployeeProfileMainArea id={Number(params.id)} />
-                </Wrapper>
-            </MetaData>
-        </>
-    );
-};
-
-export default EmployeeProfileDetailsPage;
+/** Legacy URL; canonical route is `/employee-profile/[id]`. */
+export default function LegacyHrmEmployeeProfileRedirect({
+  params,
+}: {
+  params: { id: string };
+}) {
+  redirect(`/employee-profile/${params.id}`);
+}

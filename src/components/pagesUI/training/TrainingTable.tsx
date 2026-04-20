@@ -149,7 +149,7 @@ const TrainingTable = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img-small me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   <Image
                                     className="img-36 border-circle"
@@ -158,7 +158,7 @@ const TrainingTable = () => {
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   {row?.trainer}
                                 </Link>
@@ -170,7 +170,7 @@ const TrainingTable = () => {
                                 <ul className="flex items-start justify-center">
                                   <li>
                                     <Link
-                                      href={`/hrm/employee-profile/${
+                                      href={`/employee-profile/${
                                         index + 1
                                       }`}
                                     >
@@ -183,7 +183,7 @@ const TrainingTable = () => {
                                   </li>
                                   <li>
                                     <Link
-                                      href={`/hrm/employee-profile/${
+                                      href={`/employee-profile/${
                                         index + 1
                                       }`}
                                     >
@@ -196,7 +196,7 @@ const TrainingTable = () => {
                                   </li>
                                   <li>
                                     <Link
-                                      href={`/hrm/employee-profile/${
+                                      href={`/employee-profile/${
                                         index + 1
                                       }`}
                                     >

@@ -13,7 +13,7 @@ export function getPageTitle(pathname: string | null): string {
   if (p.startsWith("/auth/forget-password")) return "Forgot Password";
   if (p.startsWith("/auth/reset-password")) return "Reset Password";
 
-  if (p.startsWith("/hrm/employee-profile")) return "Employee Profile";
+  if (p.startsWith("/employee-profile")) return "Employee Profile";
   if (/^\/employees\/[^/]+$/.test(p)) return "Employee Profile";
   if (p === "/employees") return "Employees";
 
@@ -26,6 +26,7 @@ export function getPageTitle(pathname: string | null): string {
   if (p === "/admin-work-from-home") return "Work from home";
   if (p === "/admin-leave-category") return "Leave Category";
   if (p === "/admin-leave-balance") return "Leave Balance";
+  if (p === "/admin-leave-limits") return "Per-user leave limits";
 
   if (p === "/holidays") return "Holidays";
   if (p === "/events") return "Events";
@@ -40,7 +41,7 @@ export function getPageTitle(pathname: string | null): string {
 
   if (p === "/404-error" || p === "/not-found") return "Page Not Found";
 
-  if (p.includes("/dashboard")) return "Dashboard";
+  if (p === "/dashboard" || p.startsWith("/dashboard/")) return "Dashboard";
 
   return "HRM System";
 }

@@ -1,7 +1,7 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import FullCalendar from "@fullcalendar/react";
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useMemo, useCallback, useRef } from "react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
@@ -12,6 +12,11 @@ import {
   toFullCalendarAllDayRange,
   holidayNamedDatesSet,
 } from "@/lib/calendarHolidayRange";
+import {
+  dedupeHolidaysById,
+  holidaysFromByYearResponse,
+  yearsTouchingRange,
+} from "@/lib/calendarHolidaysFetch";
 import { buildMyAttendanceFullCalendarEvents } from "@/lib/calendarAttendanceEvents";
 import AttendanceStatusLegend from "@/components/pagesUI/hrm/attendance/AttendanceStatusLegend";
 
@@ -30,22 +35,7 @@ const CalendarMainArea = () => {
   const [holidayRows, setHolidayRows] = useState<any[]>([]);
   const [attendanceRecords, setAttendanceRecords] = useState<any[]>([]);
   const attendanceYmRef = useRef<{ y: number; m: number } | null>(null);
-
-  useEffect(() => {
-    const fetchHolidays = async () => {
-      try {
-        const response = await apiService.get("/tenant/holidays");
-        const rows =
-          response?.data && Array.isArray(response.data) ? response.data : [];
-        setHolidayRows(rows);
-      } catch (error) {
-        console.error("Failed to fetch holidays for calendar:", error);
-        setHolidayRows([]);
-      }
-    };
-
-    fetchHolidays();
-  }, []);
+  const holidayYearsKeyRef = useRef<string | null>(null);
 
   const holidayFcEvents = useMemo(() => {
     return holidayRows.flatMap((holiday: any) => {
@@ -81,6 +71,7 @@ const CalendarMainArea = () => {
     () =>
       buildMyAttendanceFullCalendarEvents(attendanceRecords, {
         omitWeekend: true,
+        omitHolidayFromAttendance: true,
         omitHolidayWhenDateIn: holidayDateSet,
       }),
     [attendanceRecords, holidayDateSet],
@@ -92,6 +83,24 @@ const CalendarMainArea = () => {
   );
 
   const handleDatesSet = useCallback(async (info: DatesSetArg) => {
+    const years = yearsTouchingRange(info.start, info.end);
+    const yKey = years.join(",");
+    if (holidayYearsKeyRef.current !== yKey) {
+      holidayYearsKeyRef.current = yKey;
+      try {
+        const lists = await Promise.all(
+          years.map((y) => apiService.get(`/tenant/holidays/by-year/${y}`)),
+        );
+        const rows = dedupeHolidaysById(
+          lists.flatMap((res) => holidaysFromByYearResponse(res)),
+        );
+        setHolidayRows(rows);
+      } catch (error) {
+        console.error("Failed to fetch holidays by year for calendar:", error);
+        setHolidayRows([]);
+      }
+    }
+
     const d = info.view.calendar.getDate();
     const cy = d.getFullYear();
     const cm = d.getMonth() + 1;

@@ -105,7 +105,7 @@ const WarningTablet = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img-small me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   <Image
                                     className="img-36 border-circle"
@@ -114,7 +114,7 @@ const WarningTablet = () => {
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   {row?.employee}
                                 </Link>

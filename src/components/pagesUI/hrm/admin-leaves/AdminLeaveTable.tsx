@@ -246,7 +246,7 @@ const AdminLeaveTable = ({
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="avatar-img me-[10px]"
-                                  href={`/hrm/employee-profile/${row?.user?.id}`}
+                                  href={`/employee-profile/${row?.user?.id}`}
                                 >
                                   <Image
                                     className="img-48 border-circle"
@@ -257,7 +257,7 @@ const AdminLeaveTable = ({
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${row?.user?.id}`}
+                                  href={`/employee-profile/${row?.user?.id}`}
                                 >
                                   {row?.user?.name}
                                 </Link>

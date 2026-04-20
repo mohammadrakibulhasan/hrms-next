@@ -180,7 +180,7 @@ const AttendanceSummaryDetailModal = ({
                       {row.id != null ? (
                         <MuiLink
                           component={NextLink}
-                          href={`/hrm/employee-profile/${row.id}`}
+                          href={`/employee-profile/${row.id}`}
                           sx={profileLinkSx}
                         >
                           {row.name}

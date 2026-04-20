@@ -72,9 +72,12 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                         !isHalfDayCategoryName(cat.name) && !isWorkFromHomeCategoryName(cat.name),
                 )
                 .map((cat: ILeaveCategory) => {
-                    // API: days_per_year = this year's entitlement (pro rata); policy_days_per_year = admin max.
+                    // API: days_per_year = this year's entitlement (pro rata); effective_policy = user's annual cap (override or category default).
                     const entitlementCap = cat.days_per_year ?? 0;
-                    const policyTotal = cat.policy_days_per_year ?? entitlementCap;
+                    const policyTotal =
+                        cat.effective_policy_days_per_year ??
+                        cat.policy_days_per_year ??
+                        entitlementCap;
                     const apiUsed = cat.used_days;
                     const apiRemaining = cat.remaining_days;
 

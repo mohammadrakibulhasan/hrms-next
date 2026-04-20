@@ -119,7 +119,7 @@ const ActivitiesTable = () => {
                               <span className="table-avatar flex justify-start items-center">
                                 <Link
                                   className="me-[10px]"
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   <Image
                                     className="img-36 border-circle"
@@ -128,7 +128,7 @@ const ActivitiesTable = () => {
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${index + 1}`}
+                                  href={`/employee-profile/${index + 1}`}
                                 >
                                   {row?.owner}
                                 </Link>

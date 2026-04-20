@@ -221,7 +221,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                               className="shrink-0 rounded-full object-cover"
                             />
                             {uid ? (
-                              <Link href={`/hrm/employee-profile/${uid}`} className={nameLinkClass}>
+                              <Link href={`/employee-profile/${uid}`} className={nameLinkClass}>
                                 {name}
                               </Link>
                             ) : (
@@ -277,7 +277,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                         <td className="py-2.5 align-middle">
                           {uid ? (
                             <Link
-                              href={`/hrm/employee-profile/${uid}`}
+                              href={`/employee-profile/${uid}`}
                               className="inline-flex rounded-full p-1 text-slate-500 hover:bg-slate-200/80 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-sky-300"
                               aria-label="View employee"
                             >

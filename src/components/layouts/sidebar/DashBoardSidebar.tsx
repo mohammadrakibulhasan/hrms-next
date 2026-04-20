@@ -12,7 +12,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 
 const DashBoardSidebar = () => {
-  const { user, checkPermission } = useAuth();
+  const { user, checkPermission, checkRole } = useAuth();
   const { isCollapse, setIsCollapse } = useGlobalContext();
   const [linkId, setlinkId] = useState<number | null>(null);
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
@@ -29,8 +29,11 @@ const DashBoardSidebar = () => {
       // But let's filter safely.
     }
 
-    // Helper to check if item is visible
+    // Helper to check if item is visible (optional roles = Spatie role names)
     const isVisible = (item: any) => {
+      if (item.roles?.length && !item.roles.some((r: string) => checkRole(r))) {
+        return false;
+      }
       if (!item.permissions || item.permissions.length === 0) return true;
       return item.permissions.some((p: string) => checkPermission(p));
     };
@@ -64,7 +67,7 @@ const DashBoardSidebar = () => {
       const filteredCatItems = filterItems(category.items);
       return { ...category, items: filteredCatItems };
     }).filter(category => category.items.length > 0);
-  }, [user, checkPermission]);
+  }, [user, checkPermission, checkRole]);
 
 
   // Utility function to handle collapse behavior for screens with max-width: 1199px

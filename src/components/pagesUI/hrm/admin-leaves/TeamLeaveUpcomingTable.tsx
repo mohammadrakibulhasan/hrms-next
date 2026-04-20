@@ -142,7 +142,7 @@ const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
                             className="shrink-0 rounded-full object-cover"
                           />
                           {uid ? (
-                            <Link href={`/hrm/employee-profile/${uid}`} className={nameLinkClass}>
+                            <Link href={`/employee-profile/${uid}`} className={nameLinkClass}>
                               {name}
                             </Link>
                           ) : (

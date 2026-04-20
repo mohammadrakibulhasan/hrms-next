@@ -66,6 +66,81 @@ export function todayYmdDhaka(): string {
   return ymdInDhaka(new Date());
 }
 
+/**
+ * Holiday API value → `YYYY-MM-DD` in Asia/Dhaka.
+ * - Pure `YYYY-MM-DD` is treated as that civil date (government / company calendar day).
+ * - ISO datetimes are converted via the instant → Dhaka local date (avoids UTC date-line bugs).
+ */
+export function ymdFromHolidayApiField(value: string | undefined | null): string | null {
+  if (value == null || value === "") return null;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+    return s;
+  }
+  const inst = parseBackendDate(s);
+  return inst ? ymdInDhaka(inst) : null;
+}
+
+/** Inclusive holiday window in Dhaka calendar (`YYYY-MM-DD` lexicographic compare). */
+export function holidayInclusiveRangeYmdDhaka(h: {
+  start_date?: string;
+  end_date?: string | null;
+}): { start: string; end: string } | null {
+  const a = ymdFromHolidayApiField(h.start_date);
+  if (!a) return null;
+  const b = ymdFromHolidayApiField(h.end_date ?? h.start_date) ?? a;
+  const lo = a <= b ? a : b;
+  const hi = a <= b ? b : a;
+  return { start: lo, end: hi };
+}
+
+/** Public holiday title if `ymdDhaka` falls on that holiday (inclusive range), else null. */
+export function findPublicHolidayTitleForYmdDhaka(
+  holidays: { start_date: string; end_date?: string | null; title?: string; holidayName?: string }[],
+  ymdDhaka: string,
+): string | null {
+  for (const h of holidays) {
+    const range = holidayInclusiveRangeYmdDhaka(h);
+    if (!range) continue;
+    if (ymdDhaka >= range.start && ymdDhaka <= range.end) {
+      return (h.title || h.holidayName || "Holiday").trim() || "Holiday";
+    }
+  }
+  return null;
+}
+
+/** Sunday = 0 … Saturday = 6 for the Asia/Dhaka civil day `ymd` (`YYYY-MM-DD`). */
+export function dayOfWeekSun0Dhaka(ymd: string): number {
+  const parts = ymd.split("-").map((n) => parseInt(n, 10));
+  if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return 0;
+  const [y, m, d] = parts;
+  for (const utcH of [12, 6, 18, 0, 23]) {
+    const inst = new Date(Date.UTC(y, m - 1, d, utcH, 0, 0));
+    if (ymdInDhaka(inst) !== ymd) continue;
+    const wd = new Intl.DateTimeFormat("en-US", {
+      timeZone: APP_TIMEZONE,
+      weekday: "long",
+    }).format(inst);
+    const map: Record<string, number> = {
+      Sunday: 0,
+      Monday: 1,
+      Tuesday: 2,
+      Wednesday: 3,
+      Thursday: 4,
+      Friday: 5,
+      Saturday: 6,
+    };
+    return map[wd] ?? 0;
+  }
+  return 0;
+}
+
+/** Company weekend: Friday & Saturday in Asia/Dhaka for the given civil day. */
+export function isCompanyWeekendYmdDhaka(ymd: string): boolean {
+  const dow = dayOfWeekSun0Dhaka(ymd);
+  return dow === 5 || dow === 6;
+}
+
 /** Whether `ymd` (YYYY-MM-DD) falls between start/end inclusive in Dhaka calendar. */
 export function isYmdInLeaveRangeDhaka(
   startInput: string | undefined | null,

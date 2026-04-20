@@ -385,7 +385,7 @@ const AdminAttendanceTable = ({
                         >
                           <Stack direction="row" spacing={1.5} alignItems="flex-start">
                             <Link
-                              href={`/hrm/employee-profile/${row?.id || index + 1}`}
+                              href={`/employee-profile/${row?.id || index + 1}`}
                               className="shrink-0"
                               onClick={(e) => e.stopPropagation()}
                             >
@@ -414,7 +414,7 @@ const AdminAttendanceTable = ({
                             </Link>
                             <Box sx={{ minWidth: 0, flex: 1 }}>
                               <Link
-                                href={`/hrm/employee-profile/${row?.id || index + 1}`}
+                                href={`/employee-profile/${row?.id || index + 1}`}
                                 onClick={(e) => e.stopPropagation()}
                                 style={{ textDecoration: "none", color: "inherit" }}
                               >
@@ -733,7 +733,7 @@ const AdminAttendanceTable = ({
                               <span className="table-avatar gap-2">
                                 <Link
                                   className="avatar-img shrink-0"
-                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
+                                  href={`/employee-profile/${row?.id || index + 1}`}
                                 >
                                   <Image
                                     className="!h-full !w-full object-cover object-center"
@@ -745,7 +745,7 @@ const AdminAttendanceTable = ({
                                   />
                                 </Link>
                                 <Link
-                                  href={`/hrm/employee-profile/${row?.id || index + 1}`}
+                                  href={`/employee-profile/${row?.id || index + 1}`}
                                   className="avatar-name text-inherit hover:underline"
                                   style={{ color: "inherit" }}
                                 >

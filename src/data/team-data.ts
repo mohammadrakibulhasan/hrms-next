@@ -17,7 +17,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image1,
     title: "Naira Muskan",
     designation: "Chief Executive Officer",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -27,7 +27,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -35,7 +35,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image2,
     title: "Emily Johnson",
     designation: "Chief Innovation Officer",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -45,7 +45,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -53,7 +53,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image3,
     title: "Jessica Miller",
     designation: "Product Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -63,7 +63,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -71,7 +71,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image4,
     title: "Jennifer Brown",
     designation: "Engineering Project Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -81,7 +81,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -89,7 +89,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image5,
     title: "Naira Muskan",
     designation: "Chief Executive Officer",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -99,7 +99,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -107,7 +107,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image6,
     title: "Emily Johnson",
     designation: "Chief Innovation Officer",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -117,7 +117,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -125,7 +125,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image7,
     title: "Jessica Miller",
     designation: "Product Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -135,7 +135,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   {
@@ -143,7 +143,7 @@ export const teamStyleOneData: ITeam[] = [
     image: image8,
     title: "Jennifer Brown",
     designation: "Engineering Project Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "#",
       twitter: "#",
@@ -153,7 +153,7 @@ export const teamStyleOneData: ITeam[] = [
     },
     contact: {
       phone: "+15551234567",
-      profileLink: "/hrm/employee-profile",
+      profileLink: "/employee-profile",
     },
   },
   // ======= new data
@@ -164,7 +164,7 @@ export const teamStyleTwoData: TeamStyleTwoThreeFourMember[] = [
     id: 1,
     title: "Brendan Fraser",
     designation: "Tour Guide",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image5,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -177,7 +177,7 @@ export const teamStyleTwoData: TeamStyleTwoThreeFourMember[] = [
     id: 2,
     title: "Sophia Miller",
     designation: "Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image6,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -190,7 +190,7 @@ export const teamStyleTwoData: TeamStyleTwoThreeFourMember[] = [
     id: 3,
     title: "Sophia Miller",
     designation: "Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image7,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -203,7 +203,7 @@ export const teamStyleTwoData: TeamStyleTwoThreeFourMember[] = [
     id: 4,
     title: "Eduardo Camavinga",
     designation: "Chief Operations Officer",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image8,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -219,7 +219,7 @@ export const teamStyleThreeData: TeamStyleTwoThreeFourMember[] = [
     id: 1,
     title: "Jude Bellingham",
     designation: "Financial Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image8,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -232,7 +232,7 @@ export const teamStyleThreeData: TeamStyleTwoThreeFourMember[] = [
     id: 2,
     title: "Rodrygo Silva",
     designation: "Marketing Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image7,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -245,7 +245,7 @@ export const teamStyleThreeData: TeamStyleTwoThreeFourMember[] = [
     id: 3,
     title: "Eduardo Camavinga",
     designation: "Tour Guide",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image5,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -258,7 +258,7 @@ export const teamStyleThreeData: TeamStyleTwoThreeFourMember[] = [
     id: 4,
     title: "Ivana Andrés",
     designation: "Marketing Manager",
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     image: image6,
     socialLinks: {
       facebook: "https://www.facebook.com/",
@@ -275,7 +275,7 @@ export const teamStyleFourData: TeamStyleTwoThreeFourMember[] = [
     title: "Jude Bellingham",
     designation: "Financial Manager",
     image: image8,
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "https://www.facebook.com/",
       twitter: "https://twitter.com/",
@@ -288,7 +288,7 @@ export const teamStyleFourData: TeamStyleTwoThreeFourMember[] = [
     title: "Rodrygo Silva",
     designation: "Marketing Manager",
     image: image7,
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "https://www.facebook.com/",
       twitter: "https://twitter.com/",
@@ -301,7 +301,7 @@ export const teamStyleFourData: TeamStyleTwoThreeFourMember[] = [
     title: "Eduardo Camavinga",
     designation: "Tour Guide",
     image: image5,
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "https://www.facebook.com/",
       twitter: "https://twitter.com/",
@@ -314,7 +314,7 @@ export const teamStyleFourData: TeamStyleTwoThreeFourMember[] = [
     title: "Ivana Andrés",
     designation: "Marketing Manager",
     image: image6,
-    profileLink: "/hrm/employee-profile",
+    profileLink: "/employee-profile",
     socialLinks: {
       facebook: "https://www.facebook.com/",
       twitter: "https://twitter.com/",

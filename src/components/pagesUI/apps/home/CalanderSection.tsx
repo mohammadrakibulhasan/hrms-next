@@ -8,6 +8,10 @@ import CustomDropdown from "@/components/dropdown/CustomDropdown";
 import { apiService } from "@/services/apiService";
 import ViewEventModal from "../calendar/ViewEventModal";
 import { toFullCalendarAllDayRange } from "@/lib/calendarHolidayRange";
+import {
+  dedupeHolidaysById,
+  holidaysFromByYearResponse,
+} from "@/lib/calendarHolidaysFetch";
 
 const CalanderSection = () => {
   const [events, setEvents] = useState<any[]>([]);
@@ -17,33 +21,38 @@ const CalanderSection = () => {
   useEffect(() => {
     const fetchHolidays = async () => {
       try {
-        const response = await apiService.get("/tenant/holidays");
-        let fetchedEvents: any[] = [];
+        const y = new Date().getFullYear();
+        const [resA, resB] = await Promise.all([
+          apiService.get(`/tenant/holidays/by-year/${y}`),
+          apiService.get(`/tenant/holidays/by-year/${y + 1}`),
+        ]);
+        const holidayRows = dedupeHolidaysById([
+          ...holidaysFromByYearResponse(resA),
+          ...holidaysFromByYearResponse(resB),
+        ]);
 
-        if (response && response.data && Array.isArray(response.data)) {
-          fetchedEvents = response.data.flatMap((holiday: any) => {
-            const range = toFullCalendarAllDayRange(holiday);
-            if (!range) return [];
-            const { start: startDate, end: endDate } = range;
+        const fetchedEvents: any[] = holidayRows.flatMap((holiday: any) => {
+          const range = toFullCalendarAllDayRange(holiday);
+          if (!range) return [];
+          const { start: startDate, end: endDate } = range;
 
-            return [
-              {
-                id: holiday.id,
-                title: holiday.title || holiday.holidayName,
-                start: startDate,
-                end: endDate,
-                allDay: true,
-                backgroundColor: "#dc3545", // Red for holidays
-                borderColor: "#dc3545",
-                extendedProps: {
-                  description: holiday.description,
-                  type: holiday.type,
-                  holiday: holiday,
-                },
+          return [
+            {
+              id: holiday.id,
+              title: holiday.title || holiday.holidayName,
+              start: startDate,
+              end: endDate,
+              allDay: true,
+              backgroundColor: "#dc3545", // Red for holidays
+              borderColor: "#dc3545",
+              extendedProps: {
+                description: holiday.description,
+                type: holiday.type,
+                holiday: holiday,
               },
-            ];
-          });
-        }
+            },
+          ];
+        });
 
         // Add Friday and Saturday as weekend (background color)
         const weekendEvents = [
