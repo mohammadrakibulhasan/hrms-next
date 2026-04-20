@@ -91,6 +91,13 @@ export function defaultDashboardMonthRangeYmd(): { start: string; end: string } 
   return { start, end };
 }
 
+/** Default dashboard range: full current calendar year (Jan 1 – Dec 31) in Asia/Dhaka. */
+export function defaultDashboardYearRangeYmd(): { start: string; end: string } {
+  const t = todayYmdDhaka();
+  const y = Number(t.slice(0, 4));
+  return { start: `${y}-01-01`, end: `${y}-12-31` };
+}
+
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -138,8 +145,25 @@ export function buildTeamAttendanceHref(
   return qs ? `/admin-attendance?${qs}` : "/admin-attendance";
 }
 
-/** Short label for KPI footers, e.g. "1 Apr – 30 Apr 2026". */
+/** Short label for KPI footers, e.g. "1 Apr – 30 Apr 2026" or full calendar year. */
 export function formatDashboardPeriodLabel(startYmd: string, endYmd: string): string {
+  const [ys, ms, ds] = startYmd.split("-").map(Number);
+  const [ye, me, de] = endYmd.split("-").map(Number);
+  if (
+    Number.isFinite(ys) &&
+    Number.isFinite(ms) &&
+    Number.isFinite(ds) &&
+    Number.isFinite(ye) &&
+    Number.isFinite(me) &&
+    Number.isFinite(de) &&
+    ys === ye &&
+    ms === 1 &&
+    ds === 1 &&
+    me === 12 &&
+    de === 31
+  ) {
+    return `Jan 1 – Dec 31, ${ys}`;
+  }
   const parse = (ymd: string) => {
     const [y, mo, d] = ymd.split("-").map(Number);
     return new Date(y, mo - 1, d);

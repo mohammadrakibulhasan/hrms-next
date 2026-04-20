@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LeavesTable from "./LeavesTable";
 import AddLeavesModal from "./AddLeavesModal";
@@ -11,7 +11,7 @@ import TeamLeaveUpcomingTable from "@/components/pagesUI/hrm/admin-leaves/TeamLe
 import TeamLeavePendingPanel from "@/components/pagesUI/hrm/admin-leaves/TeamLeavePendingPanel";
 import TeamLeaveDashboardFilters from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveDashboardFilters";
 import {
-  defaultDashboardMonthRangeYmd,
+  defaultDashboardYearRangeYmd,
   filterRowsByDashboardRange,
   formatDashboardPeriodLabel,
   isWorkFromHomeCategoryName,
@@ -68,9 +68,16 @@ const LeavesEmployeeMainArea = () => {
   const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const initialRange = useMemo(() => defaultDashboardMonthRangeYmd(), []);
+  const initialRange = useMemo(() => defaultDashboardYearRangeYmd(), []);
   const [rangeStart, setRangeStart] = useState(initialRange.start);
   const [rangeEnd, setRangeEnd] = useState(initialRange.end);
+
+  /** Calendar year for API + table; must stay in sync with the year filter range. */
+  const dashboardYear = useMemo(() => {
+    const y = Number(String(rangeStart).slice(0, 4));
+    if (Number.isFinite(y) && y >= 1970 && y <= 2100) return y;
+    return Number(todayYmdDhaka().slice(0, 4));
+  }, [rangeStart]);
 
   const filteredTableData = useMemo(() => {
     const rows = tableData || [];
@@ -128,10 +135,10 @@ const LeavesEmployeeMainArea = () => {
     [rangeStart, rangeEnd],
   );
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const result = await apiService.get("/user/leave-data");
+      const result = await apiService.get(`/user/leave-data?year=${dashboardYear}`);
       if (result.success) {
         setTableData(result.data.leave_requests ?? []);
         setLeaveCategoriesFromApi(normalizeCategoriesFromApi(result.data.leave_categories));
@@ -142,11 +149,11 @@ const LeavesEmployeeMainArea = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [dashboardYear]);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [fetchData]);
 
   return (
     <div className="app__slide-wrapper min-w-0">
@@ -208,6 +215,7 @@ const LeavesEmployeeMainArea = () => {
         )}
 
         <TeamLeaveDashboardFilters
+          preset="year"
           rangeStart={rangeStart}
           rangeEnd={rangeEnd}
           onRangeChange={({ rangeStart: rs, rangeEnd: re }) => {
