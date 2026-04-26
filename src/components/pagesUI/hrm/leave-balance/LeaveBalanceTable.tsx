@@ -21,9 +21,10 @@ interface LeaveBalanceTableProps {
     data: any[];
     categories: ILeaveCategory[];
     loading: boolean;
+    year: number;
 }
 
-const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps) => {
+const LeaveBalanceTable = ({ data, categories, loading, year }: LeaveBalanceTableProps) => {
     const [page, setPage] = useState(1);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [searchQuery, setSearchQuery] = useState("");
@@ -67,6 +68,7 @@ const LeaveBalanceTable = ({ data, categories, loading }: LeaveBalanceTableProps
                     handleChangeRowsPerPage={handleChangeRowsPerPage}
                     handleSearchChange={handleSearchChange}
                 />
+                <p className="mb-2 text-xs text-body dark:text-body-dark">Year: {year}</p>
                 <Box sx={{ width: "100%" }} className="table-responsive">
                     <Paper sx={{ width: "100%", mb: 2 }}>
                         <TableContainer className="table mb-[20px] hover multiple_tables w-full">

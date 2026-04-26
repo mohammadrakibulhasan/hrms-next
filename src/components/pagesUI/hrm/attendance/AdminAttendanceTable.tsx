@@ -143,7 +143,7 @@ const AdminAttendanceTable = ({
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminAttendance | any>(data || [], 10);
+  } = useMaterialTableHook<IAdminAttendance | any>(data || [], 25);
 
   const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
   const [popoverContent, setPopoverContent] = React.useState<string>("");
@@ -255,19 +255,19 @@ const AdminAttendanceTable = ({
                     sx={
                       isDarkUi
                         ? {
-                            "& .MuiOutlinedInput-root": {
-                              bgcolor: "rgba(30, 41, 59, 0.85)",
-                              color: "#f1f5f9",
-                            },
-                            "& .MuiSelect-select": { color: "#f1f5f9" },
-                            "& .MuiOutlinedInput-notchedOutline": {
-                              borderColor: "rgba(148, 163, 184, 0.4)",
-                            },
-                            "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
-                              borderColor: "rgba(148, 163, 184, 0.55)",
-                            },
-                            "& span": { color: "#e2e8f0" },
-                          }
+                          "& .MuiOutlinedInput-root": {
+                            bgcolor: "rgba(30, 41, 59, 0.85)",
+                            color: "#f1f5f9",
+                          },
+                          "& .MuiSelect-select": { color: "#f1f5f9" },
+                          "& .MuiOutlinedInput-notchedOutline": {
+                            borderColor: "rgba(148, 163, 184, 0.4)",
+                          },
+                          "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+                            borderColor: "rgba(148, 163, 184, 0.55)",
+                          },
+                          "& span": { color: "#e2e8f0" },
+                        }
                         : undefined
                     }
                   >
@@ -286,19 +286,19 @@ const AdminAttendanceTable = ({
                     sx={
                       isDarkUi
                         ? {
-                            "& .MuiOutlinedInput-root": {
-                              bgcolor: "rgba(30, 41, 59, 0.85)",
-                              color: "#f1f5f9",
-                            },
-                            "& .MuiSelect-select": { color: "#f1f5f9" },
-                            "& .MuiOutlinedInput-notchedOutline": {
-                              borderColor: "rgba(148, 163, 184, 0.4)",
-                            },
-                            "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
-                              borderColor: "rgba(148, 163, 184, 0.55)",
-                            },
-                            "& span": { color: "#e2e8f0" },
-                          }
+                          "& .MuiOutlinedInput-root": {
+                            bgcolor: "rgba(30, 41, 59, 0.85)",
+                            color: "#f1f5f9",
+                          },
+                          "& .MuiSelect-select": { color: "#f1f5f9" },
+                          "& .MuiOutlinedInput-notchedOutline": {
+                            borderColor: "rgba(148, 163, 184, 0.4)",
+                          },
+                          "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": {
+                            borderColor: "rgba(148, 163, 184, 0.55)",
+                          },
+                          "& span": { color: "#e2e8f0" },
+                        }
                         : undefined
                     }
                   >
@@ -409,6 +409,9 @@ const AdminAttendanceTable = ({
                                   height={44}
                                   sizes="44px"
                                   style={{ width: "100%", height: "100%" }}
+                                  onError={(e) => {
+                                    (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                                  }}
                                 />
                               </Box>
                             </Link>
@@ -581,280 +584,283 @@ const AdminAttendanceTable = ({
                     </Stack>
                   )
                 ) : (
-                <TableContainer
-                  component="div"
-                  className="mb-[20px] hover multiple_tables w-full admin-attendance-table-scroll"
-                  sx={{
-                    height: "max(280px, min(720px, calc(100vh - 300px)))",
-                    width: "100%",
-                    minWidth: 0,
-                    overflow: "auto",
-                    WebkitOverflowScrolling: "touch",
-                    display: "block",
-                    overscrollBehaviorX: "contain",
-                  }}
-                >
-                  <Table
-                    aria-labelledby="tableTitle"
-                    size="medium"
+                  <TableContainer
+                    component="div"
+                    className="mb-[20px] hover multiple_tables w-full admin-attendance-table-scroll"
                     sx={{
-                      borderCollapse: "separate",
-                      borderSpacing: 0,
-                      width: "max-content",
-                      tableLayout: "fixed",
-                      whiteSpace: "normal",
+                      height: "max(280px, min(720px, calc(100vh - 300px)))",
+                      width: "100%",
+                      minWidth: 0,
+                      overflow: "auto",
+                      WebkitOverflowScrolling: "touch",
+                      display: "block",
+                      overscrollBehaviorX: "contain",
                     }}
                   >
-                    <TableHead>
-                      <TableRow className="table__title">
-                        {headCells.map((headCell) => {
-                          const isEmployee = headCell.id === "employee";
-                          const isDepartment = headCell.id === "department";
-                          const dayNum =
-                            isEmployee || isDepartment ? null : parseInt(headCell.id, 10);
-                          const inRange =
-                            dayNum != null &&
-                            !Number.isNaN(dayNum) &&
-                            dayNum >= highlightLo &&
-                            dayNum <= highlightHi;
-                          return (
-                          <TableCell
-                            className="table__title table_head_custom"
-                            key={headCell.id}
-                            sx={{
-                              color: headerTextColor,
-                              textAlign: isEmployee || isDepartment ? "left" : "center",
-                              position: "sticky",
-                              top: 0,
-                              whiteSpace: isEmployee || isDepartment ? "normal" : "pre-line",
-                              ...(isEmployee
-                                ? {
-                                    left: 0,
-                                    /* Above department + scrolling day headers */
-                                    zIndex: 6,
-                                    width: employeeColW,
-                                    minWidth: employeeColW,
-                                    maxWidth: employeeColW,
-                                    backgroundColor: stickyHeaderBg,
-                                    borderRight: stickyBorder,
-                                    boxShadow: isDarkUi
-                                      ? "4px 4px 14px rgba(0,0,0,0.45)"
-                                      : "4px 4px 12px rgba(0,0,0,0.08)",
-                                  }
-                                : isDepartment
-                                  ? {
-                                      left: employeeColW,
-                                      /* Above day columns (equal z-index painted day cells on top while scrolling) */
-                                      zIndex: 5,
-                                      width: departmentColW,
-                                      minWidth: departmentColW,
-                                      maxWidth: departmentColW,
+                    <Table
+                      aria-labelledby="tableTitle"
+                      size="medium"
+                      sx={{
+                        borderCollapse: "separate",
+                        borderSpacing: 0,
+                        width: "max-content",
+                        tableLayout: "fixed",
+                        whiteSpace: "normal",
+                      }}
+                    >
+                      <TableHead>
+                        <TableRow className="table__title">
+                          {headCells.map((headCell) => {
+                            const isEmployee = headCell.id === "employee";
+                            const isDepartment = headCell.id === "department";
+                            const dayNum =
+                              isEmployee || isDepartment ? null : parseInt(headCell.id, 10);
+                            const inRange =
+                              dayNum != null &&
+                              !Number.isNaN(dayNum) &&
+                              dayNum >= highlightLo &&
+                              dayNum <= highlightHi;
+                            return (
+                              <TableCell
+                                className="table__title table_head_custom"
+                                key={headCell.id}
+                                sx={{
+                                  color: headerTextColor,
+                                  textAlign: isEmployee || isDepartment ? "left" : "center",
+                                  position: "sticky",
+                                  top: 0,
+                                  whiteSpace: isEmployee || isDepartment ? "normal" : "pre-line",
+                                  ...(isEmployee
+                                    ? {
+                                      left: 0,
+                                      /* Above department + scrolling day headers */
+                                      zIndex: 6,
+                                      width: employeeColW,
+                                      minWidth: employeeColW,
+                                      maxWidth: employeeColW,
                                       backgroundColor: stickyHeaderBg,
                                       borderRight: stickyBorder,
                                       boxShadow: isDarkUi
-                                        ? "4px 4px 12px rgba(0,0,0,0.35)"
-                                        : "4px 4px 10px rgba(0,0,0,0.06)",
+                                        ? "4px 4px 14px rgba(0,0,0,0.45)"
+                                        : "4px 4px 12px rgba(0,0,0,0.08)",
                                     }
-                                  : {
-                                      /* Sticky top only; below left sticky headers */
-                                      zIndex: 3,
+                                    : isDepartment
+                                      ? {
+                                        left: employeeColW,
+                                        /* Above day columns (equal z-index painted day cells on top while scrolling) */
+                                        zIndex: 5,
+                                        width: departmentColW,
+                                        minWidth: departmentColW,
+                                        maxWidth: departmentColW,
+                                        backgroundColor: stickyHeaderBg,
+                                        borderRight: stickyBorder,
+                                        boxShadow: isDarkUi
+                                          ? "4px 4px 12px rgba(0,0,0,0.35)"
+                                          : "4px 4px 10px rgba(0,0,0,0.06)",
+                                      }
+                                      : {
+                                        /* Sticky top only; below left sticky headers */
+                                        zIndex: 3,
+                                        backgroundColor: inRange
+                                          ? isDarkUi
+                                            ? "rgba(14, 165, 233, 0.18)"
+                                            : "rgba(14, 165, 233, 0.14)"
+                                          : stickyHeaderBg,
+                                        borderBottom: stickyBorder,
+                                        boxShadow: inRange
+                                          ? `inset 0 0 0 2px ${isDarkUi ? "rgba(56, 189, 248, 0.55)" : "rgba(14, 165, 233, 0.45)"}`
+                                          : undefined,
+                                        ...dayColSx,
+                                      }),
+                                }}
+                                sortDirection={
+                                  orderBy === headCell.id ? order : false
+                                }
+                              >
+                                <TableSortLabel
+                                  active={orderBy === headCell.id}
+                                  direction={
+                                    orderBy === headCell.id ? order : "asc"
+                                  }
+                                  onClick={() => handleRequestSort(headCell.id)}
+                                  sx={
+                                    isDepartment
+                                      ? {
+                                        ...sortLabelSx,
+                                        whiteSpace: "normal",
+                                        overflow: "visible",
+                                        alignItems: "flex-start",
+                                        textAlign: "left",
+                                      }
+                                      : sortLabelSx
+                                  }
+                                >
+                                  {headCell.label}
+                                  {orderBy === headCell.id ? (
+                                    <Box component="span" sx={visuallyHidden}>
+                                      {order === "desc"
+                                        ? "sorted descending"
+                                        : "sorted ascending"}
+                                    </Box>
+                                  ) : null}
+                                </TableSortLabel>
+                              </TableCell>
+                            );
+                          })}
+                        </TableRow>
+                      </TableHead>
+                      <TableBody className="table__body">
+                        {paginatedRows.map((row, index) => {
+                          // console.table(row);
+                          // Use map to loop through date keys and render the cells
+                          return (
+                            <TableRow
+                              key={index}
+                              selected={selected.includes(index)}
+                              onClick={() => handleClick(index)}
+                            >
+                              <TableCell
+                                className="sorting_1"
+                                sx={{
+                                  position: "sticky",
+                                  left: 0,
+                                  zIndex: 5,
+                                  width: employeeColW,
+                                  minWidth: employeeColW,
+                                  maxWidth: employeeColW,
+                                  boxSizing: "border-box",
+                                  verticalAlign: "middle",
+                                  backgroundColor: stickyBodyBg,
+                                  borderRight: stickyBorder,
+                                  color: bodyTextColor,
+                                  boxShadow: isDarkUi
+                                    ? "4px 0 14px rgba(0,0,0,0.35)"
+                                    : "4px 0 12px rgba(0,0,0,0.06)",
+                                }}
+                              >
+                                <span className="table-avatar gap-2">
+                                  <Link
+                                    className="avatar-img shrink-0"
+                                    href={`/employee-profile/${row?.id || index + 1}`}
+                                  >
+                                    <Image
+                                      className="!h-full !w-full object-cover object-center"
+                                      src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                                      alt=""
+                                      width={40}
+                                      height={40}
+                                      sizes="40px"
+                                      onError={(e) => {
+                                        (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                                      }}
+                                    />
+                                  </Link>
+                                  <Link
+                                    href={`/employee-profile/${row?.id || index + 1}`}
+                                    className="avatar-name text-inherit hover:underline"
+                                    style={{ color: "inherit" }}
+                                  >
+                                    {row?.name}
+                                  </Link>
+                                </span>
+                              </TableCell>
+                              <TableCell
+                                sx={{
+                                  position: "sticky",
+                                  left: employeeColW,
+                                  zIndex: 4,
+                                  width: departmentColW,
+                                  minWidth: departmentColW,
+                                  maxWidth: departmentColW,
+                                  boxSizing: "border-box",
+                                  verticalAlign: "middle",
+                                  backgroundColor: stickyBodyBg,
+                                  borderRight: stickyBorder,
+                                  color: bodyTextColor,
+                                  fontSize: "0.875rem",
+                                  boxShadow: isDarkUi
+                                    ? "4px 0 10px rgba(0,0,0,0.28)"
+                                    : "4px 0 8px rgba(0,0,0,0.05)",
+                                  "& span": { color: bodyTextColor },
+                                }}
+                                title={
+                                  row?.department && String(row.department).trim()
+                                    ? String(row.department)
+                                    : undefined
+                                }
+                              >
+                                <span className="block min-w-0 truncate" style={{ color: bodyTextColor }}>
+                                  {row?.department && String(row.department).trim()
+                                    ? String(row.department)
+                                    : "—"}
+                                </span>
+                              </TableCell>
+                              {dateKeys.map((dateKey) => {
+                                const cellData = row?.[dateKey];
+                                const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : cellData;
+                                const checkIn = (typeof cellData === 'object' && cellData !== null) ? cellData.checkIn : null;
+                                const checkOut = (typeof cellData === 'object' && cellData !== null)
+                                  ? (cellData as { checkOut?: string | null }).checkOut
+                                  : null;
+                                const location = (typeof cellData === 'object' && cellData !== null)
+                                  ? (cellData as { location?: string | null }).location
+                                  : null;
+                                const badge = attendanceLabelToBadge(
+                                  typeof status === "string" ? status : String(status ?? "")
+                                );
+                                const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
+                                const inRange =
+                                  !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
+                                const dayDetails = [
+                                  checkIn ? `Check-in: ${checkIn}` : null,
+                                  checkOut ? `Check-out: ${checkOut}` : null,
+                                  location ? `Location: ${location}` : null,
+                                ]
+                                  .filter(Boolean)
+                                  .join("\n");
+
+                                return (
+                                  <TableCell
+                                    key={dateKey}
+                                    sx={{
+                                      ...dayColSx,
+                                      ...DAY_BODY_CELL_STACK_SX,
                                       backgroundColor: inRange
                                         ? isDarkUi
-                                          ? "rgba(14, 165, 233, 0.18)"
-                                          : "rgba(14, 165, 233, 0.14)"
-                                        : stickyHeaderBg,
-                                      borderBottom: stickyBorder,
+                                          ? "rgba(14, 165, 233, 0.1)"
+                                          : "rgba(14, 165, 233, 0.12)"
+                                        : stickyBodyBg,
                                       boxShadow: inRange
-                                        ? `inset 0 0 0 2px ${isDarkUi ? "rgba(56, 189, 248, 0.55)" : "rgba(14, 165, 233, 0.45)"}`
+                                        ? `inset 0 0 0 1px ${isDarkUi ? "rgba(56, 189, 248, 0.35)" : "rgba(14, 165, 233, 0.35)"}`
                                         : undefined,
-                                      ...dayColSx,
-                                    }),
-                            }}
-                            sortDirection={
-                              orderBy === headCell.id ? order : false
-                            }
-                          >
-                            <TableSortLabel
-                              active={orderBy === headCell.id}
-                              direction={
-                                orderBy === headCell.id ? order : "asc"
-                              }
-                              onClick={() => handleRequestSort(headCell.id)}
-                              sx={
-                                isDepartment
-                                  ? {
-                                      ...sortLabelSx,
-                                      whiteSpace: "normal",
-                                      overflow: "visible",
-                                      alignItems: "flex-start",
-                                      textAlign: "left",
-                                    }
-                                  : sortLabelSx
-                              }
-                            >
-                              {headCell.label}
-                              {orderBy === headCell.id ? (
-                                <Box component="span" sx={visuallyHidden}>
-                                  {order === "desc"
-                                    ? "sorted descending"
-                                    : "sorted ascending"}
-                                </Box>
-                              ) : null}
-                            </TableSortLabel>
-                          </TableCell>
-                        );
-                        })}
-                      </TableRow>
-                    </TableHead>
-                    <TableBody className="table__body">
-                      {paginatedRows.map((row, index) => {
-                        // console.table(row);
-                        // Use map to loop through date keys and render the cells
-                        return (
-                          <TableRow
-                            key={index}
-                            selected={selected.includes(index)}
-                            onClick={() => handleClick(index)}
-                          >
-                            <TableCell
-                              className="sorting_1"
-                              sx={{
-                                position: "sticky",
-                                left: 0,
-                                zIndex: 5,
-                                width: employeeColW,
-                                minWidth: employeeColW,
-                                maxWidth: employeeColW,
-                                boxSizing: "border-box",
-                                verticalAlign: "middle",
-                                backgroundColor: stickyBodyBg,
-                                borderRight: stickyBorder,
-                                color: bodyTextColor,
-                                boxShadow: isDarkUi
-                                  ? "4px 0 14px rgba(0,0,0,0.35)"
-                                  : "4px 0 12px rgba(0,0,0,0.06)",
-                              }}
-                            >
-                              <span className="table-avatar gap-2">
-                                <Link
-                                  className="avatar-img shrink-0"
-                                  href={`/employee-profile/${row?.id || index + 1}`}
-                                >
-                                  <Image
-                                    className="!h-full !w-full object-cover object-center"
-                                    src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
-                                    alt=""
-                                    width={40}
-                                    height={40}
-                                    sizes="40px"
-                                  />
-                                </Link>
-                                <Link
-                                  href={`/employee-profile/${row?.id || index + 1}`}
-                                  className="avatar-name text-inherit hover:underline"
-                                  style={{ color: "inherit" }}
-                                >
-                                  {row?.name}
-                                </Link>
-                              </span>
-                            </TableCell>
-                            <TableCell
-                              sx={{
-                                position: "sticky",
-                                left: employeeColW,
-                                zIndex: 4,
-                                width: departmentColW,
-                                minWidth: departmentColW,
-                                maxWidth: departmentColW,
-                                boxSizing: "border-box",
-                                verticalAlign: "middle",
-                                backgroundColor: stickyBodyBg,
-                                borderRight: stickyBorder,
-                                color: bodyTextColor,
-                                fontSize: "0.875rem",
-                                boxShadow: isDarkUi
-                                  ? "4px 0 10px rgba(0,0,0,0.28)"
-                                  : "4px 0 8px rgba(0,0,0,0.05)",
-                                "& span": { color: bodyTextColor },
-                              }}
-                              title={
-                                row?.department && String(row.department).trim()
-                                  ? String(row.department)
-                                  : undefined
-                              }
-                            >
-                              <span className="block min-w-0 truncate" style={{ color: bodyTextColor }}>
-                                {row?.department && String(row.department).trim()
-                                  ? String(row.department)
-                                  : "—"}
-                              </span>
-                            </TableCell>
-                            {dateKeys.map((dateKey) => {
-                              const cellData = row?.[dateKey];
-                              const status = (typeof cellData === 'object' && cellData !== null) ? cellData.status : cellData;
-                              const checkIn = (typeof cellData === 'object' && cellData !== null) ? cellData.checkIn : null;
-                              const checkOut = (typeof cellData === 'object' && cellData !== null)
-                                ? (cellData as { checkOut?: string | null }).checkOut
-                                : null;
-                              const location = (typeof cellData === 'object' && cellData !== null)
-                                ? (cellData as { location?: string | null }).location
-                                : null;
-                              const badge = attendanceLabelToBadge(
-                                typeof status === "string" ? status : String(status ?? "")
-                              );
-                              const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
-                              const inRange =
-                                !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
-                              const dayDetails = [
-                                checkIn ? `Check-in: ${checkIn}` : null,
-                                checkOut ? `Check-out: ${checkOut}` : null,
-                                location ? `Location: ${location}` : null,
-                              ]
-                                .filter(Boolean)
-                                .join("\n");
-
-                              return (
-                                <TableCell
-                                  key={dateKey}
-                                  sx={{
-                                    ...dayColSx,
-                                    ...DAY_BODY_CELL_STACK_SX,
-                                    backgroundColor: inRange
-                                      ? isDarkUi
-                                        ? "rgba(14, 165, 233, 0.1)"
-                                        : "rgba(14, 165, 233, 0.12)"
-                                      : stickyBodyBg,
-                                    boxShadow: inRange
-                                      ? `inset 0 0 0 1px ${isDarkUi ? "rgba(56, 189, 248, 0.35)" : "rgba(14, 165, 233, 0.35)"}`
-                                      : undefined,
-                                  }}
-                                >
-                                  <button
-                                    type="button"
-                                    className="mx-auto flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-transparent p-0.5 text-center leading-none transition hover:opacity-90"
-                                    onClick={(e) => {
-                                        if (dayDetails) {
-                                            e.stopPropagation();
-                                            handlePopoverOpen(e, dayDetails);
-                                        }
                                     }}
-                                    style={{ cursor: dayDetails ? 'pointer' : 'default' }}
                                   >
-                                    <span
-                                      className={`inline-flex min-h-[28px] min-w-[28px] max-w-[36px] items-center justify-center rounded-full px-1 text-[0.7rem] font-bold shadow-sm ${badge.className}`}
+                                    <button
+                                      type="button"
+                                      className="mx-auto flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full border border-transparent p-0.5 text-center leading-none transition hover:opacity-90"
+                                      onClick={(e) => {
+                                        if (dayDetails) {
+                                          e.stopPropagation();
+                                          handlePopoverOpen(e, dayDetails);
+                                        }
+                                      }}
+                                      style={{ cursor: dayDetails ? 'pointer' : 'default' }}
                                     >
-                                      {badge.code}
-                                    </span>
-                                  </button>
-                                </TableCell>
-                              );
-                            })}
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
+                                      <span
+                                        className={`inline-flex min-h-[28px] min-w-[28px] max-w-[36px] items-center justify-center rounded-full px-1 text-[0.7rem] font-bold shadow-sm ${badge.className}`}
+                                      >
+                                        {badge.code}
+                                      </span>
+                                    </button>
+                                  </TableCell>
+                                );
+                              })}
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
                 )}
               </Paper>
             </Box>

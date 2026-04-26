@@ -1,11 +1,12 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { hasAccess } from '@/lib/accessControl';
 
 /**
  * Hook to check if the current user has specific permissions
  * @returns Object with checkPermission function and hasAnyPermission helper
  */
 export const usePermission = () => {
-    const { checkPermission, checkRole } = useAuth();
+    const { user, checkPermission, checkRole } = useAuth();
 
     /**
      * Check if user has ANY of the provided permissions
@@ -56,7 +57,15 @@ export const usePermission = () => {
         return roles.every(role => checkRole(role));
     };
 
+    const canAccess = (requirement: {
+        anyPermissions?: string[];
+        allPermissions?: string[];
+        anyRoles?: string[];
+        allRoles?: string[];
+    }): boolean => hasAccess(user, requirement);
+
     return {
+        user,
         checkPermission,
         hasAnyPermission,
         hasAllPermissions,
@@ -64,5 +73,6 @@ export const usePermission = () => {
         hasRole,
         hasAnyRole,
         hasAllRoles,
+        canAccess,
     };
 };

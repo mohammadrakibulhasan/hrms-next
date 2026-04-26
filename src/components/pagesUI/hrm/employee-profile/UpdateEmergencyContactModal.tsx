@@ -73,7 +73,6 @@ const UpdateEmergencyContactModal = ({
       }
 
       const payload = {
-        employee_id: employeeId,
         emergency_contacts: emergencyContacts
       };
 

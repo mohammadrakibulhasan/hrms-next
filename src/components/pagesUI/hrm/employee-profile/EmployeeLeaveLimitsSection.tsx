@@ -10,6 +10,7 @@ import { isHalfDayCategoryName } from "@/lib/leaveBalance";
 export interface IUserLeaveCategoryLimitRow {
   leave_category_id: number;
   name: string;
+  year: number;
   category_days_per_year: number;
   user_override_days_per_year: number | null;
   effective_days_per_year: number;
@@ -17,6 +18,7 @@ export interface IUserLeaveCategoryLimitRow {
 
 interface EmployeeLeaveLimitsSectionProps {
   employeeId: number;
+  year: number;
 }
 
 function parseOverrideInput(raw: string): number | null {
@@ -27,7 +29,7 @@ function parseOverrideInput(raw: string): number | null {
   return n;
 }
 
-const EmployeeLeaveLimitsSection = ({ employeeId }: EmployeeLeaveLimitsSectionProps) => {
+const EmployeeLeaveLimitsSection = ({ employeeId, year }: EmployeeLeaveLimitsSectionProps) => {
   const { checkRole } = useAuth();
   const isTenantAdmin = checkRole("Tenant Admin");
 
@@ -48,7 +50,7 @@ const EmployeeLeaveLimitsSection = ({ employeeId }: EmployeeLeaveLimitsSectionPr
     if (!employeeId || !isTenantAdmin) return;
     setLoading(true);
     try {
-      const res = await apiService.get(`/tenant/users/${employeeId}/leave-category-limits`);
+      const res = await apiService.get(`/tenant/users/${employeeId}/leave-category-limits?year=${year}`);
       const list: IUserLeaveCategoryLimitRow[] = res?.success ? res.data : [];
       setRows(Array.isArray(list) ? list : []);
       const nextDraft: Record<number, string> = {};
@@ -62,7 +64,7 @@ const EmployeeLeaveLimitsSection = ({ employeeId }: EmployeeLeaveLimitsSectionPr
     } finally {
       setLoading(false);
     }
-  }, [employeeId, isTenantAdmin]);
+  }, [employeeId, isTenantAdmin, year]);
 
   useEffect(() => {
     load();
@@ -90,6 +92,7 @@ const EmployeeLeaveLimitsSection = ({ employeeId }: EmployeeLeaveLimitsSectionPr
       }));
 
       const res = await apiService.put(`/tenant/users/${employeeId}/leave-category-limits`, {
+        year,
         limits,
       });
       if (res?.success) {
@@ -119,7 +122,7 @@ const EmployeeLeaveLimitsSection = ({ employeeId }: EmployeeLeaveLimitsSectionPr
               <p className="text-sm text-body dark:text-body-dark mt-1 max-w-3xl">
                 Tenant Admin only. Override the company default days per year for this employee. Leave blank to use the
                 leave category default. Half-day leave draws from the casual leave pool only—overrides for that pool are
-                edited on &quot;Casual Leave&quot;, not on Half Day (hidden here).
+                edited on &quot;Casual Leave&quot;, not on Half Day (hidden here). Currently editing year {year}.
               </p>
             </div>
             <button

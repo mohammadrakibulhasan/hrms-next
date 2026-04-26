@@ -222,6 +222,9 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                         width={128}
                         height={128}
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                        }}
                       />
                     </Link>
                   </div>

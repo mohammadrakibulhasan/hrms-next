@@ -154,8 +154,8 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
           {/* <Passport data={user?.passport || {}} employeeId={Number(id)} refetch={() => fetchData(true)} />
           <SocialProfile data={user?.social_links || {}} employeeId={Number(id)} refetch={() => fetchData(true)} /> */}
           <SeparationDetails data={user} />
-          {id ? <EmployeeLeaveLimitsSection employeeId={Number(id)} /> : null}
-          {(checkRole("Tenant Admin") || Number(authUser?.id) === Number(user?.id)) && (
+          {/* {id ? <EmployeeLeaveLimitsSection employeeId={Number(id)} year={2026} /> : null} */}
+          {(Number(authUser?.id) === Number(user?.id)) && (
             <ChangePassword />
           )}
         </div>

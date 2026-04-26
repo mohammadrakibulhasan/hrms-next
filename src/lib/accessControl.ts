@@ -1,0 +1,126 @@
+import type { UserInfo } from "@/services/authService";
+
+export const PERMISSIONS = {
+  VIEW_DASHBOARD: "view dashboard",
+  VIEW_USERS: "view users",
+  VIEW_USER_PROFILES: "view user profiles",
+  VIEW_ROLES: "view roles",
+  VIEW_PERMISSIONS: "view permissions",
+  MANAGE_PERMISSIONS: "manage permissions",
+  VIEW_OWN_ATTENDANCE: "view own attendance",
+  VIEW_ATTENDANCE: "view attendance",
+  VIEW_TEAM_ATTENDANCE: "view team attendance",
+  VIEW_OWN_LEAVE: "view own leave",
+  VIEW_LEAVE: "view leave",
+  MANAGE_LEAVE_CATEGORIES: "manage leave categories",
+  VIEW_HOLIDAYS: "view holidays",
+  VIEW_ANNOUNCEMENTS: "view announcements",
+  VIEW_DEPARTMENTS: "view departments",
+  VIEW_DESIGNATIONS: "view designations",
+  VIEW_SETTINGS: "view settings",
+  MANAGE_SETTINGS: "manage settings",
+} as const;
+
+export const ROLE_NAMES = {
+  TENANT_ADMIN: "Tenant Admin",
+  SUPER_ADMIN: "Super Admin",
+  HR: "HR",
+  EMPLOYEE: "Employee",
+  LINE_MANAGER: "Line Manager",
+} as const;
+
+type Requirement = {
+  anyPermissions?: string[];
+  allPermissions?: string[];
+  anyRoles?: string[];
+  allRoles?: string[];
+};
+
+const permissionAliases: Record<string, string[]> = {
+  "view dashboard": ["view dashboards"],
+  "view dashboards": ["view dashboard"],
+  "view user profiles": ["view my profile"],
+  "view my profile": ["view user profiles"],
+};
+
+function normalizePermissionName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+function getUserPermissions(user: UserInfo | null): Set<string> {
+  if (!user?.roles?.length) return new Set();
+  const names = user.roles.flatMap((role) => role.permissions?.map((p) => p.name) ?? []);
+  return new Set(names.map(normalizePermissionName));
+}
+
+function getUserRoles(user: UserInfo | null): Set<string> {
+  if (!user) return new Set();
+  const roleNames = user.roles?.map((r) => r.name) ?? [];
+  if (user.role) roleNames.push(user.role);
+  return new Set(roleNames.map((r) => r.trim().toLowerCase()));
+}
+
+export function hasPermission(user: UserInfo | null, permissionName: string): boolean {
+  const wanted = normalizePermissionName(permissionName);
+  const permissions = getUserPermissions(user);
+  if (permissions.has(wanted)) return true;
+  const aliases = permissionAliases[wanted] ?? [];
+  return aliases.some((alias) => permissions.has(normalizePermissionName(alias)));
+}
+
+export function hasRole(user: UserInfo | null, roleName: string): boolean {
+  return getUserRoles(user).has(roleName.trim().toLowerCase());
+}
+
+export function hasAccess(user: UserInfo | null, requirement?: Requirement): boolean {
+  if (!requirement) return true;
+  const { anyPermissions, allPermissions, anyRoles, allRoles } = requirement;
+
+  if (allPermissions?.length && !allPermissions.every((p) => hasPermission(user, p))) return false;
+  if (anyPermissions?.length && !anyPermissions.some((p) => hasPermission(user, p))) return false;
+  if (allRoles?.length && !allRoles.every((r) => hasRole(user, r))) return false;
+  if (anyRoles?.length && !anyRoles.some((r) => hasRole(user, r))) return false;
+  return true;
+}
+
+type RouteRule = {
+  pattern: RegExp;
+  requirement: Requirement;
+};
+
+const routeRules: RouteRule[] = [
+  { pattern: /^\/$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DASHBOARD] } },
+  { pattern: /^\/calendar$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DASHBOARD] } },
+  { pattern: /^\/my-profile$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_USER_PROFILES] } },
+  { pattern: /^\/announcement$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_ANNOUNCEMENTS] } },
+  { pattern: /^\/my-attendance$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_ATTENDANCE] } },
+  {
+    pattern: /^\/admin-attendance$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_ATTENDANCE, PERMISSIONS.VIEW_TEAM_ATTENDANCE] },
+  },
+  { pattern: /^\/my-leaves$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_LEAVE, PERMISSIONS.VIEW_LEAVE] } },
+  { pattern: /^\/admin-leaves$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },
+  { pattern: /^\/admin-work-from-home$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },
+  { pattern: /^\/admin-leave-balance$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },
+  { pattern: /^\/admin-leave-category$/, requirement: { anyPermissions: [PERMISSIONS.MANAGE_LEAVE_CATEGORIES] } },
+  {
+    pattern: /^\/admin-leave-limits$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE], anyRoles: [ROLE_NAMES.TENANT_ADMIN] },
+  },
+  { pattern: /^\/holidays$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_HOLIDAYS] } },
+  { pattern: /^\/employees(\/.*)?$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_USERS] } },
+  {
+    pattern: /^\/(employee-profile|hrm\/employee-profile)\/[^/]+$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_USER_PROFILES] },
+  },
+  { pattern: /^\/company\/departments$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DEPARTMENTS] } },
+  { pattern: /^\/company\/designations$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DESIGNATIONS] } },
+  {
+    pattern: /^\/administration\/roles-permissions$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_ROLES, PERMISSIONS.VIEW_PERMISSIONS, PERMISSIONS.MANAGE_PERMISSIONS] },
+  },
+];
+
+export function getRequirementForPath(pathname: string): Requirement | undefined {
+  return routeRules.find((rule) => rule.pattern.test(pathname))?.requirement;
+}

@@ -254,6 +254,9 @@ const AdminLeaveTable = ({
                                     height={48}
                                     src={getImageUrl(row?.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
                                     alt="User Image"
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                                    }}
                                   />
                                 </Link>
                                 <Link

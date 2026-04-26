@@ -18,6 +18,7 @@ import ManagerDashboardStats from "./ManagerDashboardStats";
 import DashboardLeavesOverview from "./DashboardLeavesOverview";
 
 const HomeMainArea = () => {
+  // console.log("Home Main Area");
   const { user } = useAuth();
   const { hasAnyRole } = usePermission();
   const showLeaveOverview = hasAnyRole([

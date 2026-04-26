@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authService, LoginResponse, UserInfo } from '@/services/authService';
 import { toast } from 'sonner';
+import { hasPermission, hasRole } from '@/lib/accessControl';
 
 // Re-export UserInfo as User for internal consistency if desired, or just use UserInfo
 type User = UserInfo;
@@ -133,26 +134,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const checkPermission = (permissionName: string): boolean => {
-    if (!user || !user.roles) return false;
-
-    // Check if any of the user's roles has the permission
-    return user.roles.some(role =>
-      role.permissions && role.permissions.some(permission => permission.name === permissionName)
-    );
+    return hasPermission(user, permissionName);
   };
 
   const checkRole = (roleName: string): boolean => {
-    if (!user) return false;
-
-    // Check primary role if exists (for backward compatibility)
-    if (user.role === roleName) return true;
-
-    // Check roles array
-    if (user.roles && user.roles.length > 0) {
-      return user.roles.some(role => role.name === roleName);
-    }
-
-    return false;
+    return hasRole(user, roleName);
   };
 
   const value: AuthContextType = {

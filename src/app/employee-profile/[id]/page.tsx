@@ -27,6 +27,8 @@ export default function EmployeeProfilePage() {
     );
   }
 
+  // console.log("Employee Profile Page id", id);
+
   return (
     <ProtectedRoute>
       <MetaData>

@@ -10,9 +10,10 @@ import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { hasAccess } from '@/lib/accessControl';
 
 const DashBoardSidebar = () => {
-  const { user, checkPermission, checkRole } = useAuth();
+  const { user } = useAuth();
   const { isCollapse, setIsCollapse } = useGlobalContext();
   const [linkId, setlinkId] = useState<number | null>(null);
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
@@ -29,13 +30,12 @@ const DashBoardSidebar = () => {
       // But let's filter safely.
     }
 
-    // Helper to check if item is visible (optional roles = Spatie role names)
+    // Helper to check if item is visible using central access rules.
     const isVisible = (item: any) => {
-      if (item.roles?.length && !item.roles.some((r: string) => checkRole(r))) {
-        return false;
-      }
-      if (!item.permissions || item.permissions.length === 0) return true;
-      return item.permissions.some((p: string) => checkPermission(p));
+      return hasAccess(user, {
+        anyPermissions: item.permissions,
+        anyRoles: item.roles,
+      });
     };
 
     // Deep filter function
@@ -67,7 +67,7 @@ const DashBoardSidebar = () => {
       const filteredCatItems = filterItems(category.items);
       return { ...category, items: filteredCatItems };
     }).filter(category => category.items.length > 0);
-  }, [user, checkPermission, checkRole]);
+  }, [user]);
 
 
   // Utility function to handle collapse behavior for screens with max-width: 1199px

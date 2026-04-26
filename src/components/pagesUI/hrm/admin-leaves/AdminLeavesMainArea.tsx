@@ -9,7 +9,7 @@ import TeamLeaveUpcomingTable from "./TeamLeaveUpcomingTable";
 import TeamLeavePendingPanel from "./TeamLeavePendingPanel";
 import TeamLeaveDashboardFilters from "./TeamLeaveDashboardFilters";
 import {
-  defaultDashboardMonthRangeYmd,
+  defaultDashboardYearRangeYmd,
   filterRowsByDashboardRange,
   formatDashboardPeriodLabel,
   isWorkFromHomeCategoryName,
@@ -68,9 +68,15 @@ const AdminLeavesMainArea = () => {
   const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const initialRange = useMemo(() => defaultDashboardMonthRangeYmd(), []);
+  const initialRange = useMemo(() => defaultDashboardYearRangeYmd(), []);
   const [rangeStart, setRangeStart] = useState(initialRange.start);
   const [rangeEnd, setRangeEnd] = useState(initialRange.end);
+
+  const dashboardYear = useMemo(() => {
+    const y = Number(String(rangeStart).slice(0, 4));
+    if (Number.isFinite(y) && y >= 1970 && y <= 2100) return y;
+    return Number(todayYmdDhaka().slice(0, 4));
+  }, [rangeStart]);
 
   const fromParam = searchParams.get("from");
   const toParam = searchParams.get("to");
@@ -141,7 +147,7 @@ const AdminLeavesMainArea = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const result = await apiService.get("/tenant/leaves/leave-data");
+      const result = await apiService.get(`/tenant/leaves/leave-data?year=${dashboardYear}`);
       if (result.success) {
         setTableData(result.data.leave_requests);
         setLeaveCategoriesFromApi(normalizeCategoriesFromApi(result.data.leave_categories));
@@ -155,8 +161,8 @@ const AdminLeavesMainArea = () => {
   };
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [dashboardYear]);
 
   return (
     <>
@@ -208,6 +214,9 @@ const AdminLeavesMainArea = () => {
                               width={36}
                               height={36}
                               className="rounded-full object-cover shrink-0"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                              }}
                             />
                             <div>
                               <span className="font-medium text-heading block">
@@ -247,6 +256,7 @@ const AdminLeavesMainArea = () => {
           )}
           <>
             <TeamLeaveDashboardFilters
+              preset="year"
               rangeStart={rangeStart}
               rangeEnd={rangeEnd}
               onRangeChange={({ rangeStart: rs, rangeEnd: re }) => {

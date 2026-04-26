@@ -43,7 +43,6 @@ const UpdateExperienceDetailsModal = ({ open, setOpen, data, employeeId, refetch
     clearErrors();
     try {
       const payload = {
-        employee_id: employeeId,
         experiences: formData.experiences.map((exp: any) => ({
           company: exp.company,
           designation: exp.designation,

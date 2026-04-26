@@ -38,7 +38,6 @@ const UpdateBankAccountModal = ({ open, setOpen, data, employeeId, refetch }: Up
     clearErrors();
     try {
       const payload = {
-        employee_id: employeeId,
         bank_accounts: [formData]
       };
       await apiService.put(`/tenant/users/${employeeId}`, payload);

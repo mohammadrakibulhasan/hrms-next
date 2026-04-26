@@ -66,12 +66,15 @@ const HeaderUserProfile = ({
           <div className="user__portfolio">
             <div className="user__portfolio-thumb w-10 h-10 shrink-0 overflow-hidden rounded-full border-2 border-white/20 shadow-sm ring-2 ring-transparent transition-[box-shadow] group-hover:ring-primary/35">
               <Image
-                src={getImageUrl(user?.avatar_url) || avatarImg}
+                src={getImageUrl(user?.avatar_url) || "/assets/images/avatar/avatar.png"}
                 alt=""
                 width={40}
                 height={40}
                 priority
                 className="h-full w-full object-cover"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                }}
               />
             </div>
             <div className="user__content">

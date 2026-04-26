@@ -44,7 +44,6 @@ const UpdateEducationQualificationModal = ({ open, setOpen, data, employeeId, re
     clearErrors();
     try {
       const payload = {
-        employee_id: employeeId,
         educations: formData.educations.map((edu: any) => ({
           institution: edu.institution || '',
           degree: edu.degree || '',

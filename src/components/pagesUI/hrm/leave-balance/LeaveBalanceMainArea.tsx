@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
@@ -11,11 +11,21 @@ const LeaveBalanceMainArea = () => {
     const [loading, setLoading] = useState(true);
     const [tableData, setTableData] = useState<any[]>([]);
     const [categories, setCategories] = useState<ILeaveCategory[]>([]);
+    const [selectedYear, setSelectedYear] = useState<number>(2026);
 
-    const fetchData = async () => {
+    const yearOptions = useMemo(() => {
+        const now = new Date().getFullYear();
+        const start = Math.min(2026, now - 5);
+        const end = Math.max(2026, now + 5);
+        const out: number[] = [];
+        for (let y = start; y <= end; y += 1) out.push(y);
+        return out;
+    }, []);
+
+    const fetchData = async (year: number) => {
         setLoading(true);
         try {
-            const summaryRes = await apiService.get("/tenant/leave-balances/summary");
+            const summaryRes = await apiService.get(`/tenant/leave-balances/summary?year=${year}`);
 
             if (!summaryRes?.success || !summaryRes.data) {
                 toast.error(summaryRes?.message || "Failed to fetch leave balance summary");
@@ -24,7 +34,10 @@ const LeaveBalanceMainArea = () => {
                 return;
             }
 
-            const { categories: headerCategories, rows } = summaryRes.data;
+            const { categories: headerCategories, rows, year: effectiveYear } = summaryRes.data;
+            if (typeof effectiveYear === "number" && effectiveYear !== selectedYear) {
+                setSelectedYear(effectiveYear);
+            }
             const balanceCategories: ILeaveCategory[] = (headerCategories || []).map((c: { id: number; name: string }) => ({
                 id: c.id,
                 name: c.name,
@@ -57,8 +70,8 @@ const LeaveBalanceMainArea = () => {
     };
 
     useEffect(() => {
-        fetchData();
-    }, []);
+        void fetchData(selectedYear);
+    }, [selectedYear]);
 
     return (
         <div className="app__slide-wrapper">
@@ -77,7 +90,34 @@ const LeaveBalanceMainArea = () => {
 
             <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
-                    <LeaveBalanceTable data={tableData} categories={categories} loading={loading} />
+                    <div className="card__wrapper mb-4">
+                        <div className="flex flex-wrap items-end justify-between gap-3">
+                            <div>
+                                <h6 className="text-base font-semibold text-title dark:text-title-dark">Year filter</h6>
+                                <p className="text-xs text-body dark:text-body-dark">
+                                    Showing leave balances for the selected year.
+                                </p>
+                            </div>
+                            <div className="w-[150px]">
+                                <label className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100" htmlFor="leave-balance-year">
+                                    Year
+                                </label>
+                                <select
+                                    id="leave-balance-year"
+                                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 [color-scheme:light] dark:border-gray-300 dark:bg-white dark:text-gray-900"
+                                    value={selectedYear}
+                                    onChange={(e) => setSelectedYear(Number(e.target.value))}
+                                >
+                                    {yearOptions.map((y) => (
+                                        <option key={y} value={y}>
+                                            {y}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <LeaveBalanceTable data={tableData} categories={categories} loading={loading} year={selectedYear} />
                 </div>
             </div>
         </div>

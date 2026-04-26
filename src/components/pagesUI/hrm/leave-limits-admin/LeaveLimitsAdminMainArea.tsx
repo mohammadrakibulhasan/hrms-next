@@ -24,6 +24,7 @@ const LeaveLimitsAdminMainArea = () => {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number>(2026);
 
   const loadUsers = useCallback(async () => {
     if (!isTenantAdmin) {
@@ -133,6 +134,23 @@ const LeaveLimitsAdminMainArea = () => {
                     ))}
                   </select>
                 </div>
+                <div className="w-[140px] shrink-0">
+                  <label className="block text-sm font-medium mb-1 text-gray-900 dark:text-gray-100" htmlFor="leave-limit-year">
+                    Year
+                  </label>
+                  <input
+                    id="leave-limit-year"
+                    type="number"
+                    min={1970}
+                    max={2100}
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 [color-scheme:light] dark:border-gray-300 dark:bg-white dark:text-gray-900"
+                    value={selectedYear}
+                    onChange={(e) => {
+                      const y = Number(e.target.value);
+                      setSelectedYear(Number.isFinite(y) && y >= 1970 && y <= 2100 ? y : 2026);
+                    }}
+                  />
+                </div>
                 {selectedId ? (
                   <Link
                     href={`/employee-profile/${selectedId}`}
@@ -145,7 +163,7 @@ const LeaveLimitsAdminMainArea = () => {
             )}
           </div>
 
-          {selectedId ? <EmployeeLeaveLimitsSection employeeId={selectedId} /> : null}
+          {selectedId ? <EmployeeLeaveLimitsSection employeeId={selectedId} year={selectedYear} /> : null}
         </div>
       </div>
     </div>

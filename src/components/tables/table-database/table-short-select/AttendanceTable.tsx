@@ -118,6 +118,9 @@ const AttendanceTable = () => {
                                                                     className=" border-circle"
                                                                     src={row?.employeeImg}
                                                                     alt="User Image"
+                                                                    onError={(e) => {
+                                                                        (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                                                                    }}
                                                                 />
                                                             </Link>
                                                             <Link
