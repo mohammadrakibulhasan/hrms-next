@@ -1,8 +1,6 @@
 "use client";
 
 import React from "react";
-import IconButton from "@mui/material/IconButton";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 export type TeamLeaveCategoryKpi = {
   id: number;
@@ -47,13 +45,6 @@ const TeamLeaveStatCards: React.FC<TeamLeaveStatCardsProps> = ({ categories, pen
               <span className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-slate-800 dark:text-slate-200">
                 {c.name}
               </span>
-              <IconButton
-                size="small"
-                aria-label="More"
-                className="shrink-0 text-slate-500 hover:bg-slate-200/80 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-100"
-              >
-                <MoreVertIcon fontSize="small" />
-              </IconButton>
             </div>
             <div className="mt-auto flex flex-1 items-end justify-between gap-3">
               <span className="text-3xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white">
@@ -71,13 +62,6 @@ const TeamLeaveStatCards: React.FC<TeamLeaveStatCardsProps> = ({ categories, pen
       >
         <div className="mb-3 flex items-center justify-between gap-2">
           <span className="min-w-0 flex-1 text-sm font-medium text-slate-800 dark:text-slate-200">Pending request</span>
-          <IconButton
-            size="small"
-            aria-label="More"
-            className="shrink-0 text-slate-500 hover:bg-slate-200/80 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-100"
-          >
-            <MoreVertIcon fontSize="small" />
-          </IconButton>
         </div>
         <div className="mt-auto flex flex-1 items-end justify-between gap-3">
           <span className="text-3xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white">

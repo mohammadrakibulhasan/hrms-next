@@ -380,6 +380,9 @@ export interface IAnnouncement {
   // startDate: string;
   // endDate: string;
   content: string;
+  is_active?: boolean;
+  is_featured?: boolean;
+  feature_order?: number | null;
 }
 // Define an interface for the admin attendance
 export interface IAdminAttendance {

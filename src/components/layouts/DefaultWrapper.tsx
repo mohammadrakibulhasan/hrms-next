@@ -36,6 +36,25 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
   const requirement = getRequirementForPath(pathName);
   const canAccessCurrentPage = hasAccess(user, requirement);
 
+  useEffect(() => {
+    if (isAuthLoading || !user) return;
+    if (pathName !== "/" || canAccessCurrentPage) return;
+
+    const roleNames = new Set(
+      [ ...(user.roles?.map((r) => (r.name || "").toLowerCase()) ?? []), (user.role || "").toLowerCase() ].filter(Boolean)
+    );
+
+    if (roleNames.has("finance") || roleNames.has("finance head")) {
+      router.replace("/sde/all-expenses");
+      return;
+    }
+
+    if (roleNames.has("admin")) {
+      router.replace("/issues");
+      return;
+    }
+  }, [user, isAuthLoading, pathName, canAccessCurrentPage, router]);
+
   const renderHeader = () => {
     switch (pathName) {
       default:

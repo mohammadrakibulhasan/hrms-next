@@ -161,9 +161,6 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
       <div className="col-span-12 min-w-0">
         <div className="card__wrapper min-w-0">
           <div className="manaz-common-mat-list w-full min-w-0 table__wrapper table-responsive mat-list-without-checkbox">
-            <p className="mb-3 px-1 text-xs text-gray-500 dark:text-gray-400">
-              Content shows the first {ANNOUNCEMENT_ADMIN_LIST_WORDS} words with &quot;...&quot;. Click a row for the full announcement. Use edit to change it.
-            </p>
             <TableControls
               rowsPerPage={rowsPerPage}
               searchQuery={searchQuery}
@@ -280,10 +277,19 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                               className="capitalize"
                               sx={{ ...announcementCellWrap, ...titleHeadBodySx }}
                             >
-                              {truncateWords(
-                                stripHtmlToPlain(row?.title),
-                                ANNOUNCEMENT_ADMIN_LIST_WORDS,
-                              )}
+                              <div className="flex flex-col gap-1">
+                                <span>
+                                  {truncateWords(
+                                    stripHtmlToPlain(row?.title),
+                                    ANNOUNCEMENT_ADMIN_LIST_WORDS,
+                                  )}
+                                </span>
+                                {row?.is_featured ? (
+                                  <span className="inline-flex w-fit rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                                    Featured{row?.feature_order ? ` #${row.feature_order}` : ""}
+                                  </span>
+                                ) : null}
+                              </div>
                             </TableCell>
                             <TableCell sx={contentCellSx}>
                               {renderPlainTextWithLinks(

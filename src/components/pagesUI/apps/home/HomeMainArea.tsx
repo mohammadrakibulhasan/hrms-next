@@ -1,9 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import CalanderSection from "./CalanderSection";
-import AnnouncementTable from "./AnnouncementTable";
 import { usePermission } from "@/hooks/usePermission";
-import DailyStatusHeader from "./DailyStatusHeader";
 import EmployeeQuickStats from "./EmployeeQuickStats";
 import QuickTeamAccess from "./QuickTeamAccess";
 import AdminStats from "./AdminStats";
@@ -16,6 +13,7 @@ import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 
 import ManagerDashboardStats from "./ManagerDashboardStats";
 import DashboardLeavesOverview from "./DashboardLeavesOverview";
+import LatestAnnouncementBanner from "./LatestAnnouncementBanner";
 
 const HomeMainArea = () => {
   // console.log("Home Main Area");
@@ -86,6 +84,7 @@ const HomeMainArea = () => {
         <div className="grid grid-cols-12 gap-x-4 gap-y-5 sm:gap-x-5 sm:gap-y-6 maxXs:gap-x-0">
           {!isRestrictedUser ? (
             <>
+              <LatestAnnouncementBanner />
               {/* Admin / HR Dashboard */}
               {isOrgAdmin ? (
                 <div className="col-span-12 min-w-0">
@@ -101,11 +100,6 @@ const HomeMainArea = () => {
               ) : null}
               {notAdmin && (
                 <>
-                  <DailyStatusHeader
-                    isCheckedIn={isCheckedIn}
-                    attendanceData={attendanceData}
-                    attendanceReady={attendanceReady}
-                  />
                   <div className="col-span-12 min-w-0 xxl:col-span-7">
                     <EmployeeQuickStats
                       isCheckedInProp={isCheckedIn}
@@ -143,22 +137,11 @@ const HomeMainArea = () => {
                   </div>
                 </div>
               )}
-              <div className="col-span-12">
-                {/* Add more charts here like Attendance Trends if available */}
-                {/* <CalanderSection /> */}
-              </div>
-              <div className="col-span-12">
-                <AnnouncementTable />
-              </div>
             </>
           ) : (
             <>
               {/* Employee Dashboard */}
-              <DailyStatusHeader
-                isCheckedIn={isCheckedIn}
-                attendanceData={attendanceData}
-                attendanceReady={attendanceReady}
-              />
+              <LatestAnnouncementBanner />
               <div className="col-span-12 min-w-0 xxl:col-span-7">
                 <EmployeeQuickStats
                   isCheckedInProp={isCheckedIn}
@@ -174,10 +157,6 @@ const HomeMainArea = () => {
                   <DashboardLeavesOverview />
                 </div>
               ) : null}
-              <div className="col-span-12">
-                {/* <CalanderSection /> */}
-                <AnnouncementTable />
-              </div>
             </>
           )}
 

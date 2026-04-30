@@ -52,6 +52,17 @@ const SelectBox: React.FC<SelectBoxProps> = ({
                   displayEmpty
                   disabled={disabled}
                   className={`${className} ${error ? "is-invalid" : ""}`}
+                  sx={{
+                    "&.Mui-disabled .MuiSelect-select": {
+                      WebkitTextFillColor: "rgb(226 232 240)", // keep value readable when disabled
+                      color: "rgb(226 232 240)",
+                      opacity: 1,
+                    },
+                    "&.Mui-disabled .MuiSvgIcon-root": {
+                      color: "rgb(148 163 184)",
+                      opacity: 1,
+                    },
+                  }}
                   MenuProps={{
                     disableScrollLock: true,
                   }}

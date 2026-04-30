@@ -1,15 +1,15 @@
 "use client";
-import React, { useState } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import React, { useEffect } from "react";
+import { Dialog, DialogTitle, DialogContent, FormControlLabel, Switch } from "@mui/material";
 import { IAnnouncement } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
-import FormLabel from "@/components/elements/SharedInputs/FormLabel";
-import DatePicker from "react-datepicker";
 import { toast } from "sonner";
 import { announcementStatePropsType } from "@/interface/common.interface";
 
 import { apiService } from "@/services/apiService";
+import { usePermission } from "@/hooks/usePermission";
+import { PERMISSIONS } from "@/lib/accessControl";
 
 const UpdateAnnouncementModal = ({
   open,
@@ -17,20 +17,40 @@ const UpdateAnnouncementModal = ({
   editData,
   refetch,
 }: announcementStatePropsType) => {
-  const [selectEndDate, setSelectEndDate] = useState<Date | null>(new Date());
-  const [selectStartDate, setSelectStartDate] = useState<Date | null>(
-    new Date()
-  );
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<IAnnouncement>();
+  const { checkPermission } = usePermission();
+  const canFeatureAnnouncements = checkPermission(PERMISSIONS.FEATURE_ANNOUNCEMENTS);
+  const isFeatured = Boolean(watch("is_featured", Boolean(editData?.is_featured)));
+
+  useEffect(() => {
+    if (!open || !editData) return;
+    setValue("is_featured", Boolean(editData.is_featured));
+    setValue("feature_order", (editData.feature_order ?? null) as any);
+  }, [open, editData, setValue]);
 
   const onSubmit = async (data: IAnnouncement) => {
     try {
+      clearErrors();
       if (editData?.id) {
-        const response = await apiService.put(`/tenant/announcements/${editData.id}`, data);
+        const payload = {
+          ...data,
+          is_featured: Boolean(data.is_featured),
+          feature_order:
+            Boolean(data.is_featured) &&
+            typeof data.feature_order === "number" &&
+            Number.isFinite(data.feature_order)
+              ? data.feature_order
+              : null,
+        };
+        const response = await apiService.put(`/tenant/announcements/${editData.id}`, payload);
         if (response.success) {
           toast.success(response?.message || "Announcement update successfully!");
           if (refetch) refetch();
@@ -42,6 +62,16 @@ const UpdateAnnouncementModal = ({
         toast.error("Error: Announcement ID is missing!");
       }
     } catch (error: any) {
+      const backendErrors = error?.response?.data?.errors;
+      if (backendErrors && typeof backendErrors === "object") {
+        Object.entries(backendErrors).forEach(([field, messages]) => {
+          const message = Array.isArray(messages) ? messages[0] : String(messages);
+          setError(field as keyof IAnnouncement, {
+            type: "server",
+            message,
+          });
+        });
+      }
       toast.error(
         error?.message ||
         "An error occurred while updating the Announcement. Please try again!"
@@ -84,46 +114,6 @@ const UpdateAnnouncementModal = ({
                       />
                     </div>
 
-                    {/* <div className="col-span-12 md:col-span-6">
-                      <FormLabel label="Start Date" id="selectStartDate" />
-                      <div className="datepicker-style">
-                        <DatePicker
-                          id="selectStartDate"
-                          selected={selectStartDate}
-                          onChange={(date) => setSelectStartDate(date)}
-                          showYearDropdown
-                          showMonthDropdown
-                          useShortMonthInDropdown
-                          showPopperArrow={false}
-                          peekNextMonth
-                          dropdownMode="select"
-                          isClearable
-                          dateFormat="dd/MM/yyyy"
-                          placeholderText="Start date"
-                          className="w-full"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-span-12 md:col-span-6">
-                      <FormLabel label="End Date" id="endDate" />
-                      <div className="datepicker-style">
-                        <DatePicker
-                          id="endDate"
-                          selected={selectEndDate}
-                          onChange={(date) => setSelectEndDate(date)}
-                          showYearDropdown
-                          showMonthDropdown
-                          useShortMonthInDropdown
-                          showPopperArrow={false}
-                          peekNextMonth
-                          dropdownMode="select"
-                          isClearable
-                          dateFormat="dd/MM/yyyy"
-                          placeholderText="End Date"
-                          className="w-full"
-                        />
-                      </div>
-                    </div> */}
                     <div className="col-span-12">
                       <InputField
                         label="Content"
@@ -137,6 +127,45 @@ const UpdateAnnouncementModal = ({
                         error={errors.content}
                       />
                     </div>
+                    {canFeatureAnnouncements ? (
+                      <>
+                        <input type="hidden" {...register("is_featured")} />
+                        <div className="col-span-12 md:col-span-6">
+                          <div className="rounded-lg border border-borderLightest bg-card p-3 dark:border-white/10 dark:bg-card-dark">
+                            <FormControlLabel
+                              control={
+                                <Switch
+                                  checked={isFeatured}
+                                  onChange={(_e, checked) => {
+                                    setValue("is_featured", checked);
+                                    clearErrors("feature_order");
+                                    if (!checked) {
+                                      setValue("feature_order", null as any);
+                                    }
+                                  }}
+                                />
+                              }
+                              label="Feature on dashboard"
+                            />
+                          </div>
+                        </div>
+                        <div className="col-span-12 md:col-span-6">
+                          <InputField
+                            label="Feature order (lower appears first)"
+                            id="feature_order"
+                            type="number"
+                            required={false}
+                            defaultValue={editData?.feature_order ?? ""}
+                            register={register("feature_order", {
+                              valueAsNumber: true,
+                              min: 1,
+                            })}
+                            error={errors.feature_order as any}
+                            disabled={!isFeatured}
+                          />
+                        </div>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               </div>

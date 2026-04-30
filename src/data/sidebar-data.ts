@@ -24,13 +24,6 @@ const sidebarData: SidebarCategory[] = [
         link: "/my-profile",
         permissions: [PERMISSIONS.VIEW_USER_PROFILES],
       },
-      {
-        id: 3,
-        label: "Announcements",
-        icon: "icon-announcement",
-        link: "/announcement",
-        permissions: [PERMISSIONS.VIEW_ANNOUNCEMENTS],
-      },
     ],
   },
   {
@@ -88,7 +81,7 @@ const sidebarData: SidebarCategory[] = [
             label: "Per-user leave limits",
             link: "/admin-leave-limits",
             permissions: [PERMISSIONS.VIEW_LEAVE],
-            roles: [ROLE_NAMES.TENANT_ADMIN],
+            roles: [ROLE_NAMES.TENANT_ADMIN, ROLE_NAMES.SUPER_ADMIN, ROLE_NAMES.HR],
           },
         ],
       },
@@ -128,6 +121,7 @@ const sidebarData: SidebarCategory[] = [
         id: 11,
         label: "Organization",
         icon: "icon-hrm",
+        excludeRoles: [ROLE_NAMES.ADMIN],
         subItems: [
           {
             label: "Departments",
@@ -139,6 +133,11 @@ const sidebarData: SidebarCategory[] = [
             link: "/company/designations",
             permissions: [PERMISSIONS.VIEW_DESIGNATIONS],
           },
+          {
+            label: "Policies",
+            link: "/company/policies",
+            permissions: [PERMISSIONS.VIEW_POLICIES, PERMISSIONS.MANAGE_POLICIES],
+          },
         ],
       },
       {
@@ -147,11 +146,103 @@ const sidebarData: SidebarCategory[] = [
         icon: "icon-users",
         link: "/employees",
         permissions: [PERMISSIONS.VIEW_USERS],
+        excludeRoles: [ROLE_NAMES.ADMIN],
+      },
+      {
+        id: 14,
+        label: "Announcements",
+        icon: "icon-announcement",
+        link: "/announcement",
+        permissions: [PERMISSIONS.VIEW_ANNOUNCEMENTS],
       },
     ],
   },
   {
     id: 6,
+    category: "Assets & support",
+    items: [
+      {
+        id: 60,
+        label: "Assets",
+        icon: "icon-computer",
+        link: "/assets",
+        permissions: [PERMISSIONS.VIEW_ASSETS, PERMISSIONS.MANAGE_ASSETS],
+      },
+      {
+        id: 61,
+        label: "Issues",
+        icon: "icon-notes",
+        link: "/issues",
+        permissions: [
+          PERMISSIONS.VIEW_OWN_ISSUES,
+          PERMISSIONS.VIEW_ALL_ISSUES,
+          PERMISSIONS.VIEW_TEAM_ISSUES,
+          PERMISSIONS.MANAGE_ISSUES,
+        ],
+      },
+    ],
+  },
+  {
+    id: 7,
+    category: "SDE",
+    items: [
+      {
+        id: 70,
+        label: "All expenses",
+        icon: "icon-wallet",
+        link: "/sde/all-expenses",
+        permissions: [PERMISSIONS.SUBMIT_EXPENSES],
+        roles: [ROLE_NAMES.TENANT_ADMIN, ROLE_NAMES.FINANCE, ROLE_NAMES.FINANCE_HEAD, ROLE_NAMES.SUPER_ADMIN],
+      },
+      {
+        id: 71,
+        label: "My expenses",
+        icon: "icon-wallet",
+        link: "/sde/my-expenses",
+        permissions: [PERMISSIONS.SUBMIT_EXPENSES],
+        roles: [ROLE_NAMES.EMPLOYEE, ROLE_NAMES.LINE_MANAGER, ROLE_NAMES.HR, ROLE_NAMES.ADMIN],
+      },
+      {
+        id: 72,
+        label: "Finance review",
+        icon: "icon-files",
+        link: "/sde/review",
+        permissions: [PERMISSIONS.REVIEW_EXPENSES],
+      },
+      {
+        id: 73,
+        label: "Finance Head approval",
+        icon: "icon-checklist",
+        link: "/sde/approve",
+        permissions: [PERMISSIONS.APPROVE_EXPENSES],
+        roles: [ROLE_NAMES.FINANCE_HEAD],
+      },
+      {
+        id: 76,
+        label: "Tenant Admin approval",
+        icon: "icon-checklist",
+        link: "/sde/approve",
+        permissions: [PERMISSIONS.APPROVE_EXPENSES],
+        roles: [ROLE_NAMES.TENANT_ADMIN, ROLE_NAMES.SUPER_ADMIN],
+      },
+      {
+        id: 74,
+        label: "Payment updates",
+        icon: "icon-bank",
+        link: "/sde/payments",
+        permissions: [PERMISSIONS.MARK_EXPENSES_PAID],
+      },
+      {
+        id: 75,
+        label: "SDE categories",
+        icon: "icon-settings",
+        link: "/sde/categories",
+        permissions: [PERMISSIONS.MANAGE_SDE_CATEGORIES],
+      },
+    ],
+  },
+  {
+    id: 8,
     category: "Administration",
     items: [
       {

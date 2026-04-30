@@ -39,16 +39,39 @@ const UpdateEmployeeProfileModal = ({
   const { user: authUser } = useAuth();
   const canChangeDesignation = isEmployeeProfilePrivilegedEditor(authUser);
 
-  // Transform API data to SelectBox format
-  const departmentOptions = departments?.map(dept => ({
-    value: dept.id || dept.value,
-    label: dept.name || dept.label || dept.description
-  })) || [];
+  /** Build select options; merge profile relations so labels show when list APIs are forbidden (e.g. employee lacks view departments/designations). */
+  const mergeOption = (
+    rows: any[] | undefined,
+    mapRow: (row: any) => { value: string | number; label: string },
+    current: { id?: number | string; name?: string } | null | undefined
+  ) => {
+    const base = (rows ?? []).map(mapRow).filter((o) => o.label);
+    if (current && current.id != null && current.name) {
+      const exists = base.some((o) => String(o.value) === String(current.id));
+      if (!exists) {
+        return [...base, { value: current.id, label: String(current.name) }];
+      }
+    }
+    return base;
+  };
 
-  const designationOptions = designations?.map(desig => ({
-    value: desig.id || desig.value,
-    label: desig.name || desig.label || desig.description
-  })) || [];
+  const departmentOptions = mergeOption(
+    departments,
+    (dept) => ({
+      value: dept.id ?? dept.value,
+      label: String(dept.name ?? dept.label ?? dept.title ?? dept.description ?? ""),
+    }),
+    data?.department && typeof data.department === "object" ? data.department : null
+  );
+
+  const designationOptions = mergeOption(
+    designations,
+    (desig) => ({
+      value: desig.id ?? desig.value,
+      label: String(desig.name ?? desig.label ?? desig.title ?? desig.description ?? ""),
+    }),
+    data?.designation && typeof data.designation === "object" ? data.designation : null
+  );
 
   const { register, handleSubmit, control, reset, setError, clearErrors, getValues, formState: { errors, isSubmitting } } =
     useForm<IEmployeeProfileDetails>({
@@ -307,6 +330,7 @@ const UpdateEmployeeProfileModal = ({
                   register={register("employee_id")}
                   required={false}
                   error={errors.employee_id as any}
+                  disabled={!canChangeDesignation}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">
@@ -470,6 +494,7 @@ const UpdateEmployeeProfileModal = ({
                   control={control}
                   isRequired={false}
                   error={errors.department_id as any}
+                  disabled={!canChangeDesignation}
                 />
               </div>
               <div className="col-span-12 md:col-span-6">

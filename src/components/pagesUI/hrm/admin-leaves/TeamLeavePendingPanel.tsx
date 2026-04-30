@@ -238,7 +238,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                         {daysLabel(row)}
                       </td>
                       <td className="py-2.5 pr-2 align-middle">
-                        {canApproveLeave || canRejectLeave ? (
+                        {!self && (canApproveLeave || canRejectLeave) ? (
                           <Select
                             value={row?.status ?? "pending"}
                             onChange={(e) => {
@@ -268,8 +268,12 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                             <MenuItem value="rejected">Rejected</MenuItem>
                           </Select>
                         ) : (
-                          <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-                            Pending
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium text-white ${stausClass}`}
+                          >
+                            {String(row?.status ?? "pending")
+                              .charAt(0)
+                              .toUpperCase() + String(row?.status ?? "pending").slice(1).toLowerCase()}
                           </span>
                         )}
                       </td>

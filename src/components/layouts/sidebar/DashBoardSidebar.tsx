@@ -10,7 +10,7 @@ import useGlobalContext from '@/hooks/use-context';
 import sidebarData from '@/data/sidebar-data';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { hasAccess } from '@/lib/accessControl';
+import { hasAccess, hasRole } from '@/lib/accessControl';
 
 const DashBoardSidebar = () => {
   const { user } = useAuth();
@@ -19,6 +19,7 @@ const DashBoardSidebar = () => {
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
   const [linkIdThree, setlinkIdThree] = useState<number | null>(null);
   const [linkIdFour, setlinkIdFour] = useState<number | null>(null);
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
   const pathName = usePathname();
 
   // Filter sidebar data based on permissions
@@ -32,10 +33,18 @@ const DashBoardSidebar = () => {
 
     // Helper to check if item is visible using central access rules.
     const isVisible = (item: any) => {
-      return hasAccess(user, {
+      const canAccess = hasAccess(user, {
         anyPermissions: item.permissions,
         anyRoles: item.roles,
       });
+      if (!canAccess) return false;
+
+      if (Array.isArray(item.excludeRoles) && item.excludeRoles.length > 0) {
+        const hasExcludedRole = item.excludeRoles.some((role: string) => hasRole(user, role));
+        if (hasExcludedRole) return false;
+      }
+
+      return true;
     };
 
     // Deep filter function
@@ -169,21 +178,36 @@ const DashBoardSidebar = () => {
     findLayerIds();
   }, [pathName, filteredSidebarData]); // Re-run the effect whenever pathName changes
 
+  useEffect(() => {
+    setOpenCategories((prev) => {
+      if (Object.keys(prev).length > 0) return prev;
+      const initialState: Record<string, boolean> = {};
+      filteredSidebarData.forEach((_, categoryIndex) => {
+        initialState[`category-${categoryIndex}`] = true;
+      });
+      return initialState;
+    });
+  }, [filteredSidebarData]);
+
+  const toggleCategory = (categoryKey: string) => {
+    setOpenCategories((prev) => ({ ...prev, [categoryKey]: !prev[categoryKey] }));
+  };
+
   return (
     <>
       <div
         className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
-        <div className="main-sidebar-header overflow-hidden !bg-transparent">
-          <Link href="/" className="header-logo">
+        <div className="main-sidebar-header overflow-hidden bg-white dark:bg-card-dark">
+          <Link href="/" className="header-logo flex h-full w-full items-center">
             <Image
-              className="main-logo max-w-full h-auto"
+              className="main-logo h-auto max-h-10 w-auto object-contain"
               src={sidebarMainLogo}
               priority
               alt="logo"
             />
             <Image
-              className="dark-logo max-w-full h-auto"
+              className="dark-logo h-auto max-h-10 w-auto object-contain"
               src={sidebarDarkLogo}
               priority
               alt="logo"
@@ -197,139 +221,160 @@ const DashBoardSidebar = () => {
               {filteredSidebarData.map((category, categoryIndex) => (
                 <React.Fragment key={`category-${categoryIndex}`}>
                   <li className="sidebar__menu-category">
-                    <span className="category-name">{category.category}</span>
-                  </li>
-                  {category.items.map((item) => (
-                    <li
-                      key={`category-${categoryIndex}-item-${item.id}`}
-                      className={
-                        item.subItems?.length
-                          ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
-                          : ''
-                      }
+                    <button
+                      type="button"
+                      onClick={() => toggleCategory(`category-${categoryIndex}`)}
+                      className="flex w-full items-center justify-between !text-inherit"
+                      aria-expanded={openCategories[`category-${categoryIndex}`] ?? true}
                     >
-                      <Link
-                        // onClick={() => handleClick(item.id)}
-                        onClick={(e) => {
-                          if (!item.link || item.link === '#') {
-                            e.preventDefault(); // Prevent navigation when the link is "#"
-                          }
-                          handleClick(item.id); // Handle the menu toggle
-                        }}
-                        href={item.link || '#'}
-                        className={`sidebar__menu-item ${linkId === item.id ? 'active' : ''
-                          }`}
-                      >
-                        {item.icon && (
-                          <div className="side-menu__icon">
-                            <i className={item.icon}></i>
-                          </div>
-                        )}
-                        <span className="sidebar__menu-label">
-                          {item.label}
-                        </span>
-                        {item.subItems && (
-                          <i className="fa-regular fa-angle-down side-menu__angle"></i>
-                        )}
-                      </Link>
-
-                      {item.subItems && (
-                        <ul
+                      <span className="category-name">{category.category}</span>
+                      <i
+                        className={`fa-regular fa-angle-down text-[10px] transition-transform duration-300 ${
+                          openCategories[`category-${categoryIndex}`] ?? true ? "rotate-180" : ""
+                        }`}
+                      ></i>
+                    </button>
+                  </li>
+                  <li
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                      openCategories[`category-${categoryIndex}`] ?? true
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <ul className="overflow-hidden">
+                      {category.items.map((item) => (
+                        <li
+                          key={`category-${categoryIndex}-item-${item.id}`}
                           className={
-                            linkId === item.id
-                              ? `sidebar-menu child1 active submenu-visible`
-                              : `sidebar-menu child1`
+                            item.subItems?.length
+                              ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
+                              : ''
                           }
-                          style={{
-                            display: linkId === item.id ? 'block' : 'none',
-                          }}
                         >
-                          {item.subItems.map((subOne: any, index: number) => (
-                            <li
-                              key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
-                              className={`slide has-sub ${linkIdTwo === index ? 'open' : ''
-                                }`}
+                          <Link
+                            onClick={(e) => {
+                              if (!item.link || item.link === '#') {
+                                e.preventDefault(); // Prevent navigation when the link is "#"
+                              }
+                              handleClick(item.id); // Handle the menu toggle
+                            }}
+                            href={item.link || '#'}
+                            className={`sidebar__menu-item ${linkId === item.id ? 'active' : ''
+                              }`}
+                          >
+                            {item.icon && (
+                              <div className="side-menu__icon">
+                                <i className={item.icon}></i>
+                              </div>
+                            )}
+                            <span className="sidebar__menu-label">
+                              {item.label}
+                            </span>
+                            {item.subItems && (
+                              <i className="fa-regular fa-angle-down side-menu__angle"></i>
+                            )}
+                          </Link>
+
+                          {item.subItems && (
+                            <ul
+                              className={
+                                linkId === item.id
+                                  ? `sidebar-menu child1 active submenu-visible`
+                                  : `sidebar-menu child1`
+                              }
+                              style={{
+                                display: linkId === item.id ? 'block' : 'none',
+                              }}
                             >
-                              <Link
-                                onClick={() => handleClickTwo(index)}
-                                href={subOne.link || '/'}
-                                className={`sidebar__menu-item ${linkIdTwo === index ? 'active' : ''
-                                  }`}
-                              >
-                                {subOne.label}
-                                {subOne.subItems && (
-                                  <i className="fa-regular fa-angle-down side-menu__angle"></i>
-                                )}
-                              </Link>
-                              {subOne.subItems && (
-                                <ul
-                                  className="sidebar-menu child2"
-                                  style={{
-                                    display:
-                                      linkIdTwo === index ? 'block' : 'none',
-                                  }}
+                              {item.subItems.map((subOne: any, index: number) => (
+                                <li
+                                  key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
+                                  className={`slide has-sub ${linkIdTwo === index ? 'open' : ''
+                                    }`}
                                 >
-                                  {subOne.subItems.map((subTwo: any, subIndex: number) => (
-                                    <li
-                                      key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
-                                      className={`slide has-sub ${linkIdThree === subIndex ? 'open' : ''
-                                        }`}
+                                  <Link
+                                    onClick={() => handleClickTwo(index)}
+                                    href={subOne.link || '/'}
+                                    className={`sidebar__menu-item ${linkIdTwo === index ? 'active' : ''
+                                      }`}
+                                  >
+                                    {subOne.label}
+                                    {subOne.subItems && (
+                                      <i className="fa-regular fa-angle-down side-menu__angle"></i>
+                                    )}
+                                  </Link>
+                                  {subOne.subItems && (
+                                    <ul
+                                      className="sidebar-menu child2"
+                                      style={{
+                                        display:
+                                          linkIdTwo === index ? 'block' : 'none',
+                                      }}
                                     >
-                                      <Link
-                                        onClick={() =>
-                                          handleClickThree(subIndex)
-                                        }
-                                        href={subTwo.link || '#'}
-                                        className={`sidebar__menu-item ${linkIdThree === subIndex
-                                          ? 'active'
-                                          : ''
-                                          }`}
-                                      >
-                                        {subTwo.label}
-                                        {subTwo.subItems && (
-                                          <i className="fa-regular fa-angle-down side-menu__angle"></i>
-                                        )}
-                                      </Link>
-                                      {subTwo.subItems && (
-                                        <ul
-                                          className="sidebar-menu child3"
-                                          style={{
-                                            display:
-                                              linkIdThree === subIndex
-                                                ? 'block'
-                                                : 'none',
-                                          }}
+                                      {subOne.subItems.map((subTwo: any, subIndex: number) => (
+                                        <li
+                                          key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
+                                          className={`slide has-sub ${linkIdThree === subIndex ? 'open' : ''
+                                            }`}
                                         >
-                                          {subTwo.subItems.map(
-                                            (subThree: any, subThreeIndex: number) => (
-                                              <li
-                                                key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}-sub3-${subThreeIndex}`}
-                                                className={`slide ${subThree.subItems
-                                                  ? 'has-sub'
-                                                  : ''
-                                                  }`}
-                                              >
-                                                <Link
-                                                  href={subThree.link || '#'}
-                                                  className="sidebar__menu-item"
-                                                >
-                                                  {subThree.label}
-                                                </Link>
-                                              </li>
-                                            )
+                                          <Link
+                                            onClick={() =>
+                                              handleClickThree(subIndex)
+                                            }
+                                            href={subTwo.link || '#'}
+                                            className={`sidebar__menu-item ${linkIdThree === subIndex
+                                              ? 'active'
+                                              : ''
+                                              }`}
+                                          >
+                                            {subTwo.label}
+                                            {subTwo.subItems && (
+                                              <i className="fa-regular fa-angle-down side-menu__angle"></i>
+                                            )}
+                                          </Link>
+                                          {subTwo.subItems && (
+                                            <ul
+                                              className="sidebar-menu child3"
+                                              style={{
+                                                display:
+                                                  linkIdThree === subIndex
+                                                    ? 'block'
+                                                    : 'none',
+                                              }}
+                                            >
+                                              {subTwo.subItems.map(
+                                                (subThree: any, subThreeIndex: number) => (
+                                                  <li
+                                                    key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}-sub3-${subThreeIndex}`}
+                                                    className={`slide ${subThree.subItems
+                                                      ? 'has-sub'
+                                                      : ''
+                                                      }`}
+                                                  >
+                                                    <Link
+                                                      href={subThree.link || '#'}
+                                                      className="sidebar__menu-item"
+                                                    >
+                                                      {subThree.label}
+                                                    </Link>
+                                                  </li>
+                                                )
+                                              )}
+                                            </ul>
                                           )}
-                                        </ul>
-                                      )}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </li>
-                  ))}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
                 </React.Fragment>
               ))}
             </ul>

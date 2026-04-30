@@ -84,8 +84,8 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
   const phoneRaw = data?.phone && typeof data.phone !== "object" ? String(data.phone) : "";
   const employeeIdDisplay =
     data?.employee_id && typeof data.employee_id === "object"
-      ? data.employee_id.id || data.employee_id.name || "Not available"
-      : data?.employee_id ?? "Not available";
+      ? data.employee_id.employee_id || "Not available"
+      : data?.employee_id || "Not available";
 
   const designationDisplay =
     data?.designation && typeof data.designation === "object"

@@ -20,12 +20,38 @@ const SignInCoverForm = () => {
         formState: { errors },
     } = useForm<ISignInForm>();
 
+    const resolvePostLoginRoute = (): string => {
+        try {
+            const raw = localStorage.getItem("user");
+            if (!raw) return "/";
+            const parsed = JSON.parse(raw) as { roles?: Array<{ name?: string }>; role?: string };
+            const roleNames = new Set(
+                [
+                    ...(parsed.roles?.map((r) => (r.name || "").toLowerCase()) || []),
+                    (parsed.role || "").toLowerCase(),
+                ].filter(Boolean)
+            );
+
+            if (roleNames.has("finance") || roleNames.has("finance head")) {
+                return "/sde/all-expenses";
+            }
+
+            if (roleNames.has("admin")) {
+                return "/issues";
+            }
+
+            return "/";
+        } catch {
+            return "/";
+        }
+    };
+
     const onSubmit = async (data: ISignInForm) => {
         try {
             const success = await login(data.name, data.password);
             if (success) {
                 toast.success("Sign In successfully");
-                router.push('/');
+                router.push(resolvePostLoginRoute());
             } else {
                 toast.error("Invalid credentials");
             }

@@ -15,18 +15,36 @@ export const PERMISSIONS = {
   MANAGE_LEAVE_CATEGORIES: "manage leave categories",
   VIEW_HOLIDAYS: "view holidays",
   VIEW_ANNOUNCEMENTS: "view announcements",
+  FEATURE_ANNOUNCEMENTS: "feature announcements",
   VIEW_DEPARTMENTS: "view departments",
   VIEW_DESIGNATIONS: "view designations",
   VIEW_SETTINGS: "view settings",
   MANAGE_SETTINGS: "manage settings",
+  VIEW_ASSETS: "view assets",
+  MANAGE_ASSETS: "manage assets",
+  VIEW_OWN_ISSUES: "view own issues",
+  VIEW_ALL_ISSUES: "view all issues",
+  VIEW_TEAM_ISSUES: "view team issues",
+  MANAGE_ISSUES: "manage issues",
+  VIEW_POLICIES: "view policies",
+  MANAGE_POLICIES: "manage policies",
+  SUBMIT_EXPENSES: "submit expenses",
+  REVIEW_EXPENSES: "review expenses",
+  APPROVE_EXPENSES: "approve expenses",
+  MANAGE_SDE_CATEGORIES: "manage sde categories",
+  MARK_EXPENSES_PAID: "mark expenses paid",
 } as const;
 
 export const ROLE_NAMES = {
   TENANT_ADMIN: "Tenant Admin",
+  ADMIN: "Admin",
   SUPER_ADMIN: "Super Admin",
   HR: "HR",
   EMPLOYEE: "Employee",
   LINE_MANAGER: "Line Manager",
+  FINANCE: "Finance",
+  FINANCE_HEAD: "Finance Head",
+  DIRECTOR: "Director",
 } as const;
 
 type Requirement = {
@@ -115,6 +133,25 @@ const routeRules: RouteRule[] = [
   },
   { pattern: /^\/company\/departments$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DEPARTMENTS] } },
   { pattern: /^\/company\/designations$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_DESIGNATIONS] } },
+  { pattern: /^\/company\/policies$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_POLICIES, PERMISSIONS.MANAGE_POLICIES] } },
+  { pattern: /^\/assets$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_ASSETS, PERMISSIONS.MANAGE_ASSETS] } },
+  {
+    pattern: /^\/issues(\/.*)?$/,
+    requirement: {
+      anyPermissions: [
+        PERMISSIONS.VIEW_OWN_ISSUES,
+        PERMISSIONS.VIEW_ALL_ISSUES,
+        PERMISSIONS.VIEW_TEAM_ISSUES,
+        PERMISSIONS.MANAGE_ISSUES,
+      ],
+    },
+  },
+  { pattern: /^\/sde\/my-expenses$/, requirement: { anyPermissions: [PERMISSIONS.SUBMIT_EXPENSES] } },
+  { pattern: /^\/sde\/all-expenses$/, requirement: { anyPermissions: [PERMISSIONS.SUBMIT_EXPENSES] } },
+  { pattern: /^\/sde\/review$/, requirement: { anyPermissions: [PERMISSIONS.REVIEW_EXPENSES] } },
+  { pattern: /^\/sde\/approve$/, requirement: { anyPermissions: [PERMISSIONS.APPROVE_EXPENSES] } },
+  { pattern: /^\/sde\/payments$/, requirement: { anyPermissions: [PERMISSIONS.MARK_EXPENSES_PAID] } },
+  { pattern: /^\/sde\/categories$/, requirement: { anyPermissions: [PERMISSIONS.MANAGE_SDE_CATEGORIES] } },
   {
     pattern: /^\/administration\/roles-permissions$/,
     requirement: { anyPermissions: [PERMISSIONS.VIEW_ROLES, PERMISSIONS.VIEW_PERMISSIONS, PERMISSIONS.MANAGE_PERMISSIONS] },
