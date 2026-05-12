@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getImageUrl } from "@/lib/utils/imageUrl";
-import { addDaysToYmd, minYmd, upcomingLeavesInRange } from "@/lib/teamLeavesDashboard";
+import { addDaysToYmd, minYmd, upcomingLeavesInRange, leaveStartYmdDhaka } from "@/lib/teamLeavesDashboard";
 import { APP_TIMEZONE, parseBackendDate, todayYmdDhaka } from "@/lib/utils/calendarDate";
 import TeamLeaveSelect from "./TeamLeaveSelect";
 
@@ -44,6 +44,8 @@ export type TeamLeaveUpcomingTableProps = {
   rangeEndYmd: string;
   /** When `self`, hide the employee column (My Leaves). */
   viewMode?: "team" | "self";
+  /** Super Admin / Tenant Admin: sort upcoming rows by leave start date (soonest first). */
+  adminLeaveJourneyUX?: boolean;
 };
 
 const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
@@ -51,6 +53,7 @@ const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
   rangeStartYmd,
   rangeEndYmd,
   viewMode = "team",
+  adminLeaveJourneyUX = false,
 }) => {
   const self = viewMode === "self";
   const [view, setView] = useState<"week" | "month">("week");
@@ -60,16 +63,25 @@ const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
     const today = todayYmdDhaka();
     const horizonCap = addDaysToYmd(today, view === "week" ? 7 : 30);
     const winEnd = minYmd(rangeEndYmd, horizonCap);
-    return upcomingLeavesInRange(tableData || [], 8, rangeStartYmd, winEnd, !self);
-  }, [tableData, rangeStartYmd, rangeEndYmd, view, self]);
+    let list = upcomingLeavesInRange(tableData || [], 8, rangeStartYmd, winEnd, !self);
+    if (adminLeaveJourneyUX && list.length > 0) {
+      list = [...list].sort((a, b) => {
+        const sa = leaveStartYmdDhaka(a) ?? "";
+        const sb = leaveStartYmdDhaka(b) ?? "";
+        return sa.localeCompare(sb);
+      });
+    }
+    return list;
+  }, [tableData, rangeStartYmd, rangeEndYmd, view, self, adminLeaveJourneyUX]);
 
   return (
-    <div className="card__wrapper flex h-full min-h-[320px] flex-col rounded-xl border border-borderLightest dark:border-borderLightest-dark">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-4">
-        <h5 className="card__heading-title mb-0 text-heading dark:text-slate-100">
+    <div className="card__wrapper flex h-full min-h-[280px] flex-col rounded-xl border border-borderLightest p-3 sm:min-h-[320px] sm:p-4 dark:border-borderLightest-dark">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <h5 className="card__heading-title mb-0 shrink-0 text-heading dark:text-slate-100">
           {self ? "Your upcoming leave" : "Upcoming leaves"}
         </h5>
         <TeamLeaveSelect
+          className="w-full sm:w-auto sm:min-w-[12rem]"
           id="team-leave-upcoming-view"
           label="View"
           value={view}

@@ -136,11 +136,12 @@ const TeamLeaveTrendChart: React.FC<TeamLeaveTrendChartProps> = ({
   const chartHeight = Math.min(420, 240 + Math.ceil(series.length / 3) * 28);
 
   return (
-    <div className="card__wrapper flex h-full min-h-[320px] flex-col rounded-xl border border-borderLightest dark:border-borderLightest-dark">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-4">
-        <h5 className="card__heading-title mb-0 text-heading dark:text-slate-100">Leave trend</h5>
-        <div className="flex flex-col items-end gap-1">
+    <div className="card__wrapper flex h-full min-h-[280px] flex-col rounded-xl border border-borderLightest p-3 sm:min-h-[320px] sm:p-4 dark:border-borderLightest-dark">
+      <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <h5 className="card__heading-title mb-0 shrink-0 text-heading dark:text-slate-100">Leave trend</h5>
+        <div className="flex min-w-0 w-full flex-col gap-2 sm:w-auto sm:max-w-[min(100%,22rem)] sm:items-end">
           <TeamLeaveSelect
+            className="w-full sm:w-auto sm:min-w-[12rem]"
             id="team-leave-trend-period"
             label="Period"
             value={view}
@@ -150,7 +151,7 @@ const TeamLeaveTrendChart: React.FC<TeamLeaveTrendChartProps> = ({
               { value: "month", label: "14-day view (14 bars)" },
             ]}
           />
-          <span className="max-w-[min(100%,20rem)] text-right text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] leading-snug text-slate-500 dark:text-slate-400 sm:text-right">
             The full selected range is divided into equal time buckets. Each stack sums approved leave by start date and total days (short ranges: one bar per day).
           </span>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Select, { type SingleValue, type StylesConfig } from "react-select";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 
@@ -33,10 +34,50 @@ const initialForm: AssetPayload = {
   status: "Active",
 };
 
+const ASSET_TYPE_OPTIONS = [
+  { value: "IT", label: "IT" },
+  { value: "Office", label: "Office" },
+  { value: "Other", label: "Other" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "Active", label: "Active" },
+  { value: "Under Maintenance", label: "Under Maintenance" },
+  { value: "Broken", label: "Broken" },
+];
+
+const modalSelectStyles: StylesConfig<{ value: string; label: string }, false> = {
+  control: (base, state) => ({
+    ...base,
+    minHeight: 42,
+    borderColor: state.isFocused ? "#86b7fe" : "#dee2e6",
+    boxShadow: state.isFocused ? "0 0 0 0.25rem rgba(13, 110, 253, 0.25)" : "none",
+    "&:hover": { borderColor: state.isFocused ? "#86b7fe" : "#dee2e6" },
+  }),
+  singleValue: (base) => ({ ...base, color: "#000" }),
+  input: (base) => ({ ...base, color: "#000" }),
+  placeholder: (base) => ({ ...base, color: "rgba(0,0,0,0.55)" }),
+  menu: (base) => ({ ...base, zIndex: 1100 }),
+  menuPortal: (base) => ({ ...base, zIndex: 1100 }),
+  option: (base, state) => ({
+    ...base,
+    color: state.isSelected ? "#fff" : "#000",
+    backgroundColor: state.isSelected ? "#0d6efd" : state.isFocused ? "#e9ecef" : "white",
+  }),
+};
+
 const AssetFormModal = ({ open, onClose, onSaved, editAsset }: Props) => {
   const [form, setForm] = useState<AssetPayload>(initialForm);
   const [submitting, setSubmitting] = useState(false);
   const [userOptions, setUserOptions] = useState<Array<{ id: number; name: string }>>([]);
+
+  const assignOptions = useMemo(
+    () => [
+      { value: "", label: "Unassigned" },
+      ...userOptions.map((u) => ({ value: String(u.id), label: u.name })),
+    ],
+    [userOptions]
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -147,20 +188,26 @@ const AssetFormModal = ({ open, onClose, onSaved, editAsset }: Props) => {
           <div className="col-span-12 md:col-span-3">
             <div className="form__input-title"><label className="!text-black opacity-100" htmlFor="asset-type">Type</label></div>
             <div className="form__input">
-              <select
-                id="asset-type"
-                className="form-control !text-black !opacity-100"
-                value={form.asset_type}
-                onChange={(e) =>
+              <Select
+                inputId="asset-type"
+                instanceId="asset-type"
+                classNamePrefix="asset-rs"
+                isSearchable={false}
+                menuPlacement="auto"
+                menuPosition="fixed"
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                styles={modalSelectStyles}
+                options={ASSET_TYPE_OPTIONS}
+                value={ASSET_TYPE_OPTIONS.find((o) => o.value === form.asset_type) ?? ASSET_TYPE_OPTIONS[2]}
+                onChange={(opt: SingleValue<(typeof ASSET_TYPE_OPTIONS)[number]>) => {
+                  if (!opt) return;
                   setForm((prev) => ({
                     ...prev,
-                    asset_type: e.target.value,
-                    other_asset_type: e.target.value === "Other" ? prev.other_asset_type : "",
-                  }))
-                }
-              >
-                <option>IT</option><option>Office</option><option>Other</option>
-              </select>
+                    asset_type: opt.value,
+                    other_asset_type: opt.value === "Other" ? prev.other_asset_type : "",
+                  }));
+                }}
+              />
             </div>
           </div>
           {form.asset_type === "Other" ? (
@@ -205,32 +252,43 @@ const AssetFormModal = ({ open, onClose, onSaved, editAsset }: Props) => {
           <div className="col-span-12 md:col-span-6">
             <div className="form__input-title"><label className="!text-black opacity-100" htmlFor="asset-assigned-to">Assign to</label></div>
             <div className="form__input">
-              <select
-                id="asset-assigned-to"
-                className="form-control !text-black !opacity-100"
-                value={form.assigned_to}
-                onChange={(e) => setForm({ ...form, assigned_to: e.target.value })}
-              >
-                <option value="">Unassigned</option>
-                {userOptions.map((user) => (
-                  <option key={user.id} value={String(user.id)}>
-                    {user.name}
-                  </option>
-                ))}
-              </select>
+              <Select
+                inputId="asset-assigned-to"
+                instanceId="asset-assigned-to"
+                classNamePrefix="asset-rs"
+                isSearchable
+                menuPlacement="top"
+                menuPosition="fixed"
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                styles={modalSelectStyles}
+                options={assignOptions}
+                value={assignOptions.find((o) => o.value === form.assigned_to) ?? assignOptions[0]}
+                onChange={(opt: SingleValue<(typeof assignOptions)[number]>) => {
+                  if (!opt) return;
+                  setForm({ ...form, assigned_to: opt.value });
+                }}
+              />
             </div>
           </div>
           <div className="col-span-12 md:col-span-6">
             <div className="form__input-title"><label className="!text-black opacity-100" htmlFor="asset-status">Status</label></div>
             <div className="form__input">
-              <select
-                id="asset-status"
-                className="form-control !text-black !opacity-100"
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-              >
-                <option>Active</option><option>Under Maintenance</option><option>Broken</option>
-              </select>
+              <Select
+                inputId="asset-status"
+                instanceId="asset-status"
+                classNamePrefix="asset-rs"
+                isSearchable={false}
+                menuPlacement="top"
+                menuPosition="fixed"
+                menuPortalTarget={typeof document !== "undefined" ? document.body : null}
+                styles={modalSelectStyles}
+                options={STATUS_OPTIONS}
+                value={STATUS_OPTIONS.find((o) => o.value === form.status) ?? STATUS_OPTIONS[0]}
+                onChange={(opt: SingleValue<(typeof STATUS_OPTIONS)[number]>) => {
+                  if (!opt) return;
+                  setForm({ ...form, status: opt.value });
+                }}
+              />
             </div>
           </div>
           <div className="col-span-12 flex justify-end gap-2 border-t border-gray-100 pt-3">

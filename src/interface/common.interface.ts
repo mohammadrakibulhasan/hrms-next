@@ -100,6 +100,7 @@ export interface statePropsType {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   refetch?: () => void;
   editId?: number | null;
+  onEventCreated?: () => void;
 }
 // Define an interface for the announcement
 export interface announcementStatePropsType {
@@ -107,6 +108,12 @@ export interface announcementStatePropsType {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   editData: IAnnouncement;
   refetch?: () => void;
+  /** Rows used to compute free slots 1–3 (same tenant announcement list). */
+  announcementsForFeatures?: {
+    id?: number | string;
+    is_featured?: boolean;
+    feature_order?: number | null;
+  }[];
 }
 
 // Define an interface for the employee modal state props
@@ -235,6 +242,11 @@ export interface announcementStatePropsType {
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   editData: IAnnouncement;
+  announcementsForFeatures?: {
+    id?: number | string;
+    is_featured?: boolean;
+    feature_order?: number | null;
+  }[];
 }
 
 // Define an interface for the Activity update modal state props

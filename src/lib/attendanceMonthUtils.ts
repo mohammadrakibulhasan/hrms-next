@@ -14,6 +14,44 @@ export function weekdayShortForDay(year: number, month: number, day: number): st
   return d.toLocaleDateString(undefined, { weekday: "short" });
 }
 
+/**
+ * Friday & Saturday in local calendar (typical weekend for BD tenants).
+ * `Date#getDay()`: 0 Sun … 5 Fri, 6 Sat.
+ */
+export function isWeekendDay(year: number, month: number, day: number): boolean {
+  const d = new Date(year, month - 1, day);
+  const dow = d.getDay();
+  return dow === 5 || dow === 6;
+}
+
+/** Background for team attendance day columns (weekend tint vs optional date-range highlight). */
+export function attendanceDayColumnBackground(opts: {
+  isDark: boolean;
+  isWeekend: boolean;
+  inHighlightRange: boolean;
+  base: string;
+  variant: "header" | "body";
+}): string {
+  const { isDark, isWeekend, inHighlightRange, base, variant } = opts;
+  const hi =
+    variant === "header"
+      ? { dark: "rgba(14, 165, 233, 0.18)", light: "rgba(14, 165, 233, 0.14)" }
+      : { dark: "rgba(14, 165, 233, 0.1)", light: "rgba(14, 165, 233, 0.12)" };
+  const hiWk =
+    variant === "header"
+      ? { dark: "rgba(129, 140, 248, 0.24)", light: "rgba(165, 180, 252, 0.32)" }
+      : { dark: "rgba(124, 58, 237, 0.16)", light: "rgba(167, 139, 250, 0.22)" };
+  const wk =
+    variant === "header"
+      ? { dark: "rgba(139, 92, 246, 0.14)", light: "rgba(139, 92, 246, 0.09)" }
+      : { dark: "rgba(139, 92, 246, 0.11)", light: "rgba(139, 92, 246, 0.075)" };
+
+  if (inHighlightRange && isWeekend) return isDark ? hiWk.dark : hiWk.light;
+  if (inHighlightRange) return isDark ? hi.dark : hi.light;
+  if (isWeekend) return isDark ? wk.dark : wk.light;
+  return base;
+}
+
 export function clampDayToMonth(day: number, year: number, month: number): number {
   const max = getDaysInMonth(year, month);
   return Math.min(Math.max(1, Math.floor(day)), max);

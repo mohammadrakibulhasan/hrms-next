@@ -8,6 +8,8 @@ interface statePropsType {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   handleDeleteFunc: (id: any) => void;
   deleteId: number | string;
+  /** Optional context shown under the title (e.g. record name). */
+  detail?: string;
 }
 
 const DeleteModal = ({
@@ -15,6 +17,7 @@ const DeleteModal = ({
   setOpen,
   handleDeleteFunc,
   deleteId,
+  detail,
 }: statePropsType) => {
   const handleToggle = () => setOpen(!open);
 
@@ -45,7 +48,12 @@ const DeleteModal = ({
             <ModalWarningSvg />
           </div>
           <h2 className="text-lg font-semibold text-gray-800">Are you sure?</h2>
-          <p className="text-sm text-gray-600">
+          {detail ? (
+            <p className="text-sm font-medium text-gray-800 mt-1 break-words max-w-full px-1">
+              {detail}
+            </p>
+          ) : null}
+          <p className="text-sm text-gray-600 mt-1">
             You {`won't`} be able to revert this!
           </p>
         </div>

@@ -24,7 +24,7 @@ export function attendanceLabelToBadge(status: string | undefined | null): Atten
     case "Day Off":
       return { code: "H", className: `bg-sky-500 ${W}` };
     case "Weekend":
-      return { code: "WO", className: `bg-violet-600 ${W} text-[0.65rem]` };
+      return { code: "WO", className: `bg-amber-800 ${W} text-[0.65rem]` };
     case "Half Day":
       return { code: "HD", className: `bg-blue-800 ${W} text-[0.65rem]` };
     case "WFH":

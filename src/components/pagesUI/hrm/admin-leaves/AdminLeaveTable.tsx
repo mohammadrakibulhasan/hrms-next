@@ -40,6 +40,24 @@ interface AdminLeaveTableProps {
   exportFileBasename?: string;
   pdfTitle?: string;
   excelSheetName?: string;
+  /** Super Admin / Tenant Admin: default table sort by leave start date (newest first). */
+  adminLeaveJourneyUX?: boolean;
+  /** Renders in the table toolbar between Search and Export (e.g. date range filters). */
+  toolbarBeforeExport?: React.ReactNode;
+}
+
+function toStartDateSortKey(raw: unknown): string {
+  if (raw == null || raw === "") return "";
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s);
+  if (!Number.isNaN(d.getTime())) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  return s.toLowerCase();
 }
 
 /** Short preview for table cells; full text in `title` tooltip. */
@@ -56,6 +74,8 @@ const AdminLeaveTable = ({
   exportFileBasename = "leave_data",
   pdfTitle = "Admin Leave Report",
   excelSheetName = "Leaves",
+  adminLeaveJourneyUX = false,
+  toolbarBeforeExport,
 }: AdminLeaveTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState<IAdminLeave | any | null>(null);
@@ -74,6 +94,7 @@ const AdminLeaveTable = ({
       designation: item.employee?.designation?.name || item.designation || "N/A",
       leaveType: item.leave_category?.name || item.leaveType || "N/A",
       leaveDuration: formatLeaveDurationDhaka(item.start_date, item.end_date),
+      start_date_sort: toStartDateSortKey(item.start_date),
       avatar_url: item.employee?.avatar_url || item.avatar_url,
       adminImg: item.employee?.avatar_url || item.adminImg || "/assets/images/avatar/avatar.png",
       status: item.status
@@ -94,7 +115,11 @@ const AdminLeaveTable = ({
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<IAdminLeave | any>(memoizedData, 10);
+  } = useMaterialTableHook<IAdminLeave | any>(
+    memoizedData,
+    100,
+    adminLeaveJourneyUX ? { orderBy: "start_date_sort", order: "desc" } : null,
+  );
 
   const handleStatusChange = async (id: number, newStatus: string) => {
     try {
@@ -176,15 +201,16 @@ const AdminLeaveTable = ({
 
   return (
     <>
-      <div className="col-span-12">
-        <div className="card__wrapper">
-          <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <div className="mb-4 w-full min-w-0">
+      <div className="col-span-12 min-w-0">
+        <div className="card__wrapper min-w-0 overflow-hidden">
+          <div className="manaz-common-mat-list w-full min-w-0 table__wrapper table-responsive mat-list-without-checkbox px-2 sm:px-3">
+            <div className="mb-4 w-full min-w-0 pt-1">
               <TableControls
                 rowsPerPage={rowsPerPage}
                 searchQuery={searchQuery}
                 handleChangeRowsPerPage={handleChangeRowsPerPage}
                 handleSearchChange={handleSearchChange}
+                beforeExport={toolbarBeforeExport}
                 endAdornment={
                   <TableExportButtons
                     onExportCSV={handleExportCSV}
@@ -193,32 +219,42 @@ const AdminLeaveTable = ({
                 }
               />
             </div>
-            <Box sx={{ width: "100%" }} className="table-responsive">
-              <Paper sx={{ width: "100%", mb: 2 }}>
-                <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+            <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }} className="table-responsive overflow-x-auto overscroll-x-contain">
+              <Paper sx={{ width: "100%", minWidth: 0, mb: 2 }}>
+                <TableContainer className="table mb-[20px] hover multiple_tables w-full min-w-0">
                   <Table
                     aria-labelledby="tableTitle"
                     className="admin-leave-table w-full"
-                    sx={{ tableLayout: "fixed", width: "100%" }}
+                    size="small"
+                    sx={{
+                      tableLayout: "auto",
+                      width: "100%",
+                      minWidth: { xs: 720, sm: 880 },
+                    }}
                   >
                     <TableHead>
                       <TableRow className="table__title">
-                        {adminLeaveHeadCells.map((headCell) => (
-                          <TableCell
-                            className="table__title"
-                            key={headCell.id}
-                            sortDirection={
-                              orderBy === headCell.id ? order : false
-                            }
-                          >
+                        {adminLeaveHeadCells.map((headCell) => {
+                          const isEmployee = headCell.id === "employeeName";
+                          const align = isEmployee ? "left" : "center";
+                          const sortLabel = (
                             <TableSortLabel
                               active={orderBy === headCell.id}
                               direction={
                                 orderBy === headCell.id ? order : "asc"
                               }
                               onClick={() => handleRequestSort(headCell.id)}
+                              sx={
+                                isEmployee
+                                  ? undefined
+                                  : {
+                                      width: "100%",
+                                      justifyContent: "center",
+                                      flexDirection: "row",
+                                    }
+                              }
                             >
-                              {headCell.label}
+                              <span className="whitespace-nowrap">{headCell.label}</span>
                               {orderBy === headCell.id ? (
                                 <Box component="span" sx={visuallyHidden}>
                                   {order === "desc"
@@ -227,9 +263,52 @@ const AdminLeaveTable = ({
                                 </Box>
                               ) : null}
                             </TableSortLabel>
-                          </TableCell>
-                        ))}
-                        <TableCell>Action</TableCell>
+                          );
+                          return (
+                            <TableCell
+                              className="table__title"
+                              key={headCell.id}
+                              align={align}
+                              sortDirection={
+                                orderBy === headCell.id ? order : false
+                              }
+                              sx={{
+                                textAlign: align,
+                                verticalAlign: "middle",
+                                ...(isEmployee
+                                  ? { minWidth: 200, maxWidth: 280 }
+                                  : {}),
+                                ...(!isEmployee
+                                  ? {
+                                      minWidth:
+                                        headCell.id === "reason"
+                                          ? 140
+                                          : headCell.id === "start_date_sort"
+                                            ? 132
+                                            : 96,
+                                    }
+                                  : {}),
+                              }}
+                            >
+                              {isEmployee ? (
+                                sortLabel
+                              ) : (
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    width: "100%",
+                                  }}
+                                >
+                                  {sortLabel}
+                                </Box>
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                        <TableCell align="center" sx={{ textAlign: "center", minWidth: 72, width: 88 }}>
+                          <span className="whitespace-nowrap">Action</span>
+                        </TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
@@ -242,10 +321,19 @@ const AdminLeaveTable = ({
                             selected={selected.includes(index)}
                             onClick={() => handleClick(index)}
                           >
-                            <TableCell className="sorting_1">
-                              <span className="table-avatar flex justify-start items-center">
+                            <TableCell
+                              className="sorting_1 admin-leave-col-employee"
+                              align="left"
+                              sx={{
+                                textAlign: "left",
+                                verticalAlign: "middle",
+                                minWidth: 200,
+                                maxWidth: 280,
+                              }}
+                            >
+                              <span className="table-avatar flex min-w-0 items-center gap-2.5">
                                 <Link
-                                  className="avatar-img me-[10px]"
+                                  className="avatar-img shrink-0"
                                   href={`/employee-profile/${row?.user?.id}`}
                                 >
                                   <Image
@@ -260,9 +348,11 @@ const AdminLeaveTable = ({
                                   />
                                 </Link>
                                 <Link
+                                  className="min-w-0 font-medium text-heading hover:underline dark:text-slate-100"
+                                  style={{ wordBreak: "normal", overflowWrap: "normal" }}
                                   href={`/employee-profile/${row?.user?.id}`}
                                 >
-                                  {row?.user?.name}
+                                  <span className="block whitespace-nowrap">{row?.user?.name}</span>
                                 </Link>
                               </span>
                             </TableCell>
@@ -270,21 +360,30 @@ const AdminLeaveTable = ({
                             {/* <TableCell className="table__loan-amount">
                               {row?.designation}
                             </TableCell> */}
-                            <TableCell className="table__loan-amount">
-                              {row?.leaveType}
+                            <TableCell className="table__loan-amount" align="center" sx={{ textAlign: "center", verticalAlign: "middle" }}>
+                              <span className="inline-block max-w-[12rem] break-normal text-center leading-snug" style={{ wordBreak: "normal", overflowWrap: "break-word" }}>
+                                {row?.leaveType}
+                              </span>
                             </TableCell>
 
-                            <TableCell className="table__loan-date align-middle">
-                              <span className="block break-words whitespace-normal">
+                            <TableCell className="table__loan-date align-middle" align="center" sx={{ textAlign: "center", verticalAlign: "middle", whiteSpace: "nowrap" }}>
+                              <span className="inline-block tabular-nums">
                                 {row?.leaveDuration}
                               </span>
                             </TableCell>
                             <TableCell
                               className="table__loan-created align-middle"
-                              sx={{ maxWidth: { xs: 120, sm: 200 }, width: "22%" }}
+                              align="center"
+                              sx={{
+                                textAlign: "center",
+                                verticalAlign: "middle",
+                                maxWidth: { xs: 160, sm: 240 },
+                                minWidth: 120,
+                              }}
                             >
                               <span
-                                className="block break-words text-start leading-snug text-body dark:text-body-dark"
+                                className="mx-auto block max-w-[14rem] text-center leading-snug text-body dark:text-body-dark"
+                                style={{ wordBreak: "normal", overflowWrap: "break-word" }}
                                 title={
                                   row?.reason && String(row.reason).trim()
                                     ? String(row.reason)
@@ -295,54 +394,62 @@ const AdminLeaveTable = ({
                               </span>
                             </TableCell>
 
-                            <TableCell className="table__delivery">
-                              {(canApproveLeave || canRejectLeave) ? (
-                                <Select
-                                  value={row?.status}
-                                  onChange={(e) => {
-                                    e.stopPropagation();
-                                    handleStatusChange(row.item_id || row.id, e.target.value as string);
-                                  }}
-                                  onClick={(e) => e.stopPropagation()}
-                                  size="small"
-                                  className={`bd-badge ${stausClass} !text-white border-none h-[30px]`}
-                                  sx={{
-                                    "& .MuiSelect-select": {
-                                      paddingRight: "24px !important",
-                                      paddingLeft: "10px !important",
-                                      color: "white !important",
-                                    },
-                                    "& .MuiOutlinedInput-notchedOutline": {
-                                      border: "none",
-                                    },
-                                    "& .MuiSvgIcon-root": {
-                                      color: "white",
-                                    }
-                                  }}
-                                >
-                                  <MenuItem value="pending">Pending</MenuItem>
-                                  <MenuItem value="approved">Approved</MenuItem>
-                                  <MenuItem value="rejected">Rejected</MenuItem>
-                                </Select>
-                              ) : (
-                                <span className={`bd-badge ${stausClass} !text-white`}>
-                                  {row?.status}
-                                </span>
-                              )}
+                            <TableCell className="table__delivery" align="center" sx={{ textAlign: "center", verticalAlign: "middle" }}>
+                              <Box sx={{ display: "flex", justifyContent: "center", width: "100%" }}>
+                                {(canApproveLeave || canRejectLeave) ? (
+                                  <Select
+                                    value={row?.status}
+                                    onChange={(e) => {
+                                      e.stopPropagation();
+                                      handleStatusChange(row.item_id || row.id, e.target.value as string);
+                                    }}
+                                    onClick={(e) => e.stopPropagation()}
+                                    size="small"
+                                    className={`bd-badge ${stausClass} !text-white border-none min-h-[30px]`}
+                                    sx={{
+                                      borderRadius: "9999px",
+                                      "& .MuiSelect-select": {
+                                        paddingRight: "26px !important",
+                                        paddingLeft: "12px !important",
+                                        color: "white !important",
+                                        fontWeight: 600,
+                                        fontSize: "11px",
+                                        letterSpacing: "0.04em",
+                                      },
+                                      "& .MuiOutlinedInput-notchedOutline": {
+                                        border: "none",
+                                      },
+                                      "& .MuiSvgIcon-root": {
+                                        color: "rgba(255,255,255,0.92)",
+                                      },
+                                    }}
+                                  >
+                                    <MenuItem value="pending">Pending</MenuItem>
+                                    <MenuItem value="approved">Approved</MenuItem>
+                                    <MenuItem value="rejected">Rejected</MenuItem>
+                                  </Select>
+                                ) : (
+                                  <span className={`bd-badge ${stausClass} !text-white inline-flex`}>
+                                    {row?.status}
+                                  </span>
+                                )}
+                              </Box>
                             </TableCell>
-                            <TableCell className="table__icon-box">
-                              <div className="flex items-center justify-start gap-[10px]">
+                            <TableCell className="table__icon-box" align="center" sx={{ textAlign: "center", verticalAlign: "middle" }}>
+                              <div className="flex items-center justify-center gap-2">
                                 {canManageLeave && (
                                   <button
                                     type="button"
                                     className="table__icon edit"
+                                    title="View details"
+                                    aria-label="View leave details"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       setEditData(row);
                                       setModalOpen(true);
                                     }}
                                   >
-                                    <i className="fa-sharp fa-light fa-pen"></i>
+                                    <i className="fa-regular fa-eye"></i>
                                   </button>
                                 )}
                               </div>
@@ -355,21 +462,44 @@ const AdminLeaveTable = ({
                 </TableContainer>
               </Paper>
             </Box>
-            <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
-              <Box>
+            <Box
+              className="table-search-box mt-6 sm:mt-[30px]"
+              sx={{
+                p: { xs: 1.5, sm: 2 },
+                display: "flex",
+                flexDirection: { xs: "column", sm: "row" },
+                alignItems: { xs: "stretch", sm: "center" },
+                justifyContent: "space-between",
+                gap: { xs: 2, sm: 2 },
+                width: "100%",
+                minWidth: 0,
+              }}
+            >
+              <Box sx={{ fontSize: "0.875rem", textAlign: { xs: "center", sm: "left" } }}>
                 {`Showing ${(page - 1) * rowsPerPage + 1} to ${Math.min(
                   page * rowsPerPage,
                   filteredRows.length
                 )} of ${filteredRows.length} entries`}
               </Box>
-              <Pagination
-                count={Math.ceil(filteredRows.length / rowsPerPage)}
-                page={page}
-                onChange={(e, value) => handleChangePage(value)}
-                variant="outlined"
-                shape="rounded"
-                className="manaz-pagination-button"
-              />
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: { xs: "center", sm: "flex-end" },
+                  width: { xs: "100%", sm: "auto" },
+                  minWidth: 0,
+                  overflowX: "auto",
+                }}
+              >
+                <Pagination
+                  count={Math.ceil(filteredRows.length / rowsPerPage)}
+                  page={page}
+                  onChange={(e, value) => handleChangePage(value)}
+                  variant="outlined"
+                  shape="rounded"
+                  className="manaz-pagination-button"
+                  sx={{ flexWrap: "wrap", justifyContent: "center" }}
+                />
+              </Box>
             </Box>
           </div>
         </div>
@@ -381,6 +511,7 @@ const AdminLeaveTable = ({
           setOpen={setModalOpen}
           editData={editData}
           refetch={refetch}
+          readOnly
         />
       )}
     </>

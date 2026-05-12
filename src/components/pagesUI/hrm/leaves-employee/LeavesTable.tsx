@@ -106,9 +106,9 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
   return (
     <>
       <div className="col-span-12">
-        <div className="card__wrapper rounded-xl border border-borderLightest dark:border-borderLightest-dark">
-          <div className="manaz-common-mat-list w-full table__wrapper table-responsive mat-list-without-checkbox">
-            <div className="mb-4 w-full min-w-0">
+        <div className="card__wrapper min-w-0 overflow-hidden rounded-xl border border-borderLightest dark:border-borderLightest-dark">
+          <div className="manaz-common-mat-list w-full min-w-0 table__wrapper table-responsive mat-list-without-checkbox px-2 sm:px-3">
+            <div className="mb-4 w-full min-w-0 pt-1">
               <TableControls
                 rowsPerPage={rowsPerPage}
                 searchQuery={searchQuery}
@@ -122,23 +122,45 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                 }
               />
             </div>
-            <Box sx={{ width: "100%" }} className="table-responsive">
-              <Paper sx={{ width: "100%", mb: 2 }}>
-                <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+            <Box
+              sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}
+              className="table-responsive overflow-x-auto overscroll-x-contain"
+            >
+              <Paper sx={{ width: "100%", minWidth: 0, mb: 2 }}>
+                <TableContainer className="table mb-[20px] hover multiple_tables w-full min-w-0">
                   <Table
                     aria-labelledby="tableTitle"
-                    className="admin-leave-table whitespace-nowrap min-w-0 w-full"
-                    sx={{ tableLayout: "fixed", width: "100%" }}
+                    className="admin-leave-table w-full"
+                    size="small"
+                    sx={{
+                      tableLayout: "auto",
+                      width: "100%",
+                      minWidth: { xs: 920, sm: 960 },
+                    }}
                   >
                     <TableHead>
                       <TableRow className="table__title">
-                        {employeeLeaveHeadCells.map((headCell) => (
+                        {employeeLeaveHeadCells.map((headCell) => {
+                          const headMin: Record<string, number> = {
+                            leave_category_id: 152,
+                            start_date: 118,
+                            end_date: 118,
+                            total_days: 80,
+                            reason: 168,
+                            status: 104,
+                          };
+                          const mw = headMin[headCell.id] ?? 120;
+                          const centerHead = ["start_date", "end_date", "total_days", "status"].includes(headCell.id);
+                          const align = centerHead ? "center" : "left";
+                          return (
                           <TableCell
                             className="table__title"
                             key={headCell.id}
+                            align={align}
                             sortDirection={
                               orderBy === headCell.id ? order : false
                             }
+                            sx={{ minWidth: mw, textAlign: align }}
                           >
                             <TableSortLabel
                               active={orderBy === headCell.id}
@@ -146,8 +168,17 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                                 orderBy === headCell.id ? order : "asc"
                               }
                               onClick={() => handleRequestSort(headCell.id)}
+                              sx={
+                                centerHead
+                                  ? {
+                                      width: "100%",
+                                      justifyContent: "center",
+                                      flexDirection: "row",
+                                    }
+                                  : undefined
+                              }
                             >
-                              {headCell.label}
+                              <span className="whitespace-nowrap">{headCell.label}</span>
                               {orderBy === headCell.id ? (
                                 <Box component="span" sx={visuallyHidden}>
                                   {order === "desc"
@@ -157,8 +188,11 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                               ) : null}
                             </TableSortLabel>
                           </TableCell>
-                        ))}
-                        <TableCell>Action</TableCell>
+                          );
+                        })}
+                        <TableCell align="center" sx={{ minWidth: 88, width: 96 }}>
+                          <span className="whitespace-nowrap">Action</span>
+                        </TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
@@ -171,31 +205,75 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                             selected={selected.includes(index)}
                             onClick={() => handleClick(index)}
                           >
-                            <TableCell className="table__loan-amount">
-                              {row?.leave_category?.name || "N/A"}
+                            <TableCell
+                              className="table__loan-amount"
+                              sx={{ minWidth: 152, maxWidth: 220, verticalAlign: "middle" }}
+                            >
+                              <span className="inline-block max-w-[14rem] leading-snug break-words">
+                                {row?.leave_category?.name || "N/A"}
+                              </span>
                             </TableCell>
-                            <TableCell className="table__loan-date">
-                              {row?.start_date ? new Date(row.start_date).toLocaleDateString() : ""}
+                            <TableCell
+                              className="table__loan-date"
+                              align="center"
+                              sx={{
+                                textAlign: "center",
+                                verticalAlign: "middle",
+                                whiteSpace: "nowrap",
+                                minWidth: 118,
+                              }}
+                            >
+                              <span className="tabular-nums">
+                                {row?.start_date ? new Date(row.start_date).toLocaleDateString() : ""}
+                              </span>
                             </TableCell>
-                            <TableCell className="table__loan-date">
-                              {row?.end_date ? new Date(row.end_date).toLocaleDateString() : ""}
+                            <TableCell
+                              className="table__loan-date"
+                              align="center"
+                              sx={{
+                                textAlign: "center",
+                                verticalAlign: "middle",
+                                whiteSpace: "nowrap",
+                                minWidth: 118,
+                              }}
+                            >
+                              <span className="tabular-nums">
+                                {row?.end_date ? new Date(row.end_date).toLocaleDateString() : ""}
+                              </span>
                             </TableCell>
-                            <TableCell className="table__loan-created">
-                              <span className="whitespace-normal max-w-[140px] inline-block">
+                            <TableCell
+                              className="table__loan-created"
+                              align="center"
+                              sx={{ textAlign: "center", verticalAlign: "middle", minWidth: 80 }}
+                            >
+                              <span className="inline-block whitespace-nowrap tabular-nums">
                                 {formatLeaveDaysWithCasual(row)}
                               </span>
                             </TableCell>
-                            <TableCell className="table__loan-created">
-                              {row?.reason}
+                            <TableCell
+                              className="table__loan-created"
+                              sx={{
+                                minWidth: 168,
+                                maxWidth: 320,
+                                verticalAlign: "top",
+                              }}
+                            >
+                              <span className="block leading-snug break-words text-body dark:text-body-dark">
+                                {row?.reason}
+                              </span>
                             </TableCell>
 
-                            <TableCell className="table__delivery">
+                            <TableCell className="table__delivery" align="center" sx={{ textAlign: "center", verticalAlign: "middle" }}>
                               <span className={`bd-badge ${stausClass}`}>
                                 {row?.status}
                               </span>
                             </TableCell>
-                            <TableCell className="table__icon-box">
-                              <div className="flex items-center justify-start gap-[10px]">
+                            <TableCell
+                              className="table__icon-box"
+                              align="center"
+                              sx={{ textAlign: "center", verticalAlign: "middle", minWidth: 88, width: 96 }}
+                            >
+                              <div className="flex items-center justify-center gap-[10px]">
                                 <button
                                   type="button"
                                   className="table__icon edit"

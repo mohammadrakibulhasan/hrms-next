@@ -4,6 +4,11 @@ import { Dialog, DialogTitle, DialogContent, FormControlLabel, Switch } from "@m
 import { IAnnouncement } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
+import FeatureOrderSelect from "./FeatureOrderSelect";
+import {
+  FEATURE_SLOTS_FULL_MESSAGE,
+  getNextAvailableFeatureOrder,
+} from "@/lib/announcementFeatureOrder";
 import { toast } from "sonner";
 import { announcementStatePropsType } from "@/interface/common.interface";
 
@@ -16,6 +21,7 @@ const UpdateAnnouncementModal = ({
   setOpen,
   editData,
   refetch,
+  announcementsForFeatures = [],
 }: announcementStatePropsType) => {
   const {
     register,
@@ -32,9 +38,17 @@ const UpdateAnnouncementModal = ({
 
   useEffect(() => {
     if (!open || !editData) return;
-    setValue("is_featured", Boolean(editData.is_featured));
-    setValue("feature_order", (editData.feature_order ?? null) as any);
-  }, [open, editData, setValue]);
+    const featured = Boolean(editData.is_featured);
+    const fo = editData.feature_order;
+    setValue("is_featured", featured);
+    const rows = announcementsForFeatures ?? [];
+    if (featured && (fo === null || fo === undefined)) {
+      const next = getNextAvailableFeatureOrder(rows, editData.id);
+      setValue("feature_order", (next !== null ? next : null) as any);
+    } else {
+      setValue("feature_order", (fo ?? null) as any);
+    }
+  }, [open, editData, setValue, announcementsForFeatures]);
 
   const onSubmit = async (data: IAnnouncement) => {
     try {
@@ -137,11 +151,20 @@ const UpdateAnnouncementModal = ({
                                 <Switch
                                   checked={isFeatured}
                                   onChange={(_e, checked) => {
-                                    setValue("is_featured", checked);
                                     clearErrors("feature_order");
                                     if (!checked) {
+                                      setValue("is_featured", false);
                                       setValue("feature_order", null as any);
+                                      return;
                                     }
+                                    const rows = announcementsForFeatures ?? [];
+                                    const next = getNextAvailableFeatureOrder(rows, editData?.id);
+                                    if (next === null) {
+                                      toast.warning(FEATURE_SLOTS_FULL_MESSAGE);
+                                      return;
+                                    }
+                                    setValue("is_featured", true);
+                                    setValue("feature_order", next as any);
                                   }}
                                 />
                               }
@@ -150,18 +173,27 @@ const UpdateAnnouncementModal = ({
                           </div>
                         </div>
                         <div className="col-span-12 md:col-span-6">
-                          <InputField
-                            label="Feature order (lower appears first)"
+                          <FeatureOrderSelect
                             id="feature_order"
-                            type="number"
-                            required={false}
-                            defaultValue={editData?.feature_order ?? ""}
+                            label="Feature position"
+                            disabled={!isFeatured}
+                            rows={announcementsForFeatures ?? []}
+                            excludeId={editData?.id}
+                            currentOrder={watch("feature_order") as number | null}
                             register={register("feature_order", {
                               valueAsNumber: true,
-                              min: 1,
+                              validate: (v, formValues) => {
+                                if (!formValues.is_featured) return true;
+                                const raw = v as unknown;
+                                if (raw === "" || raw === null || raw === undefined)
+                                  return "Choose a position (1–3) when featured on dashboard";
+                                const n = typeof v === "number" ? v : Number(v);
+                                if (Number.isNaN(n) || n < 1 || n > 3)
+                                  return "Position must be 1, 2, or 3";
+                                return true;
+                              },
                             })}
                             error={errors.feature_order as any}
-                            disabled={!isFeatured}
                           />
                         </div>
                       </>

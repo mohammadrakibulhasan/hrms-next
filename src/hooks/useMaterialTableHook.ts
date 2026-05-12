@@ -2,13 +2,16 @@ import { useState, useMemo, useEffect } from "react";
 export type RowObject = { [key: string]: string | number | boolean };
 type Order = "asc" | "desc";
 
+export type MaterialTableInitialSort = { orderBy: string; order: Order };
+
 function useMaterialTableHook<T extends RowObject>(
   initialRows: T[],
-  defalutData: number = 20
+  defalutData: number = 20,
+  initialSort?: MaterialTableInitialSort | null,
 ) {
   const [rows, setRows] = useState(initialRows);
-  const [order, setOrder] = useState<Order>("asc");
-  const [orderBy, setOrderBy] = useState<string>("");
+  const [order, setOrder] = useState<Order>(initialSort?.order ?? "asc");
+  const [orderBy, setOrderBy] = useState<string>(initialSort?.orderBy ?? "");
   const [selected, setSelected] = useState<number[]>([]);
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(defalutData);

@@ -232,18 +232,37 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 	}
 }
 
-// Team / admin leaves: fixed layout + centered row alignment, wrap where needed
+// Leave balance: category headers are multi-line; global mat-list head uses text-start
+.leave-balance-mat-table {
+	.MuiTableCell-head.leave-balance-category-head {
+		text-align: center !important;
+	}
+}
+
+// Team / admin leaves: readable wrapping + centered metric columns (global mat-list head uses text-start)
 .admin-leave-table {
 	.MuiTableCell-root {
 		vertical-align: middle;
 		white-space: normal;
-		word-break: break-word;
+		word-break: normal;
+		overflow-wrap: break-word;
+	}
+
+	.MuiTableCell-head.MuiTableCell-alignCenter {
+		text-align: center !important;
+	}
+
+	.admin-leave-col-employee {
+		word-break: normal;
+		overflow-wrap: normal;
 	}
 }
 
-//responsive
+//responsive — contain scroll to table region; momentum scroll on touch (avoid `@apply overflow-x-auto` in selectors that chain Tailwind overflow utilities elsewhere)
 .table-responsive {
-	@apply overflow-x-auto;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	overscroll-behavior-x: contain;
 
 	.table-borderless {
 		@apply w-full;

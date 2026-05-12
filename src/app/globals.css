@@ -56,4 +56,111 @@ button.export-btn-contrast .MuiSvgIcon-root {
   color: #0f172a !important;
 }
 
+/* --------------------------------------------------------------------------
+   HRMS status pills — professional pill treatment for table badges app-wide.
+   Targets `.bd-badge` + Tailwind semantic `bg-*` (from useTableStatusHook).
+   -------------------------------------------------------------------------- */
+@layer components {
+  .bd-badge.bg-success {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-emerald-700 border-emerald-950/15;
+    @apply dark:bg-emerald-600 dark:border-emerald-300/25;
+  }
+
+  .bd-badge.bg-warning {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-amber-600 border-amber-950/15;
+    @apply dark:bg-amber-500 dark:border-amber-200/25;
+  }
+
+  .bd-badge.bg-danger {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-rose-700 border-rose-950/20;
+    @apply dark:bg-rose-600 dark:border-rose-300/25;
+  }
+
+  .bd-badge.bg-info {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-sky-700 border-sky-950/15;
+    @apply dark:bg-sky-600 dark:border-sky-300/25;
+  }
+
+  .bd-badge.bg-primary {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-indigo-600 border-indigo-950/20;
+    @apply dark:bg-indigo-500 dark:border-indigo-300/30;
+  }
+
+  .bd-badge.bg-secondary {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-slate-600 border-slate-900/20;
+    @apply dark:bg-slate-500 dark:border-slate-300/25;
+  }
+
+  .bd-badge.bg-link {
+    @apply rounded-full border font-semibold text-[11px] leading-tight shadow-none;
+    @apply min-h-[28px] px-3 py-1 tracking-wide text-white;
+    @apply bg-violet-600 border-violet-950/20;
+    @apply dark:bg-violet-500 dark:border-violet-300/30;
+  }
+
+  /* MUI Select used as status control shares same classes */
+  .MuiOutlinedInput-root.bd-badge.bg-success,
+  .MuiOutlinedInput-root.bd-badge.bg-warning,
+  .MuiOutlinedInput-root.bd-badge.bg-danger,
+  .MuiOutlinedInput-root.bd-badge.bg-info,
+  .MuiOutlinedInput-root.bd-badge.bg-primary,
+  .MuiOutlinedInput-root.bd-badge.bg-secondary,
+  .MuiOutlinedInput-root.bd-badge.bg-link {
+    @apply rounded-full shadow-none;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   HRMS shell — site-wide responsive containment (dashboard pages under Wrapper)
+   Tables/grids must scroll inside main; avoid whole-page horizontal drift on mobile.
+   ----------------------------------------------------------------------------- */
+.page__full-wrapper {
+  min-width: 0;
+}
+
+.page__body-wrapper {
+  min-width: 0;
+}
+
+.page__body-main {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.app__slide-wrapper {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Common 12-column layouts: allow shrinking inside flex parents without forcing overflow */
+.grid.grid-cols-12 {
+  min-width: 0;
+}
+
+/* Tables/cards sit inside grid columns — prevent implicit min-content width from blowing layout */
+.card__wrapper {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.manaz-common-mat-list {
+  min-width: 0;
+  max-width: 100%;
+}
+
   

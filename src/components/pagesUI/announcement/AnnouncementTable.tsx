@@ -17,6 +17,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
 import Button from "@mui/material/Button";
+import Switch from "@mui/material/Switch";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IAnnouncement } from "@/interface/table.interface";
@@ -30,6 +31,11 @@ import { usePermission } from "@/hooks/usePermission";
 import { ANNOUNCEMENT_ADMIN_LIST_WORDS, truncateWords } from "@/lib/truncateWords";
 import { AnnouncementContentBody } from "@/components/common/AnnouncementContentBody";
 import { renderPlainTextWithLinks, stripHtmlToPlain } from "@/lib/linkifyAnnouncement";
+import { PERMISSIONS } from "@/lib/accessControl";
+import {
+  FEATURE_SLOTS_FULL_MESSAGE,
+  getNextAvailableFeatureOrder,
+} from "@/lib/announcementFeatureOrder";
 
 const announcementCellWrap = {
   whiteSpace: "normal" as const,
@@ -46,6 +52,20 @@ const COMPACT_TABLE_MIN_WIDTH_PX = 520;
 
 /** Minimum width for the preview column on compact (avoids one-letter-per-line headers). */
 const CONTENT_COL_MIN_COMPACT = "12rem";
+
+function featureColumnSx(compact: boolean) {
+  const w = "5.75rem";
+  return {
+    width: w,
+    minWidth: w,
+    maxWidth: w,
+    flexShrink: 0,
+    boxSizing: "border-box" as const,
+    verticalAlign: "middle" as const,
+    paddingLeft: compact ? "0.25rem" : "0.5rem",
+    paddingRight: compact ? "0.25rem" : "0.5rem",
+  };
+}
 
 function actionColumnSx(compact: boolean) {
   const w = "7rem";
@@ -65,6 +85,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const theme = useTheme();
   const compactTable = useMediaQuery(theme.breakpoints.down("sm"));
   const actionColSx = useMemo(() => actionColumnSx(compactTable), [compactTable]);
+  const featureColSx = useMemo(() => featureColumnSx(compactTable), [compactTable]);
   const titleColWidth = compactTable ? "26%" : "22%";
   const titleHeadBodySx = useMemo(
     () =>
@@ -93,11 +114,13 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [viewerRow, setViewerRow] = useState<IAnnouncement | null>(null);
+  const [togglingFeatureId, setTogglingFeatureId] = useState<number | string | null>(null);
 
   const { checkPermission } = usePermission();
 
   const canEditAnnouncement = checkPermission("edit announcements");
   const canDeleteAnnouncement = checkPermission("delete announcements");
+  const canFeatureAnnouncements = checkPermission(PERMISSIONS.FEATURE_ANNOUNCEMENTS);
 
   // console.log(canEditAnnouncement, canDeleteAnnouncement);
 
@@ -138,8 +161,74 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
     handleSearchChange,
   } = useMaterialTableHook<IAnnouncement | any>(apiData, 10);
 
+  const showFeatureCol = canFeatureAnnouncements;
   const showActionCol = canEditAnnouncement || canDeleteAnnouncement;
-  const tableColSpan = announcementHeadCells.length + (showActionCol ? 1 : 0);
+  const tableColSpan =
+    announcementHeadCells.length + (showFeatureCol ? 1 : 0) + (showActionCol ? 1 : 0);
+
+  const handleQuickFeatureToggle = async (
+    row: IAnnouncement,
+    checked: boolean,
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    e.stopPropagation();
+    const id = row.id;
+    if (id === undefined || id === null) return;
+
+    const title = row.title ?? "";
+    const content = row.content ?? "";
+
+    if (!checked) {
+      setTogglingFeatureId(id);
+      try {
+        const res = await apiService.put(`/tenant/announcements/${id}`, {
+          title,
+          content,
+          is_featured: false,
+          feature_order: null,
+        });
+        if (res.success) {
+          toast.success(res?.message || "Removed from dashboard features");
+          fetchData();
+        } else {
+          toast.error(res?.message || "Failed to update");
+        }
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : "Failed to update";
+        toast.error(message);
+      } finally {
+        setTogglingFeatureId(null);
+      }
+      return;
+    }
+
+    const next = getNextAvailableFeatureOrder(apiData, id);
+    if (next === null) {
+      toast.warning(FEATURE_SLOTS_FULL_MESSAGE);
+      return;
+    }
+
+    setTogglingFeatureId(id);
+    try {
+      const res = await apiService.put(`/tenant/announcements/${id}`, {
+        title,
+        content,
+        is_featured: true,
+        feature_order: next,
+      });
+      if (res.success) {
+        toast.success(res?.message || "Featured on dashboard");
+        fetchData();
+      } else {
+        toast.error(res?.message || "Failed to update");
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to update";
+      toast.error(message);
+    } finally {
+      setTogglingFeatureId(null);
+    }
+  };
 
   const handleDeleteApi = async () => {
     try {
@@ -199,6 +288,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                         }}
                       />
                       <col />
+                      {showFeatureCol ? <col style={{ width: "5.75rem" }} /> : null}
                       {showActionCol ? <col style={{ width: "7rem" }} /> : null}
                     </colgroup>
                     <TableHead>
@@ -242,6 +332,14 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                             </TableSortLabel>
                           </TableCell>
                         ))}
+                        {showFeatureCol ? (
+                          <TableCell
+                            className="table__title"
+                            sx={{ ...featureColSx, textAlign: "center" }}
+                          >
+                            Feature
+                          </TableCell>
+                        ) : null}
                         {showActionCol ? (
                           <TableCell
                             className="table__title"
@@ -299,6 +397,24 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
                                 ),
                               )}
                             </TableCell>
+                            {showFeatureCol ? (
+                              <TableCell
+                                sx={{ ...featureColSx, textAlign: "center" }}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <Switch
+                                  size="small"
+                                  checked={Boolean(row.is_featured)}
+                                  disabled={togglingFeatureId === row.id}
+                                  onChange={(e, checked) =>
+                                    void handleQuickFeatureToggle(row, checked, e)
+                                  }
+                                  inputProps={{
+                                    "aria-label": "Feature on dashboard",
+                                  }}
+                                />
+                              </TableCell>
+                            ) : null}
                             {showActionCol ? (
                               <TableCell className="table__icon-box" sx={actionColSx}>
                                 <div className="flex items-center justify-start gap-1 sm:gap-[10px]">
@@ -367,6 +483,7 @@ const AnnouncementTable = ({ refreshKey }: { refreshKey: number }) => {
           setOpen={setModalOpen}
           editData={editData}
           refetch={fetchData}
+          announcementsForFeatures={apiData}
         />
       )}
 

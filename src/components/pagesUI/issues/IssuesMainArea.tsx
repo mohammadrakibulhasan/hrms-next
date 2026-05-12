@@ -6,10 +6,12 @@ import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import CreateIssueModal from "./CreateIssueModal";
 import IssueDetailModal from "./IssueDetailModal";
+import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Pagination from "@mui/material/Pagination";
 import Box from "@mui/material/Box";
 import { useAuth } from "@/contexts/AuthContext";
+import { ROLE_NAMES } from "@/lib/accessControl";
 
 type Issue = {
   id: number;
@@ -41,6 +43,9 @@ const IssuesMainArea = () => {
   const [viewTab, setViewTab] = useState<"mine" | "team">("mine");
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
+  const [deleteIssueId, setDeleteIssueId] = useState(0);
+  const [deleteIssueDetail, setDeleteIssueDetail] = useState("");
 
   const fetchIssues = async () => {
     try {
@@ -48,6 +53,22 @@ const IssuesMainArea = () => {
       setIssues(res?.data?.data?.data ?? res?.data ?? []);
     } catch (error: any) {
       toast.error(error?.message || "Failed to load issues");
+    }
+  };
+
+  const canDeleteIssue =
+    checkRole(ROLE_NAMES.SUPER_ADMIN) || checkRole(ROLE_NAMES.TENANT_ADMIN);
+
+  const confirmDeleteIssue = async (id: number) => {
+    try {
+      const res = await apiService.delete(`/tenant/issues/${id}`);
+      if (res?.success) {
+        toast.success("Issue deleted");
+        setSelected((current) => (current?.id === id ? null : current));
+        void fetchIssues();
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete issue");
     }
   };
 
@@ -264,7 +285,36 @@ const IssuesMainArea = () => {
                     )}
                   </td>
                   <td>{new Date(issue.created_at).toLocaleDateString()}</td>
-                  <td><button className="btn btn-sm btn-outline-primary" onClick={() => setSelected(issue)}>Show</button></td>
+                  <td>
+                    <div className="flex items-center justify-start gap-2">
+                      <button
+                        type="button"
+                        className="table__icon edit"
+                        title="View issue"
+                        aria-label="View issue"
+                        onClick={() => setSelected(issue)}
+                      >
+                        <i className="fa-regular fa-eye" />
+                      </button>
+                      {canDeleteIssue ? (
+                        <button
+                          type="button"
+                          className="table__icon edit text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                          title="Delete issue"
+                          aria-label="Delete issue"
+                          onClick={() => {
+                            setDeleteIssueId(issue.id);
+                            setDeleteIssueDetail(
+                              `Remove "${cleanIssueTitle(issue.title)}" from the issue list? Super Admins and Tenant Admins only.`,
+                            );
+                            setModalDeleteOpen(true);
+                          }}
+                        >
+                          <i className="fa-regular fa-trash-can" />
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
                 </tr>
               ))}
               {!paginatedIssues.length && <tr><td colSpan={showReportedByColumn ? 9 : 8}>No issues found.</td></tr>}
@@ -288,6 +338,15 @@ const IssuesMainArea = () => {
 
       <CreateIssueModal open={createOpen} onClose={() => setCreateOpen(false)} onSaved={fetchIssues} />
       <IssueDetailModal issue={selected} onClose={() => setSelected(null)} onSaved={fetchIssues} />
+      {modalDeleteOpen ? (
+        <DeleteModal
+          open={modalDeleteOpen}
+          setOpen={setModalDeleteOpen}
+          handleDeleteFunc={confirmDeleteIssue}
+          deleteId={deleteIssueId}
+          detail={deleteIssueDetail}
+        />
+      ) : null}
     </div>
   );
 };

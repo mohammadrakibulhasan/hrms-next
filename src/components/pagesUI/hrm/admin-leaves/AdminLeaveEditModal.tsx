@@ -13,6 +13,8 @@ import { datePickerDateFromBackend } from "@/lib/utils/calendarDate";
 
 interface AdminLeaveEditModalProps extends adminLeaveStatePropsType {
   refetch: () => void;
+  /** When true, show read-only details and no submit (view only). */
+  readOnly?: boolean;
 }
 
 const AdminLeaveEditModal = ({
@@ -20,6 +22,7 @@ const AdminLeaveEditModal = ({
   setOpen,
   editData,
   refetch,
+  readOnly = false,
 }: AdminLeaveEditModalProps) => {
   const [selectStartDate, setSelectStartDate] = useState<Date | null>(
     new Date()
@@ -52,6 +55,7 @@ const AdminLeaveEditModal = ({
 
   // Handle submit
   const onSubmit = async (data: IEmployeeLeave) => {
+    if (readOnly) return;
     clearErrors();
     try {
       const payload = {
@@ -102,7 +106,9 @@ const AdminLeaveEditModal = ({
       <Dialog open={open} onClose={handleToggle} fullWidth maxWidth="sm">
         <DialogTitle>
           <div className="flex justify-between">
-            <h5 className="modal-title">Admin Leave Edit</h5>
+            <h5 className="modal-title">
+              {readOnly ? "View leave request" : "Admin Leave Edit"}
+            </h5>
             <button
               onClick={handleToggle}
               type="button"
@@ -113,10 +119,30 @@ const AdminLeaveEditModal = ({
           </div>
         </DialogTitle>
         <DialogContent>
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!readOnly) void handleSubmit(onSubmit)(e);
+            }}
+          >
             <div className="grid grid-cols-12">
               <div className="col-span-12">
                 <div className="card__wrapper mb-20">
+                  {readOnly && editData ? (
+                    <div className="mb-5 flex flex-wrap gap-4 text-sm text-body dark:text-body-dark">
+                      <span>
+                        <span className="font-semibold text-heading dark:text-slate-100">Leave type: </span>
+                        {editData.leaveType ?? "—"}
+                      </span>
+                      <span>
+                        <span className="font-semibold text-heading dark:text-slate-100">Status: </span>
+                        {editData.status != null
+                          ? String(editData.status).charAt(0).toUpperCase() +
+                            String(editData.status).slice(1).toLowerCase()
+                          : "—"}
+                      </span>
+                    </div>
+                  ) : null}
                   <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 gap-y-5">
                     <div className="col-span-12 md:col-span-6">
                       <FormLabel
@@ -124,18 +150,20 @@ const AdminLeaveEditModal = ({
                         id="selectStartDate"
                         optional
                       />
-                      <div className="datepicker-style">
+                      <div className={readOnly ? "datepicker-style opacity-90 pointer-events-none" : "datepicker-style"}>
                         <DatePicker
                           id="selectStartDate"
                           selected={selectStartDate}
-                          onChange={(date) => setSelectStartDate(date)}
+                          onChange={(date) => !readOnly && setSelectStartDate(date)}
                           showYearDropdown
                           showMonthDropdown
                           useShortMonthInDropdown
                           showPopperArrow={false}
                           peekNextMonth
                           dropdownMode="select"
-                          isClearable
+                          isClearable={!readOnly}
+                          readOnly={readOnly}
+                          disabled={readOnly}
                           dateFormat="dd/MM/yyyy"
                           placeholderText="Start date"
                           className="w-full"
@@ -144,18 +172,20 @@ const AdminLeaveEditModal = ({
                     </div>
                     <div className="col-span-12 md:col-span-6">
                       <FormLabel label="End Date" id="selectEndDate" optional />
-                      <div className="datepicker-style">
+                      <div className={readOnly ? "datepicker-style opacity-90 pointer-events-none" : "datepicker-style"}>
                         <DatePicker
                           id="selectEndDate"
                           selected={selectEndDate}
-                          onChange={(date) => setSelectEndDate(date)}
+                          onChange={(date) => !readOnly && setSelectEndDate(date)}
                           showYearDropdown
                           showMonthDropdown
                           useShortMonthInDropdown
                           showPopperArrow={false}
                           peekNextMonth
                           dropdownMode="select"
-                          isClearable
+                          isClearable={!readOnly}
+                          readOnly={readOnly}
+                          disabled={readOnly}
                           dateFormat="dd/MM/yyyy"
                           placeholderText="End date"
                           className="w-full"
@@ -172,6 +202,7 @@ const AdminLeaveEditModal = ({
                         required={false}
                         register={register("reason")}
                         error={errors.reason}
+                        disabled={readOnly}
                       />
                     </div>
                   </div>
@@ -179,9 +210,15 @@ const AdminLeaveEditModal = ({
               </div>
             </div>
             <div className="submit__btn text-center">
-              <button type="submit" className="btn btn-primary">
-                Submit
-              </button>
+              {readOnly ? (
+                <button type="button" className="btn btn-primary" onClick={handleToggle}>
+                  Close
+                </button>
+              ) : (
+                <button type="submit" className="btn btn-primary">
+                  Submit
+                </button>
+              )}
             </div>
           </form>
         </DialogContent>

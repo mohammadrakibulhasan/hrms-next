@@ -8,6 +8,9 @@ import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
 import AssetFormModal from "./AssetFormModal";
+import DeleteModal from "@/components/common/DeleteModal";
+import { useAuth } from "@/contexts/AuthContext";
+import { PERMISSIONS, ROLE_NAMES } from "@/lib/accessControl";
 
 type Asset = {
   id: number;
@@ -36,6 +39,7 @@ const displayAssetType = (asset: Asset): string =>
   asset.asset_type === "Other" ? (asset.other_asset_type?.trim() || "Other") : asset.asset_type;
 
 const AssetsMainArea = () => {
+  const { checkRole, checkPermission } = useAuth();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
@@ -43,6 +47,27 @@ const AssetsMainArea = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [createOpen, setCreateOpen] = useState(false);
   const [editAsset, setEditAsset] = useState<Asset | null>(null);
+  const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
+  const [deleteAssetId, setDeleteAssetId] = useState(0);
+  const [deleteAssetDetail, setDeleteAssetDetail] = useState("");
+
+  const canDeleteAsset =
+    checkRole(ROLE_NAMES.SUPER_ADMIN) ||
+    checkRole(ROLE_NAMES.TENANT_ADMIN) ||
+    checkPermission(PERMISSIONS.MANAGE_ASSETS);
+
+  const confirmDeleteAsset = async (id: number) => {
+    try {
+      const res = await apiService.delete(`/tenant/assets/${id}`);
+      if (res?.success) {
+        toast.success("Asset deleted");
+        setEditAsset((current) => (current?.id === id ? null : current));
+        void fetchAssets();
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete asset");
+    }
+  };
 
   const fetchAssets = async () => {
     try {
@@ -175,9 +200,34 @@ const AssetsMainArea = () => {
                       </span>
                     </td>
                     <td>
-                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setEditAsset(asset)}>
-                        Edit
-                      </button>
+                      <div className="flex items-center justify-start gap-2">
+                        <button
+                          type="button"
+                          className="table__icon edit"
+                          title="Edit asset"
+                          aria-label="Edit asset"
+                          onClick={() => setEditAsset(asset)}
+                        >
+                          <i className="fa-sharp fa-light fa-pen" />
+                        </button>
+                        {canDeleteAsset ? (
+                          <button
+                            type="button"
+                            className="table__icon edit text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                            title="Delete asset"
+                            aria-label="Delete asset"
+                            onClick={() => {
+                              setDeleteAssetId(asset.id);
+                              setDeleteAssetDetail(
+                                `Remove "${cleanAssetName(asset.asset_name)}" from the asset registry?`,
+                              );
+                              setModalDeleteOpen(true);
+                            }}
+                          >
+                            <i className="fa-regular fa-trash-can" />
+                          </button>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -212,6 +262,15 @@ const AssetsMainArea = () => {
         onSaved={fetchAssets}
         editAsset={normalizedEditAsset}
       />
+      {modalDeleteOpen ? (
+        <DeleteModal
+          open={modalDeleteOpen}
+          setOpen={setModalDeleteOpen}
+          handleDeleteFunc={confirmDeleteAsset}
+          deleteId={deleteAssetId}
+          detail={deleteAssetDetail}
+        />
+      ) : null}
     </div>
   );
 };

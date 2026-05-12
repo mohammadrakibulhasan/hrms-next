@@ -22,6 +22,25 @@ const DashBoardSidebar = () => {
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({});
   const pathName = usePathname();
 
+  /** Current route matches this menu href (exact or nested path under same segment). */
+  const pathMatchesMenuLink = React.useCallback((href: string | undefined) => {
+    if (!href || href === '#') return false;
+    if (pathName === href) return true;
+    if (href !== '/' && pathName.startsWith(`${href}/`)) return true;
+    return false;
+  }, [pathName]);
+
+  const menuSubtreeHasActivePath = React.useCallback(
+    (subItems: any[] | undefined): boolean => {
+      if (!subItems?.length) return false;
+      return subItems.some(
+        (s) =>
+          pathMatchesMenuLink(s.link) || menuSubtreeHasActivePath(s.subItems),
+      );
+    },
+    [pathMatchesMenuLink],
+  );
+
   // Filter sidebar data based on permissions
   const filteredSidebarData = React.useMemo(() => {
     if (!user) {
@@ -248,7 +267,7 @@ const DashBoardSidebar = () => {
                           key={`category-${categoryIndex}-item-${item.id}`}
                           className={
                             item.subItems?.length
-                              ? `slide has-sub ${linkId === item.id ? 'open' : ''}` // Toggle based on first-level active state
+                              ? `slide has-sub ${linkId === item.id || menuSubtreeHasActivePath(item.subItems) ? 'open' : ''}`
                               : ''
                           }
                         >
@@ -260,7 +279,7 @@ const DashBoardSidebar = () => {
                               handleClick(item.id); // Handle the menu toggle
                             }}
                             href={item.link || '#'}
-                            className={`sidebar__menu-item ${linkId === item.id ? 'active' : ''
+                            className={`sidebar__menu-item ${linkId === item.id || pathMatchesMenuLink(item.link) || menuSubtreeHasActivePath(item.subItems) ? 'active' : ''
                               }`}
                           >
                             {item.icon && (
@@ -279,24 +298,27 @@ const DashBoardSidebar = () => {
                           {item.subItems && (
                             <ul
                               className={
-                                linkId === item.id
+                                linkId === item.id || menuSubtreeHasActivePath(item.subItems)
                                   ? `sidebar-menu child1 active submenu-visible`
                                   : `sidebar-menu child1`
                               }
                               style={{
-                                display: linkId === item.id ? 'block' : 'none',
+                                display:
+                                  linkId === item.id || menuSubtreeHasActivePath(item.subItems)
+                                    ? 'block'
+                                    : 'none',
                               }}
                             >
                               {item.subItems.map((subOne: any, index: number) => (
                                 <li
                                   key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
-                                  className={`slide has-sub ${linkIdTwo === index ? 'open' : ''
+                                  className={`slide has-sub ${linkIdTwo === index || menuSubtreeHasActivePath(subOne.subItems) ? 'open' : ''
                                     }`}
                                 >
                                   <Link
                                     onClick={() => handleClickTwo(index)}
                                     href={subOne.link || '/'}
-                                    className={`sidebar__menu-item ${linkIdTwo === index ? 'active' : ''
+                                    className={`sidebar__menu-item ${pathMatchesMenuLink(subOne.link) || linkIdTwo === index ? 'active' : ''
                                       }`}
                                   >
                                     {subOne.label}
@@ -309,7 +331,9 @@ const DashBoardSidebar = () => {
                                       className="sidebar-menu child2"
                                       style={{
                                         display:
-                                          linkIdTwo === index ? 'block' : 'none',
+                                          linkIdTwo === index || menuSubtreeHasActivePath(subOne.subItems)
+                                            ? 'block'
+                                            : 'none',
                                       }}
                                     >
                                       {subOne.subItems.map((subTwo: any, subIndex: number) => (
@@ -323,7 +347,7 @@ const DashBoardSidebar = () => {
                                               handleClickThree(subIndex)
                                             }
                                             href={subTwo.link || '#'}
-                                            className={`sidebar__menu-item ${linkIdThree === subIndex
+                                            className={`sidebar__menu-item ${pathMatchesMenuLink(subTwo.link) || linkIdThree === subIndex
                                               ? 'active'
                                               : ''
                                               }`}

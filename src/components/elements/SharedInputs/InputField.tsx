@@ -14,6 +14,9 @@ interface InputFieldProps {
   isTextArea?: boolean;
   defaultValue?: string | number;
   disabled?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
 }
 
 const InputField: React.FC<InputFieldProps> = ({
@@ -28,6 +31,9 @@ const InputField: React.FC<InputFieldProps> = ({
   isTextArea = false,
   defaultValue = "",
   disabled = false,
+  min,
+  max,
+  step,
 }) => {
   return (
     <div className="form__input-box">
@@ -49,6 +55,9 @@ const InputField: React.FC<InputFieldProps> = ({
                     defaultValue={defaultValue} // Set the default value
                     {...(register ? register : {})}
                     disabled={disabled}
+                    {...(min !== undefined ? { min } : {})}
+                    {...(max !== undefined ? { max } : {})}
+                    {...(step !== undefined ? { step } : {})}
                   />
                 </div>
                 {error && <ErrorMessage error={error.message} />}
@@ -64,6 +73,9 @@ const InputField: React.FC<InputFieldProps> = ({
                     defaultValue={defaultValue} // Set the default value
                     {...(register ? register : {})}
                     disabled={disabled}
+                    {...(min !== undefined ? { min } : {})}
+                    {...(max !== undefined ? { max } : {})}
+                    {...(step !== undefined ? { step } : {})}
                   />
                 </div>
                 {error && <ErrorMessage error={error.message} />}

@@ -34,10 +34,25 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
     // Save the theme in localStorage
     localStorage.setItem('theme', theme);
+    
+    // Force light mode by overriding dark mode
+    if (theme === 'dark') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      localStorage.setItem('theme', 'light');
+    }
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+    // setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+    // Original toggleTheme functionality (commented out to force light mode)
+    // setTheme((prevTheme) => (prevTheme === 'light' ? 'dark' : 'light'));
+    
+    // Force light mode - override any theme changes
+    const root = document.documentElement;
+    root.classList.remove('dark');
+    root.classList.add('light');
+    localStorage.setItem('theme', 'light');
   };
 
   //sidebar open

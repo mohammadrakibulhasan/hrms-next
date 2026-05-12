@@ -5,7 +5,7 @@ const LEGEND: { code: string; label: string; swatch: string }[] = [
   { code: "A", label: "Absent", swatch: "bg-red-600" },
   { code: "L", label: "Late", swatch: "bg-orange-500" },
   { code: "H", label: "Holiday / day off", swatch: "bg-sky-500" },
-  { code: "WO", label: "Weekend / week off", swatch: "bg-violet-600" },
+  { code: "WO", label: "Weekend / week off", swatch: "bg-amber-800" },
   { code: "HD", label: "Half day", swatch: "bg-blue-800" },
   { code: "WF", label: "Work from home", swatch: "bg-teal-600" },
   { code: "LV", label: "On leave", swatch: "bg-pink-600" },

@@ -14,6 +14,7 @@ import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 import ManagerDashboardStats from "./ManagerDashboardStats";
 import DashboardLeavesOverview from "./DashboardLeavesOverview";
 import LatestAnnouncementBanner from "./LatestAnnouncementBanner";
+import AnnouncementTable from "./AnnouncementTable";
 
 const HomeMainArea = () => {
   // console.log("Home Main Area");
@@ -137,6 +138,10 @@ const HomeMainArea = () => {
                   </div>
                 </div>
               )}
+              {/* Latest Announcements Table */}
+              <div className="col-span-12 min-w-0">
+                <AnnouncementTable />
+              </div>
             </>
           ) : (
             <>
@@ -157,6 +162,10 @@ const HomeMainArea = () => {
                   <DashboardLeavesOverview />
                 </div>
               ) : null}
+              {/* Latest Announcements Table */}
+              <div className="col-span-12 min-w-0">
+                <AnnouncementTable />
+              </div>
             </>
           )}
 

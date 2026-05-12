@@ -24,6 +24,7 @@ import TableControls from "@/components/elements/SharedInputs/TableControls";
 interface LeaveCategoryTableProps {
   data: ILeaveCategory[];
   refetch: () => void;
+  adminLeaveJourneyUX?: boolean;
 }
 
 const headCells = [
@@ -34,7 +35,7 @@ const headCells = [
   { id: "is_active", numeric: false, disablePadding: false, label: "Status" },
 ];
 
-const LeaveCategoryTable = ({ data, refetch }: LeaveCategoryTableProps) => {
+const LeaveCategoryTable = ({ data, refetch, adminLeaveJourneyUX = false }: LeaveCategoryTableProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editData, setEditData] = useState<ILeaveCategory | null>(null);
   const [modalDeleteOpen, setModalDeleteOpen] = useState(false);
@@ -55,7 +56,11 @@ const LeaveCategoryTable = ({ data, refetch }: LeaveCategoryTableProps) => {
     handleChangePage,
     handleChangeRowsPerPage,
     handleSearchChange,
-  } = useMaterialTableHook<ILeaveCategory | any>(memoizedData, 10);
+  } = useMaterialTableHook<ILeaveCategory | any>(
+    memoizedData,
+    10,
+    adminLeaveJourneyUX ? { orderBy: "name", order: "asc" } : null,
+  );
 
   const handleDeleteCategory = async (id: number) => {
     try {

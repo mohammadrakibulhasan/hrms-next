@@ -24,7 +24,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { IAdminAttendance, IHeadCell } from "@/interface/table.interface";
 import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
-import { weekdayShortForDay } from "@/lib/attendanceMonthUtils";
+import {
+  attendanceDayColumnBackground,
+  isWeekendDay,
+  weekdayShortForDay,
+} from "@/lib/attendanceMonthUtils";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
@@ -505,6 +509,8 @@ const AdminAttendanceTable = ({
                                   !Number.isNaN(dayNum) &&
                                   dayNum >= highlightLo &&
                                   dayNum <= highlightHi;
+                                const isWeekendCol =
+                                  !Number.isNaN(dayNum) && isWeekendDay(year, month, dayNum);
                                 const wd = weekdayShortForDay(year, month, dayNum);
                                 const dayDetails = [
                                   checkIn ? `Check-in: ${checkIn}` : null,
@@ -527,11 +533,13 @@ const AdminAttendanceTable = ({
                                       py: 0.75,
                                       px: 0.25,
                                       borderRadius: 1,
-                                      bgcolor: inRange
-                                        ? isDarkUi
-                                          ? "rgba(14, 165, 233, 0.12)"
-                                          : "rgba(14, 165, 233, 0.1)"
-                                        : "transparent",
+                                      bgcolor: attendanceDayColumnBackground({
+                                        isDark: isDarkUi,
+                                        isWeekend: isWeekendCol,
+                                        inHighlightRange: inRange,
+                                        base: "transparent",
+                                        variant: "body",
+                                      }),
                                       boxShadow: inRange
                                         ? `inset 0 0 0 1px ${isDarkUi ? "rgba(56, 189, 248, 0.45)" : "rgba(14, 165, 233, 0.4)"}`
                                         : "none",
@@ -620,6 +628,10 @@ const AdminAttendanceTable = ({
                               !Number.isNaN(dayNum) &&
                               dayNum >= highlightLo &&
                               dayNum <= highlightHi;
+                            const isWeekendCol =
+                              dayNum != null &&
+                              !Number.isNaN(dayNum) &&
+                              isWeekendDay(year, month, dayNum);
                             return (
                               <TableCell
                                 className="table__title table_head_custom"
@@ -661,11 +673,13 @@ const AdminAttendanceTable = ({
                                       : {
                                         /* Sticky top only; below left sticky headers */
                                         zIndex: 3,
-                                        backgroundColor: inRange
-                                          ? isDarkUi
-                                            ? "rgba(14, 165, 233, 0.18)"
-                                            : "rgba(14, 165, 233, 0.14)"
-                                          : stickyHeaderBg,
+                                        backgroundColor: attendanceDayColumnBackground({
+                                          isDark: isDarkUi,
+                                          isWeekend: Boolean(isWeekendCol),
+                                          inHighlightRange: inRange,
+                                          base: stickyHeaderBg,
+                                          variant: "header",
+                                        }),
                                         borderBottom: stickyBorder,
                                         boxShadow: inRange
                                           ? `inset 0 0 0 2px ${isDarkUi ? "rgba(56, 189, 248, 0.55)" : "rgba(14, 165, 233, 0.45)"}`
@@ -811,6 +825,8 @@ const AdminAttendanceTable = ({
                                 const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
                                 const inRange =
                                   !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
+                                const isWeekendCol =
+                                  !Number.isNaN(dayNum) && isWeekendDay(year, month, dayNum);
                                 const dayDetails = [
                                   checkIn ? `Check-in: ${checkIn}` : null,
                                   checkOut ? `Check-out: ${checkOut}` : null,
@@ -825,11 +841,13 @@ const AdminAttendanceTable = ({
                                     sx={{
                                       ...dayColSx,
                                       ...DAY_BODY_CELL_STACK_SX,
-                                      backgroundColor: inRange
-                                        ? isDarkUi
-                                          ? "rgba(14, 165, 233, 0.1)"
-                                          : "rgba(14, 165, 233, 0.12)"
-                                        : stickyBodyBg,
+                                      backgroundColor: attendanceDayColumnBackground({
+                                        isDark: isDarkUi,
+                                        isWeekend: isWeekendCol,
+                                        inHighlightRange: inRange,
+                                        base: stickyBodyBg,
+                                        variant: "body",
+                                      }),
                                       boxShadow: inRange
                                         ? `inset 0 0 0 1px ${isDarkUi ? "rgba(56, 189, 248, 0.35)" : "rgba(14, 165, 233, 0.35)"}`
                                         : undefined,

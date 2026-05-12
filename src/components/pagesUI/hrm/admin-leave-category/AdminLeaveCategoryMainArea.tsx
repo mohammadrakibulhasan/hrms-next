@@ -7,8 +7,12 @@ import AddLeaveCategoryModal from "./AddLeaveCategoryModal";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
+import { usePermission } from "@/hooks/usePermission";
+import { isAdminLeaveJourney } from "@/lib/leaveAdminJourney";
 
 const AdminLeaveCategoryMainArea = () => {
+  const { hasAnyRole } = usePermission();
+  const adminLeaveJourneyUX = isAdminLeaveJourney(hasAnyRole);
   const [modalOpen, setModalOpen] = useState(false);
   const [summaryData, setSummaryData] = useState<any>(null);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -53,7 +57,7 @@ const AdminLeaveCategoryMainArea = () => {
 
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
           {/* <LeaveCategorySummary data={summaryData} /> */}
-          <LeaveCategoryTable data={tableData} refetch={fetchData} />
+          <LeaveCategoryTable data={tableData} refetch={fetchData} adminLeaveJourneyUX={adminLeaveJourneyUX} />
         </div>
         {modalOpen && (
           <AddLeaveCategoryModal

@@ -1,17 +1,32 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import LeaveBalanceTable from "./LeaveBalanceTable";
 import { ILeaveCategory } from "@/interface/table.interface";
 import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
+import { isHalfDayCategoryName } from "@/lib/leaveBalance";
+import { usePermission } from "@/hooks/usePermission";
+import { isAdminLeaveJourney } from "@/lib/leaveAdminJourney";
+import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 
 const LeaveBalanceMainArea = () => {
+    const { hasAnyRole } = usePermission();
+    const adminLeaveJourneyUX = isAdminLeaveJourney(hasAnyRole);
     const [loading, setLoading] = useState(true);
     const [tableData, setTableData] = useState<any[]>([]);
     const [categories, setCategories] = useState<ILeaveCategory[]>([]);
-    const [selectedYear, setSelectedYear] = useState<number>(2026);
+    const appliedYearDefault = useRef(false);
+    const [selectedYear, setSelectedYear] = useState(2026);
+
+    useEffect(() => {
+        if (appliedYearDefault.current) return;
+        appliedYearDefault.current = true;
+        if (adminLeaveJourneyUX) {
+            setSelectedYear(Number(todayYmdDhaka().slice(0, 4)));
+        }
+    }, [adminLeaveJourneyUX]);
 
     const yearOptions = useMemo(() => {
         const now = new Date().getFullYear();
@@ -47,7 +62,9 @@ const LeaveBalanceMainArea = () => {
             }));
 
             setCategories(
-                balanceCategories.filter((cat) => !isWorkFromHomeCategoryName(cat.name)),
+                balanceCategories.filter(
+                    (cat) => !isWorkFromHomeCategoryName(cat.name) && !isHalfDayCategoryName(cat.name),
+                ),
             );
 
             const processedData = (rows || []).map((row: { user: any; balances: { categoryId: number; used: number; total: number }[] }) => ({
@@ -117,7 +134,13 @@ const LeaveBalanceMainArea = () => {
                             </div>
                         </div>
                     </div>
-                    <LeaveBalanceTable data={tableData} categories={categories} loading={loading} year={selectedYear} />
+                    <LeaveBalanceTable
+                        data={tableData}
+                        categories={categories}
+                        loading={loading}
+                        year={selectedYear}
+                        adminLeaveJourneyUX={adminLeaveJourneyUX}
+                    />
                 </div>
             </div>
         </div>

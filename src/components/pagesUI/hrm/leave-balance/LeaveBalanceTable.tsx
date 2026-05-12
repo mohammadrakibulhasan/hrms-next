@@ -15,19 +15,22 @@ import Link from "next/link";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { ILeaveCategory } from "@/interface/table.interface";
-import { formatBalanceNumber, isCasualCategoryName, isHalfDayCategoryName } from "@/lib/leaveBalance";
+import { formatBalanceNumber, isCasualCategoryName } from "@/lib/leaveBalance";
 
 interface LeaveBalanceTableProps {
     data: any[];
     categories: ILeaveCategory[];
     loading: boolean;
     year: number;
+    /** Super Admin / Tenant Admin: employee name sort control */
+    adminLeaveJourneyUX?: boolean;
 }
 
-const LeaveBalanceTable = ({ data, categories, loading, year }: LeaveBalanceTableProps) => {
+const LeaveBalanceTable = ({ data, categories, loading, year, adminLeaveJourneyUX = false }: LeaveBalanceTableProps) => {
     const [page, setPage] = useState(1);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [searchQuery, setSearchQuery] = useState("");
+    const [nameOrder, setNameOrder] = useState<"asc" | "desc">("asc");
 
     const handleChangePage = (newPage: number) => {
         setPage(newPage);
@@ -49,8 +52,20 @@ const LeaveBalanceTable = ({ data, categories, loading, year }: LeaveBalanceTabl
         row.user.email?.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+    const sortedRows = React.useMemo(() => {
+        if (!adminLeaveJourneyUX) return filteredRows;
+        const copy = [...filteredRows];
+        copy.sort((a, b) => {
+            const na = String(a?.user?.name ?? "").toLowerCase();
+            const nb = String(b?.user?.name ?? "").toLowerCase();
+            const c = na.localeCompare(nb, undefined, { sensitivity: "base" });
+            return nameOrder === "asc" ? c : -c;
+        });
+        return copy;
+    }, [filteredRows, adminLeaveJourneyUX, nameOrder]);
+
     // Pagination
-    const paginatedRows = filteredRows.slice(
+    const paginatedRows = sortedRows.slice(
         (page - 1) * rowsPerPage,
         (page - 1) * rowsPerPage + rowsPerPage
     );
@@ -68,23 +83,44 @@ const LeaveBalanceTable = ({ data, categories, loading, year }: LeaveBalanceTabl
                     handleChangeRowsPerPage={handleChangeRowsPerPage}
                     handleSearchChange={handleSearchChange}
                 />
+                {adminLeaveJourneyUX ? (
+                    <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <label htmlFor="leave-balance-name-order" className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                            Sort employees
+                        </label>
+                        <select
+                            id="leave-balance-name-order"
+                            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 [color-scheme:light] dark:border-gray-300 dark:bg-white dark:text-gray-900"
+                            value={nameOrder}
+                            onChange={(e) => {
+                                setNameOrder(e.target.value === "desc" ? "desc" : "asc");
+                                setPage(1);
+                            }}
+                        >
+                            <option value="asc">Name A–Z</option>
+                            <option value="desc">Name Z–A</option>
+                        </select>
+                    </div>
+                ) : null}
                 <p className="mb-2 text-xs text-body dark:text-body-dark">Year: {year}</p>
                 <Box sx={{ width: "100%" }} className="table-responsive">
                     <Paper sx={{ width: "100%", mb: 2 }}>
-                        <TableContainer className="table mb-[20px] hover multiple_tables w-full">
+                        <TableContainer className="table mb-[20px] hover multiple_tables w-full leave-balance-mat-table">
                             <Table className="whitespace-nowrap">
                                 <TableHead>
                                     <TableRow className="table__title">
                                         <TableCell className="table__title">Employee</TableCell>
                                         {categories.map((cat) => (
-                                            <TableCell key={cat.id} className="table__title" align="center">
+                                            <TableCell
+                                                key={cat.id}
+                                                className="table__title leave-balance-category-head"
+                                                align="center"
+                                            >
                                                 {cat.name} <br />
-                                                <span className="text-xs font-normal text-black dark:text-white">
+                                                <span className="block text-xs font-normal text-black dark:text-white">
                                                     {isCasualCategoryName(cat.name)
-                                                        ? "(casual days used / pool — half-days at ½)"
-                                                        : isHalfDayCategoryName(cat.name)
-                                                          ? "(half-day sessions / max — 2 sessions = 1 casual day)"
-                                                          : "(Used / Total)"}
+                                                        ? "(Used / Total [1 half-day = 0.5 casual day])"
+                                                        : "(Used / Total)"}
                                                 </span>
                                             </TableCell>
                                         ))}
@@ -120,13 +156,13 @@ const LeaveBalanceTable = ({ data, categories, loading, year }: LeaveBalanceTabl
                                                     const totalStr = formatBalanceNumber(Number(total));
 
                                                     return (
-                                                        <TableCell key={cat.id} align="center">
-                                                            <div className="w-[120px] mx-auto">
-                                                                <div className="flex justify-between text-xs mb-1">
+                                                        <TableCell key={cat.id} align="center" sx={{ verticalAlign: "middle" }}>
+                                                            <div className="w-[120px] mx-auto text-center">
+                                                                <div className="text-xs mb-1 tabular-nums">
                                                                     <span className={`font-semibold ${used > total ? 'text-red-500' : 'text-black dark:text-white'}`}>
                                                                         {usedStr}
                                                                     </span>
-                                                                    <span className="text-black dark:text-white">/ {totalStr}</span>
+                                                                    <span className="text-black dark:text-white">{" / "}{totalStr}</span>
                                                                 </div>
                                                                 <LinearProgress
                                                                     variant="determinate"

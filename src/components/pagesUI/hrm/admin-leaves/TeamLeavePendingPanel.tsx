@@ -7,9 +7,8 @@ import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { getImageUrl } from "@/lib/utils/imageUrl";
-import { pendingLeavesInRange } from "@/lib/teamLeavesDashboard";
+import { pendingLeavesInRange, leaveStartYmdDhaka } from "@/lib/teamLeavesDashboard";
 import { APP_TIMEZONE, parseBackendDate } from "@/lib/utils/calendarDate";
 import { usePermission } from "@/hooks/usePermission";
 import { apiService } from "@/services/apiService";
@@ -69,8 +68,10 @@ export type TeamLeavePendingPanelProps = {
   refetch: () => void;
   rangeStartYmd: string;
   rangeEndYmd: string;
-  /** My Leaves: hide employee/actions columns; status is read-only unless user can approve. */
+  /** My Leaves: hide employee column; status is read-only unless user can approve. */
   viewMode?: "team" | "self";
+  /** Super Admin / Tenant Admin: date order control + sort pending rows by start date. */
+  adminLeaveJourneyUX?: boolean;
 };
 
 const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
@@ -79,6 +80,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
   rangeStartYmd,
   rangeEndYmd,
   viewMode = "team",
+  adminLeaveJourneyUX = false,
 }) => {
   const self = viewMode === "self";
   const { checkPermission } = usePermission();
@@ -86,14 +88,21 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
   const canRejectLeave = checkPermission("reject leave");
 
   const [page, setPage] = useState(1);
+  const [pendingDateOrder, setPendingDateOrder] = useState<"desc" | "asc">("desc");
 
-  const rows = useMemo(
-    () =>
-      rangeStartYmd && rangeEndYmd && rangeStartYmd <= rangeEndYmd
-        ? pendingLeavesInRange(tableData || [], rangeStartYmd, rangeEndYmd, !self)
-        : [],
-    [tableData, rangeStartYmd, rangeEndYmd, self],
-  );
+  const rows = useMemo(() => {
+    if (!rangeStartYmd || !rangeEndYmd || rangeStartYmd > rangeEndYmd) return [];
+    let list = pendingLeavesInRange(tableData || [], rangeStartYmd, rangeEndYmd, !self);
+    if (adminLeaveJourneyUX && list.length > 0) {
+      list = [...list].sort((a, b) => {
+        const sa = leaveStartYmdDhaka(a) ?? "";
+        const sb = leaveStartYmdDhaka(b) ?? "";
+        const cmp = sa.localeCompare(sb);
+        return pendingDateOrder === "desc" ? -cmp : cmp;
+      });
+    }
+    return list;
+  }, [tableData, rangeStartYmd, rangeEndYmd, self, adminLeaveJourneyUX, pendingDateOrder]);
 
   const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
 
@@ -105,7 +114,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
 
   useEffect(() => {
     setPage(1);
-  }, [rangeStartYmd, rangeEndYmd]);
+  }, [rangeStartYmd, rangeEndYmd, pendingDateOrder]);
 
   const paginatedRows = useMemo(() => {
     const start = (page - 1) * ROWS_PER_PAGE;
@@ -133,30 +142,50 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
   };
 
   return (
-    <div className="col-span-12 mb-6">
-      <div className="card__wrapper rounded-xl border border-borderLightest dark:border-borderLightest-dark">
-        <div className="mb-4 flex flex-wrap items-center gap-2">
-          <h5 className="card__heading-title mb-0 text-heading dark:text-slate-100">
-            {self ? "Your pending requests" : "Pending approvals"}
-          </h5>
-          <span
-            className="inline-flex min-h-[22px] min-w-[22px] items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white"
-            aria-label={`${rows.length} pending`}
-          >
-            {rows.length}
-          </span>
+    <div className="col-span-12 mb-6 min-w-0">
+      <div className="card__wrapper rounded-xl border border-borderLightest p-3 sm:p-4 dark:border-borderLightest-dark">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <h5 className="card__heading-title mb-0 text-heading dark:text-slate-100">
+              {self ? "Your pending requests" : "Pending approvals"}
+            </h5>
+            <span
+              className="inline-flex min-h-[22px] min-w-[22px] items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-semibold text-white"
+              aria-label={`${rows.length} pending`}
+            >
+              {rows.length}
+            </span>
+          </div>
+          {adminLeaveJourneyUX && !self ? (
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+              <label
+                htmlFor="pending-leaves-date-order"
+                className="shrink-0 text-sm font-medium text-heading dark:text-slate-100"
+              >
+                Sort by start date
+              </label>
+              <select
+                id="pending-leaves-date-order"
+                className="form-control !text-black !opacity-100 w-full min-w-[10rem] py-2 text-sm sm:w-auto"
+                value={pendingDateOrder}
+                onChange={(e) => setPendingDateOrder(e.target.value === "asc" ? "asc" : "desc")}
+              >
+                <option value="desc">Newest first</option>
+                <option value="asc">Oldest first</option>
+              </select>
+            </div>
+          ) : null}
         </div>
         <div className="min-w-0 overflow-x-auto">
           <table
-            className={`w-full table-fixed border-collapse text-left text-sm ${self ? "min-w-[640px]" : "min-w-[860px]"}`}
+            className={`w-full table-fixed border-collapse text-left text-sm ${self ? "min-w-[640px]" : "min-w-[740px]"}`}
           >
             <colgroup>
-              {!self && <col className="w-[20%]" />}
-              <col className={self ? "w-[18%]" : "w-[15%]"} />
-              <col className={self ? "min-w-[220px] w-[32%]" : "min-w-[200px] w-[24%]"} />
-              <col className={self ? "w-[12%]" : "w-[10%]"} />
-              <col className={self ? "w-[22%]" : "w-[18%]"} />
-              {!self && <col className="w-[13%]" />}
+              {!self && <col className="w-[22%]" />}
+              <col className={self ? "w-[18%]" : "w-[18%]"} />
+              <col className={self ? "min-w-[220px] w-[32%]" : "min-w-[220px] w-[28%]"} />
+              <col className={self ? "w-[12%]" : "w-[12%]"} />
+              <col className={self ? "w-[22%]" : "w-[22%]"} />
             </colgroup>
             <thead>
               <tr className="border-b border-borderLightest dark:border-borderLightest-dark">
@@ -180,17 +209,12 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                 <th className="whitespace-nowrap pb-2 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
                   Status
                 </th>
-                {!self && (
-                  <th className="whitespace-nowrap pb-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
-                    Actions
-                  </th>
-                )}
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={self ? 4 : 6} className="py-8 text-center text-slate-500 dark:text-slate-400">
+                  <td colSpan={self ? 4 : 5} className="py-8 text-center text-slate-500 dark:text-slate-400">
                     No pending requests.
                   </td>
                 </tr>
@@ -246,20 +270,23 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                             }}
                             onClick={(e) => e.stopPropagation()}
                             size="small"
-                            className={`bd-badge ${stausClass} !text-white h-[32px] max-w-full border-none`}
+                            className={`bd-badge ${stausClass} !text-white min-h-[32px] max-w-full border-none`}
                             sx={{
+                              borderRadius: "9999px",
                               minWidth: 118,
                               "& .MuiSelect-select": {
                                 paddingRight: "28px !important",
-                                paddingLeft: "10px !important",
+                                paddingLeft: "12px !important",
                                 color: "white !important",
-                                fontSize: "0.8rem",
+                                fontWeight: 600,
+                                fontSize: "11px",
+                                letterSpacing: "0.04em",
                               },
                               "& .MuiOutlinedInput-notchedOutline": {
                                 border: "none",
                               },
                               "& .MuiSvgIcon-root": {
-                                color: "white",
+                                color: "rgba(255,255,255,0.92)",
                               },
                             }}
                           >
@@ -268,30 +295,13 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                             <MenuItem value="rejected">Rejected</MenuItem>
                           </Select>
                         ) : (
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium text-white ${stausClass}`}
-                          >
+                          <span className={`bd-badge ${stausClass} !text-white min-w-[96px]`}>
                             {String(row?.status ?? "pending")
                               .charAt(0)
                               .toUpperCase() + String(row?.status ?? "pending").slice(1).toLowerCase()}
                           </span>
                         )}
                       </td>
-                      {!self && (
-                        <td className="py-2.5 align-middle">
-                          {uid ? (
-                            <Link
-                              href={`/employee-profile/${uid}`}
-                              className="inline-flex rounded-full p-1 text-slate-500 hover:bg-slate-200/80 hover:text-sky-600 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-sky-300"
-                              aria-label="View employee"
-                            >
-                              <InfoOutlinedIcon fontSize="small" />
-                            </Link>
-                          ) : (
-                            <span className="text-slate-500 dark:text-slate-500">—</span>
-                          )}
-                        </td>
-                      )}
                     </tr>
                   );
                 })

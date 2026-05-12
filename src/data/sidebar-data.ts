@@ -89,7 +89,7 @@ const sidebarData: SidebarCategory[] = [
   },
   {
     id: 3,
-    category: "Events & holidays",
+    category: "Events & Holidays",
     items: [
       {
         id: 8,
@@ -98,12 +98,6 @@ const sidebarData: SidebarCategory[] = [
         link: "/holidays",
         permissions: [PERMISSIONS.VIEW_HOLIDAYS],
       },
-    ],
-  },
-  {
-    id: 4,
-    category: "Calendar",
-    items: [
       {
         id: 10,
         label: "Calendar",
@@ -212,7 +206,7 @@ const sidebarData: SidebarCategory[] = [
       {
         id: 73,
         label: "Finance Head approval",
-        icon: "icon-checklist",
+        icon: "icon-clipboard-list-check",
         link: "/sde/approve",
         permissions: [PERMISSIONS.APPROVE_EXPENSES],
         roles: [ROLE_NAMES.FINANCE_HEAD],
@@ -220,7 +214,7 @@ const sidebarData: SidebarCategory[] = [
       {
         id: 76,
         label: "Tenant Admin approval",
-        icon: "icon-checklist",
+        icon: "icon-clipboard-list-check",
         link: "/sde/approve",
         permissions: [PERMISSIONS.APPROVE_EXPENSES],
         roles: [ROLE_NAMES.TENANT_ADMIN, ROLE_NAMES.SUPER_ADMIN],
@@ -228,14 +222,14 @@ const sidebarData: SidebarCategory[] = [
       {
         id: 74,
         label: "Payment updates",
-        icon: "icon-bank",
+        icon: "icon-money-check-dollar",
         link: "/sde/payments",
         permissions: [PERMISSIONS.MARK_EXPENSES_PAID],
       },
       {
         id: 75,
         label: "SDE categories",
-        icon: "icon-settings",
+        icon: "icon-tags",
         link: "/sde/categories",
         permissions: [PERMISSIONS.MANAGE_SDE_CATEGORIES],
       },

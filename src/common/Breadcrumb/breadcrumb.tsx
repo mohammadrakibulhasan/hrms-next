@@ -9,10 +9,10 @@ interface TBreadcrumb {
 const Breadcrumb = ({ breadTitle, subTitle }: TBreadcrumb) => {
   return (
     <>
-      <div className="breadcrumb__area">
-        <div className="breadcrumb__wrapper mb-[25px]">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
+      <div className="breadcrumb__area min-w-0">
+        <div className="breadcrumb__wrapper mb-[25px] min-w-0">
+          <nav className="min-w-0">
+            <ol className="breadcrumb mb-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <li className="breadcrumb-item">
                 <Link href="/">{subTitle}</Link>
               </li>

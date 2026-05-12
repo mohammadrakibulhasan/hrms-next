@@ -16,7 +16,13 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IAdminAttendance } from "@/interface/table.interface";
 import { attendanceLabelToBadge } from "@/lib/attendanceBadge";
 import { buildMyAttendanceGridRow } from "@/lib/myAttendanceGrid";
-import { dateKeysForMonth, getDaysInMonth, weekdayShortForDay } from "@/lib/attendanceMonthUtils";
+import {
+  attendanceDayColumnBackground,
+  dateKeysForMonth,
+  getDaysInMonth,
+  isWeekendDay,
+  weekdayShortForDay,
+} from "@/lib/attendanceMonthUtils";
 import useGlobalContext from "@/hooks/use-context";
 import { useAuth } from "@/contexts/AuthContext";
 import AttendanceStatusLegend from "../attendance/AttendanceStatusLegend";
@@ -98,6 +104,7 @@ const EmployeeAttendanceTable = ({
   const open = Boolean(anchorEl);
 
   const stickyBodyBg = isDarkUi ? "#1e293b" : "#ffffff";
+  const stickyHeaderBg = isDarkUi ? "#334155" : "#f8f9fd";
 
   return (
     <>
@@ -116,15 +123,33 @@ const EmployeeAttendanceTable = ({
                   <Table aria-labelledby="tableTitle" className="whitespace-nowrap">
                     <TableHead>
                       <TableRow className="table__title">
-                        {headCells.map((headCell) => (
-                          <TableCell
-                            className="table__title table_head_custom text-center"
-                            key={headCell.id}
-                            sx={{ whiteSpace: "pre-line", lineHeight: 1.2, verticalAlign: "middle" }}
-                          >
-                            {headCell.label}
-                          </TableCell>
-                        ))}
+                        {headCells.map((headCell) => {
+                          const dayNum = parseInt(String(headCell.id).replace(/^date/, ""), 10);
+                          const inRange =
+                            !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
+                          const isWeekendCol =
+                            !Number.isNaN(dayNum) && isWeekendDay(y, m, dayNum);
+                          return (
+                            <TableCell
+                              className="table__title table_head_custom text-center"
+                              key={headCell.id}
+                              sx={{
+                                whiteSpace: "pre-line",
+                                lineHeight: 1.2,
+                                verticalAlign: "middle",
+                                backgroundColor: attendanceDayColumnBackground({
+                                  isDark: isDarkUi,
+                                  isWeekend: isWeekendCol,
+                                  inHighlightRange: inRange,
+                                  base: stickyHeaderBg,
+                                  variant: "header",
+                                }),
+                              }}
+                            >
+                              {headCell.label}
+                            </TableCell>
+                          );
+                        })}
                       </TableRow>
                     </TableHead>
                     <TableBody className="table__body">
@@ -162,6 +187,8 @@ const EmployeeAttendanceTable = ({
                                 const dayNum = parseInt(String(dateKey).replace(/^date/, ""), 10);
                                 const inRange =
                                   !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
+                                const isWeekendCol =
+                                  !Number.isNaN(dayNum) && isWeekendDay(y, m, dayNum);
 
                                 return (
                                   <TableCell
@@ -169,11 +196,13 @@ const EmployeeAttendanceTable = ({
                                     sx={{
                                       textAlign: "center",
                                       verticalAlign: "middle",
-                                      backgroundColor: inRange
-                                        ? isDarkUi
-                                          ? "rgba(14, 165, 233, 0.1)"
-                                          : "rgba(14, 165, 233, 0.12)"
-                                        : stickyBodyBg,
+                                      backgroundColor: attendanceDayColumnBackground({
+                                        isDark: isDarkUi,
+                                        isWeekend: isWeekendCol,
+                                        inHighlightRange: inRange,
+                                        base: stickyBodyBg,
+                                        variant: "body",
+                                      }),
                                       boxShadow: inRange
                                         ? `inset 0 0 0 1px ${
                                             isDarkUi

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import AdminLeaveTable from "./AdminLeaveTable";
 import TeamLeaveStatCards from "./TeamLeaveStatCards";
@@ -17,8 +17,11 @@ import {
   sumApprovedDaysForCategoryInFilteredRows,
   type LeaveCategoryRef,
 } from "@/lib/teamLeavesDashboard";
+import { ROLE_NAMES } from "@/lib/accessControl";
+import { isAdminLeaveJourney as checkAdminLeaveJourney } from "@/lib/leaveAdminJourney";
 import AddAdminLeaveModal from "./AddAdminLeaveModal";
 import { apiService } from "@/services/apiService";
+import { usePermission } from "@/hooks/usePermission";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
@@ -58,12 +61,27 @@ function deriveCategoriesFromRows(tableData: any[]): LeaveCategoryRef[] {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const ORG_WIDE_LEAVE_ROLES = [
+  ROLE_NAMES.SUPER_ADMIN,
+  ROLE_NAMES.TENANT_ADMIN,
+  ROLE_NAMES.HR,
+] as const;
+const SUPERVISOR_LEAVE_ROLES = ["Line Manager", "Team Lead"] as const;
+
 const AdminLeavesMainArea = () => {
   const searchParams = useSearchParams();
+  const { hasAnyRole } = usePermission();
+  const isTenantAdmin = hasAnyRole([ROLE_NAMES.TENANT_ADMIN]);
+  const canViewOrgWideLeaves = hasAnyRole([...ORG_WIDE_LEAVE_ROLES]);
+  const isLeaveTeamSupervisor = hasAnyRole([...SUPERVISOR_LEAVE_ROLES]);
+  const showLeaveReportingFilter = canViewOrgWideLeaves || isLeaveTeamSupervisor;
+  const adminLeaveJourneyUX = checkAdminLeaveJourney(hasAnyRole);
+
   const onLeaveToday = searchParams.get("onLeaveToday") === "1";
   const statusFilter = (searchParams.get("status") || "").toLowerCase();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [reportingScope, setReportingScope] = useState<"all" | "my_team">("all");
   const [tableData, setTableData] = useState<any[]>([]);
   const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,6 +98,31 @@ const AdminLeavesMainArea = () => {
 
   const fromParam = searchParams.get("from");
   const toParam = searchParams.get("to");
+  const appliedAdminTodayDefault = useRef(false);
+
+  useEffect(() => {
+    if (appliedAdminTodayDefault.current) return;
+    if (
+      fromParam &&
+      toParam &&
+      /^\d{4}-\d{2}-\d{2}$/.test(fromParam) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(toParam)
+    ) {
+      appliedAdminTodayDefault.current = true;
+      return;
+    }
+    if (onLeaveToday) {
+      appliedAdminTodayDefault.current = true;
+      return;
+    }
+    if (adminLeaveJourneyUX) {
+      const t = todayYmdDhaka();
+      setRangeStart(t);
+      setRangeEnd(t);
+    }
+    appliedAdminTodayDefault.current = true;
+  }, [fromParam, toParam, adminLeaveJourneyUX, onLeaveToday]);
+
   useEffect(() => {
     if (!fromParam || !toParam) return;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fromParam) || !/^\d{4}-\d{2}-\d{2}$/.test(toParam)) return;
@@ -144,10 +187,29 @@ const AdminLeavesMainArea = () => {
     [rangeStart, rangeEnd],
   );
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const result = await apiService.get(`/tenant/leaves/leave-data?year=${dashboardYear}`);
+      const effectiveScope =
+        !canViewOrgWideLeaves && isLeaveTeamSupervisor ? "my_team" : reportingScope;
+      const params = new URLSearchParams();
+      params.set("year", String(dashboardYear));
+      if (
+        isTenantAdmin &&
+        rangeStart &&
+        rangeEnd &&
+        /^\d{4}-\d{2}-\d{2}$/.test(rangeStart) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(rangeEnd)
+      ) {
+        const lo = rangeStart <= rangeEnd ? rangeStart : rangeEnd;
+        const hi = rangeStart <= rangeEnd ? rangeEnd : rangeStart;
+        params.set("from", lo);
+        params.set("to", hi);
+      }
+      if (effectiveScope === "my_team") {
+        params.set("reporting_scope", "my_team");
+      }
+      const result = await apiService.get(`/tenant/leaves/leave-data?${params.toString()}`);
       if (result.success) {
         setTableData(result.data.leave_requests);
         setLeaveCategoriesFromApi(normalizeCategoriesFromApi(result.data.leave_categories));
@@ -158,28 +220,59 @@ const AdminLeavesMainArea = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [
+    dashboardYear,
+    reportingScope,
+    canViewOrgWideLeaves,
+    isLeaveTeamSupervisor,
+    isTenantAdmin,
+    rangeStart,
+    rangeEnd,
+  ]);
 
   useEffect(() => {
     void fetchData();
-  }, [dashboardYear]);
+  }, [fetchData]);
 
   return (
     <>
-      <div className="app__slide-wrapper min-w-0">
-        <div className="breadcrumb__wrapper mb-[25px]">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                Leave Admin
-              </li>
-            </ol>
-          </nav>
+      <div className="admin-leaves-page app__slide-wrapper w-full min-w-0 max-w-full">
+        <div className="mb-6 min-w-0 space-y-4 sm:mb-8">
+          <div className="breadcrumb__wrapper mb-0">
+            <nav>
+              <ol className="breadcrumb flex items-center mb-0">
+                <li className="breadcrumb-item">
+                  <Link href="/">Home</Link>
+                </li>
+                <li className="breadcrumb-item active" aria-current="page">
+                  Leave Admin
+                </li>
+              </ol>
+            </nav>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm dark:border-slate-600 dark:bg-slate-900/90 sm:px-5 sm:py-4">
+            <TeamLeaveDashboardFilters
+              variant="inline"
+              preset={isTenantAdmin ? "month-range" : "year"}
+              rangeStart={rangeStart}
+              rangeEnd={rangeEnd}
+              onRangeChange={({ rangeStart: rs, rangeEnd: re }) => {
+                setRangeStart(rs);
+                setRangeEnd(re);
+              }}
+              reportingScopeFilter={
+                showLeaveReportingFilter
+                  ? {
+                      value: reportingScope,
+                      onChange: setReportingScope,
+                      allowOrgWideChoice: canViewOrgWideLeaves,
+                    }
+                  : undefined
+              }
+            />
+          </div>
         </div>
-        <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
+        <div className="grid min-w-0 grid-cols-12 gap-x-4 gap-y-6 sm:gap-x-6">
           {onLeaveToday && !loading && filteredTableData.length > 0 && (
             <div className="col-span-12 mb-4">
               <div className="card__wrapper border border-primary/30 bg-primary/5">
@@ -255,43 +348,44 @@ const AdminLeavesMainArea = () => {
             </div>
           )}
           <>
-            <TeamLeaveDashboardFilters
-              preset="year"
-              rangeStart={rangeStart}
-              rangeEnd={rangeEnd}
-              onRangeChange={({ rangeStart: rs, rangeEnd: re }) => {
-                setRangeStart(rs);
-                setRangeEnd(re);
-              }}
-            />
             <TeamLeaveStatCards
               categories={categoryKpis}
               pendingCount={pendingInRange}
               periodLabel={periodLabel}
             />
-            <div className="col-span-12 mb-6 grid min-w-0 gap-6 lg:grid-cols-2">
-              <TeamLeaveTrendChart
-                tableData={trendApprovedRows}
-                leaveCategories={leaveCategoriesExWfh}
-                rangeStartYmd={rangeStart}
-                rangeEndYmd={rangeEnd}
-              />
-              <TeamLeaveUpcomingTable
-                tableData={tableData}
-                rangeStartYmd={rangeStart}
-                rangeEndYmd={rangeEnd}
-              />
+            <div className="col-span-12 mb-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
+              <div className="min-w-0">
+                <TeamLeaveTrendChart
+                  tableData={trendApprovedRows}
+                  leaveCategories={leaveCategoriesExWfh}
+                  rangeStartYmd={rangeStart}
+                  rangeEndYmd={rangeEnd}
+                />
+              </div>
+              <div className="min-w-0">
+                <TeamLeaveUpcomingTable
+                  tableData={tableData}
+                  rangeStartYmd={rangeStart}
+                  rangeEndYmd={rangeEnd}
+                  adminLeaveJourneyUX={adminLeaveJourneyUX}
+                />
+              </div>
             </div>
             <TeamLeavePendingPanel
               tableData={tableData}
               refetch={fetchData}
               rangeStartYmd={rangeStart}
               rangeEndYmd={rangeEnd}
+              adminLeaveJourneyUX={adminLeaveJourneyUX}
             />
           </>
-          <div className="col-span-12">
-            <h5 className="card__heading-title mb-4">All leave requests</h5>
-            <AdminLeaveTable data={filteredTableData} refetch={fetchData} />
+          <div className="col-span-12 min-w-0 pt-2">
+            <h5 className="card__heading-title mb-3 text-center sm:mb-4">All leave requests</h5>
+            <AdminLeaveTable
+              data={filteredTableData}
+              refetch={fetchData}
+              adminLeaveJourneyUX={adminLeaveJourneyUX}
+            />
           </div>
         </div>
         {modalOpen && (

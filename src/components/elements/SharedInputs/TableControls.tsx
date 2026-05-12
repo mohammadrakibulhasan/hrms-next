@@ -13,6 +13,8 @@ interface TableControlsProps {
   handleSearchChange: (query: string) => void;
   rowsPerPageOptions?: number[];
   searchPlaceholder?: string;
+  /** Renders after Search, immediately before `endAdornment` (e.g. date filters left of Export). */
+  beforeExport?: React.ReactNode;
   /** Renders after the search field in the same flex row (e.g. Export) so controls share one baseline. */
   endAdornment?: React.ReactNode;
 }
@@ -24,6 +26,7 @@ const TableControls: React.FC<TableControlsProps> = ({
   handleSearchChange,
   rowsPerPageOptions = [5, 10, 15, 20, 25, 50, 100],
   searchPlaceholder,
+  beforeExport,
   endAdornment,
 }) => {
   const { theme: appTheme } = useGlobalContext();
@@ -176,6 +179,22 @@ const TableControls: React.FC<TableControlsProps> = ({
             }}
           />
         </Stack>
+        {beforeExport ? (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexShrink: 1,
+              minWidth: 0,
+              width: { xs: "100%", sm: "auto" },
+              maxWidth: "100%",
+              alignSelf: { xs: "stretch", sm: "center" },
+              justifyContent: { xs: "stretch", sm: "flex-end" },
+            }}
+          >
+            {beforeExport}
+          </Box>
+        ) : null}
         {endAdornment ? (
           <Box
             sx={{

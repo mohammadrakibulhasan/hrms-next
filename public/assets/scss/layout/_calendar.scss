@@ -25,6 +25,34 @@
 	.fc .fc-toolbar-title {
 		@apply m-0 w-full px-1 text-center sm:w-auto;
 	}
+
+	/* Week/Day time grid: readable column headers + smooth horizontal scroll (pairs with dayMinWidth in CalendarMainArea) */
+	.fc-timeGrid-view {
+		.fc-scrollgrid-section-header .fc-scroller,
+		.fc-scrollgrid-section-body .fc-scroller {
+			overflow-x: auto;
+			-webkit-overflow-scrolling: touch;
+			overscroll-behavior-x: contain;
+		}
+
+		.fc-col-header-cell-cushion {
+			display: block;
+			white-space: normal;
+			overflow-wrap: anywhere;
+			text-align: center;
+			line-height: 1.2;
+			font-size: 0.65rem;
+			padding: 4px 3px;
+			hyphens: auto;
+		}
+
+		@media (min-width: 640px) {
+			.fc-col-header-cell-cushion {
+				font-size: 0.8rem;
+				padding: 5px 6px;
+			}
+		}
+	}
 }
 div.fc-scroller{
 	a.fc-col-header-cell-cushion {

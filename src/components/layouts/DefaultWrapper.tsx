@@ -1,7 +1,6 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import BackToTop from '@/common/BackToTop/BackToTop';
 import Preloader from '@/common/Preloader/Preloader';
 import DashboardFooter from './footer/FooterOne';
 import DashboardHeader from './header/DashboardHeader';
@@ -89,7 +88,6 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
             </div>
           ) : (
             <>
-              <BackToTop />
               {renderHeader()}
               <div className="page__body-main flex min-h-0 min-w-0 flex-1 flex-col">
                 {children}

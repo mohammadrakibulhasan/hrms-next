@@ -35,9 +35,8 @@ function approvedLeaves(leaves: IEmployeeLeave[]): IEmployeeLeave[] {
 }
 
 /**
- * Used for admin leave-balance columns.
- * - Casual: pool in casual days (full casual + half-day at 0.5 each).
- * - Half Day: count of half-day sessions = sum of calendar days in those requests (total_days), not casual equivalents (so 2 one-day half-days → 2, not 1).
+ * Used when deriving usage from raw leave rows (e.g. dashboard fallback).
+ * Casual column = full casual days + half-day leaves at 0.5 casual day per calendar day in total_days.
  */
 export function usedDaysForLeaveCategory(
   userApprovedLeaves: IEmployeeLeave[],

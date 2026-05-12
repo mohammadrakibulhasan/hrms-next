@@ -197,8 +197,48 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                             </div>
                             <div>
                                 <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Type</h6>
-                                <span className="inline-block px-3 py-1 text-xs font-semibold bg-blue-50 text-blue-600 rounded-md capitalize">
+                                <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md capitalize ${
+                                    event.extendedProps.type === 'announcement' 
+                                        ? 'bg-green-50 text-green-600' 
+                                        : 'bg-blue-50 text-blue-600'
+                                }`}>
                                     {event.extendedProps.type}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
+                    {event.extendedProps?.type === 'announcement' && event.extendedProps?.priority && (
+                        <div className="flex items-start gap-4">
+                            <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                <i className="fa-solid fa-flag text-lg"></i>
+                            </div>
+                            <div>
+                                <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Priority</h6>
+                                <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md capitalize ${
+                                    event.extendedProps.priority === 'urgent' 
+                                        ? 'bg-red-50 text-red-600'
+                                        : event.extendedProps.priority === 'high'
+                                        ? 'bg-orange-50 text-orange-600'
+                                        : event.extendedProps.priority === 'medium'
+                                        ? 'bg-yellow-50 text-yellow-600'
+                                        : 'bg-gray-50 text-gray-600'
+                                }`}>
+                                    {event.extendedProps.priority}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
+                    {event.extendedProps?.type === 'announcement' && event.extendedProps?.target_audience && (
+                        <div className="flex items-start gap-4">
+                            <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                                <i className="fa-solid fa-users text-lg"></i>
+                            </div>
+                            <div>
+                                <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Target Audience</h6>
+                                <span className="inline-block px-3 py-1 text-xs font-semibold bg-purple-50 text-purple-600 rounded-md capitalize">
+                                    {event.extendedProps.target_audience}
                                 </span>
                             </div>
                         </div>

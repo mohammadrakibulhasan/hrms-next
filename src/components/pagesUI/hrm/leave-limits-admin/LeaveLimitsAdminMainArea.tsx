@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import EmployeeLeaveLimitsSection from "@/components/pagesUI/hrm/employee-profile/EmployeeLeaveLimitsSection";
+import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 
 function displayName(u: Record<string, unknown>): string {
   const fn = String(u.first_name ?? "").trim();
@@ -25,6 +26,13 @@ const LeaveLimitsAdminMainArea = () => {
   const [users, setUsers] = useState<any[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(2026);
+  const appliedYearDefault = useRef(false);
+
+  useEffect(() => {
+    if (!isTenantAdmin || appliedYearDefault.current) return;
+    appliedYearDefault.current = true;
+    setSelectedYear(Number(todayYmdDhaka().slice(0, 4)));
+  }, [isTenantAdmin]);
 
   const loadUsers = useCallback(async () => {
     if (!isTenantAdmin) {

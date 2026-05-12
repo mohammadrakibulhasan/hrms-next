@@ -825,10 +825,10 @@ export const adminLeaveHeadCells: IHeadCell[] = [
     label: "Leave Type",
   },
   {
-    id: "leaveDuration",
+    id: "start_date_sort",
     numeric: false,
     disablePadding: false,
-    label: "Leave Duration",
+    label: "Leave duration",
   },
   {
     id: "reason",

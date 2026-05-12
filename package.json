@@ -17,6 +17,7 @@
     "@fullcalendar/daygrid": "^6.1.15",
     "@fullcalendar/list": "^6.1.15",
     "@fullcalendar/react": "^6.1.15",
+    "@fullcalendar/scrollgrid": "^6.1.15",
     "@fullcalendar/timegrid": "^6.1.15",
     "@material-tailwind/react": "^2.1.10",
     "@mui/icons-material": "^6.1.4",
