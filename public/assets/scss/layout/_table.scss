@@ -232,6 +232,55 @@ table.dataTable.display>tbody>tr.selected:hover>* {
 	}
 }
 
+// Company policies: only title/description wrap; date/status/actions stay intact (scroll horizontally)
+.policies-page-table {
+	.table__body td.policies-col-text {
+		white-space: normal;
+		word-break: break-word;
+		overflow-wrap: break-word;
+		vertical-align: top;
+	}
+
+	.table__body td.policies-col-compact {
+		white-space: nowrap;
+		word-break: normal;
+		overflow-wrap: normal;
+		vertical-align: middle;
+	}
+
+	.table__body td.policies-col-actions {
+		white-space: normal;
+		word-break: normal;
+		overflow-wrap: normal;
+		vertical-align: middle;
+		min-width: 9.5rem;
+	}
+}
+
+.policies-page-mat-table {
+	.MuiTableCell-root.policies-col-text {
+		white-space: normal !important;
+		word-break: break-word;
+		overflow-wrap: break-word;
+		vertical-align: top;
+	}
+
+	.MuiTableCell-root.policies-col-compact {
+		white-space: nowrap !important;
+		word-break: normal !important;
+		overflow-wrap: normal !important;
+		vertical-align: middle;
+	}
+
+	.MuiTableCell-root.policies-col-actions {
+		white-space: normal !important;
+		word-break: normal !important;
+		overflow-wrap: normal !important;
+		vertical-align: middle;
+		min-width: 9.5rem;
+	}
+}
+
 // Leave balance: category headers are multi-line; global mat-list head uses text-start
 .leave-balance-mat-table {
 	.MuiTableCell-head.leave-balance-category-head {

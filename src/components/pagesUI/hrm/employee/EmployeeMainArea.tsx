@@ -102,7 +102,7 @@ const EmployeeMainArea = () => {
         {loading ? (
           <div className="text-center py-10">Loading...</div>
         ) : (
-          <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
+          <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 gap-2">
             {employees?.map((employee, index) => (
               <EmployeeSingleCard key={index} employee={employee} onEdit={handleEdit} />
             ))}

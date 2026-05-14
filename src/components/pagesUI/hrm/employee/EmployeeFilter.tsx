@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { FormControl, MenuItem, Select, SelectChangeEvent } from "@mui/material";
 import { apiService } from "@/services/apiService";
 import { IDesignationsData, IDepartment } from "@/interface/common.interface";
+import { usePermission } from "@/hooks/usePermission";
 
 interface EmployeeFilterProps {
   onFilterChange: (filters: { name: string; id: string; designation: string; email: string; department: string; status: string }) => void;
@@ -11,7 +12,7 @@ interface EmployeeFilterProps {
 const EmployeeFilter = ({ onFilterChange }: EmployeeFilterProps) => {
   const [designations, setDesignations] = useState<IDesignationsData[]>([]);
   const [departments, setDepartments] = useState<IDepartment[]>([]);
-
+  const { checkPermission } = usePermission();
   const [filters, setFilters] = useState({
     name: "",
     id: "",
@@ -55,156 +56,156 @@ const EmployeeFilter = ({ onFilterChange }: EmployeeFilterProps) => {
 
   return (
     <>
-      <div className="grid grid-cols-12 gap-x-5 maxXs:gap-x-0 mb-[20px]">
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="search-box">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Employee Name"
-                value={filters.name}
-                onChange={(e) => handleChange("name", e.target.value)}
-              />
-            </div>
+      <div
+        className={[
+          "mb-5 grid w-full min-w-0 gap-3 sm:gap-4",
+          "[grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr))]",
+        ].join(" ")}
+      >
+        <div className="card__wrapper min-w-0">
+          <div className="search-box min-w-0">
+            <input
+              type="text"
+              className="form-control w-full min-w-0"
+              placeholder="Employee Name"
+              value={filters.name}
+              onChange={(e) => handleChange("name", e.target.value)}
+            />
           </div>
         </div>
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="search-box">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Employee ID"
-                value={filters.id}
-                onChange={(e) => handleChange("id", e.target.value)}
-              />
-            </div>
+        <div className="card__wrapper min-w-0">
+          <div className="search-box min-w-0">
+            <input
+              type="text"
+              className="form-control w-full min-w-0"
+              placeholder="Employee ID"
+              value={filters.id}
+              onChange={(e) => handleChange("id", e.target.value)}
+            />
           </div>
         </div>
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="search-box">
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Email"
-                value={filters.email}
-                onChange={(e) => handleChange("email", e.target.value)}
-              />
-            </div>
+        <div className="card__wrapper min-w-0">
+          <div className="search-box min-w-0">
+            <input
+              type="text"
+              className="form-control w-full min-w-0"
+              placeholder="Email"
+              value={filters.email}
+              onChange={(e) => handleChange("email", e.target.value)}
+            />
           </div>
         </div>
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="from__input-box select-wrapper">
-              <div className="mz-default-select">
-                <FormControl sx={{ m: 1, minWidth: '100%' }}>
-                  <Select
-                    displayEmpty
-                    value={filters.designation}
-                    onChange={(e) => handleSelectChange(e, "designation")}
-                    renderValue={(selected) => {
-                      if (selected.length === 0) {
-                        return <span className="text-gray-400">Designation</span>;
-                      }
-                      const selectedDesignation = designations.find(d => String(d.id) === selected || d.name === selected);
-                      return selectedDesignation ? selectedDesignation.name : selected;
-                    }}
-                    MenuProps={{
-                      disableScrollLock: true,
-                    }}
-                    sx={{
-                      '.MuiSelect-select': {
-                        padding: '10px 14px',
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <em>All Designations</em>
+        {checkPermission('view designations') && (
+        <div className="card__wrapper min-w-0">
+          <div className="from__input-box select-wrapper min-w-0">
+            <div className="mz-default-select min-w-0">
+              <FormControl sx={{ m: 0, minWidth: 0, width: "100%" }}>
+                <Select
+                  displayEmpty
+                  fullWidth
+                  value={filters.designation}
+                  onChange={(e) => handleSelectChange(e, "designation")}
+                  renderValue={(selected) => {
+                    if (selected.length === 0) {
+                      return <span className="text-gray-400">Designation</span>;
+                    }
+                    const selectedDesignation = designations.find(d => String(d.id) === selected || d.name === selected);
+                    return selectedDesignation ? selectedDesignation.name : selected;
+                  }}
+                  MenuProps={{
+                    disableScrollLock: true,
+                  }}
+                  sx={{
+                    '.MuiSelect-select': {
+                      padding: '10px 14px',
+                    }
+                  }}
+                >
+                  <MenuItem value="">
+                    <em>All Designations</em>
+                  </MenuItem>
+                  {designations.map((option) => (
+                    <MenuItem key={option.id} value={String(option.id)} className="menu-item">
+                      {option.name}
                     </MenuItem>
-                    {designations.map((option) => (
-                      <MenuItem key={option.id} value={String(option.id)} className="menu-item">
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </div>
+                  ))}
+                </Select>
+              </FormControl>
             </div>
           </div>
         </div>
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="from__input-box select-wrapper">
-              <div className="mz-default-select">
-                <FormControl sx={{ m: 1, minWidth: '100%' }}>
-                  <Select
-                    displayEmpty
-                    value={filters.department}
-                    onChange={(e) => handleSelectChange(e, "department")}
-                    renderValue={(selected) => {
-                      if (selected.length === 0) {
-                        return <span className="text-gray-400">Department</span>;
-                      }
-                      const selectedDep = departments.find(d => String(d.id) === selected);
-                      return selectedDep ? selectedDep.name : selected;
-                    }}
-                    MenuProps={{
-                      disableScrollLock: true,
-                    }}
-                    sx={{
-                      '.MuiSelect-select': {
-                        padding: '10px 14px',
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <em>All Departments</em>
+        )}
+        {checkPermission('view departments') && (
+        <div className="card__wrapper min-w-0">
+          <div className="from__input-box select-wrapper min-w-0">
+            <div className="mz-default-select min-w-0">
+              <FormControl sx={{ m: 0, minWidth: 0, width: "100%" }}>
+                <Select
+                  displayEmpty
+                  fullWidth
+                  value={filters.department}
+                  onChange={(e) => handleSelectChange(e, "department")}
+                  renderValue={(selected) => {
+                    if (selected.length === 0) {
+                      return <span className="text-gray-400">Department</span>;
+                    }
+                    const selectedDep = departments.find(d => String(d.id) === selected);
+                    return selectedDep ? selectedDep.name : selected;
+                  }}
+                  MenuProps={{
+                    disableScrollLock: true,
+                  }}
+                  sx={{
+                    '.MuiSelect-select': {
+                      padding: '10px 14px',
+                    }
+                  }}
+                >
+                  <MenuItem value="">
+                    <em>All Departments</em>
+                  </MenuItem>
+                  {departments.map((option) => (
+                    <MenuItem key={option.id} value={String(option.id)} className="menu-item">
+                      {option.name}
                     </MenuItem>
-                    {departments.map((option) => (
-                      <MenuItem key={option.id} value={String(option.id)} className="menu-item">
-                        {option.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </div>
+                  ))}
+                </Select>
+              </FormControl>
             </div>
           </div>
         </div>
-        <div className="col-span-12 md:col-span-6 xxl:col-span-2">
-          <div className="card__wrapper">
-            <div className="from__input-box select-wrapper">
-              <div className="mz-default-select">
-                <FormControl sx={{ m: 1, minWidth: '100%' }}>
-                  <Select
-                    displayEmpty
-                    value={filters.status || "active"}
-                    onChange={(e) => handleSelectChange(e, "status")}
-                    renderValue={(selected) => {
-                      if (selected.length === 0) {
-                        return <span className="text-gray-400">Status</span>;
-                      }
-                      return selected === "active" ? "Active" : "Inactive";
-                    }}
-                    MenuProps={{
-                      disableScrollLock: true,
-                    }}
-                    sx={{
-                      '.MuiSelect-select': {
-                        padding: '10px 14px',
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <em>All Status</em>
-                    </MenuItem>
-                    <MenuItem value="active" className="menu-item">Active</MenuItem>
-                    <MenuItem value="inactive" className="menu-item">Inactive</MenuItem>
-                  </Select>
-                </FormControl>
-              </div>
+        )}
+        <div className="card__wrapper min-w-0">
+          <div className="from__input-box select-wrapper min-w-0">
+            <div className="mz-default-select min-w-0">
+              <FormControl sx={{ m: 0, minWidth: 0, width: "100%" }}>
+                <Select
+                  displayEmpty
+                  fullWidth
+                  value={filters.status || "active"}
+                  onChange={(e) => handleSelectChange(e, "status")}
+                  renderValue={(selected) => {
+                    if (selected.length === 0) {
+                      return <span className="text-gray-400">Status</span>;
+                    }
+                    return selected === "active" ? "Active" : "Inactive";
+                  }}
+                  MenuProps={{
+                    disableScrollLock: true,
+                  }}
+                  sx={{
+                    '.MuiSelect-select': {
+                      padding: '10px 14px',
+                    }
+                  }}
+                >
+                  <MenuItem value="">
+                    <em>All Status</em>
+                  </MenuItem>
+                  <MenuItem value="active" className="menu-item">Active</MenuItem>
+                  <MenuItem value="inactive" className="menu-item">Inactive</MenuItem>
+                </Select>
+              </FormControl>
             </div>
           </div>
         </div>

@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation";
 import AdminLeaveTable from "./AdminLeaveTable";
 import TeamLeaveStatCards from "./TeamLeaveStatCards";
-import TeamLeaveTrendChart from "./TeamLeaveTrendChart";
 import TeamLeaveUpcomingTable from "./TeamLeaveUpcomingTable";
 import TeamLeavePendingPanel from "./TeamLeavePendingPanel";
 import TeamLeaveDashboardFilters from "./TeamLeaveDashboardFilters";
@@ -174,11 +173,6 @@ const AdminLeavesMainArea = () => {
 
   const pendingInRange = useMemo(
     () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "pending").length,
-    [dashboardRowsNoWfh],
-  );
-
-  const trendApprovedRows = useMemo(
-    () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "approved"),
     [dashboardRowsNoWfh],
   );
 
@@ -353,23 +347,13 @@ const AdminLeavesMainArea = () => {
               pendingCount={pendingInRange}
               periodLabel={periodLabel}
             />
-            <div className="col-span-12 mb-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2">
-              <div className="min-w-0">
-                <TeamLeaveTrendChart
-                  tableData={trendApprovedRows}
-                  leaveCategories={leaveCategoriesExWfh}
-                  rangeStartYmd={rangeStart}
-                  rangeEndYmd={rangeEnd}
-                />
-              </div>
-              <div className="min-w-0">
-                <TeamLeaveUpcomingTable
-                  tableData={tableData}
-                  rangeStartYmd={rangeStart}
-                  rangeEndYmd={rangeEnd}
-                  adminLeaveJourneyUX={adminLeaveJourneyUX}
-                />
-              </div>
+            <div className="col-span-12 mb-6 min-w-0">
+              <TeamLeaveUpcomingTable
+                tableData={tableData}
+                rangeStartYmd={rangeStart}
+                rangeEndYmd={rangeEnd}
+                adminLeaveJourneyUX={adminLeaveJourneyUX}
+              />
             </div>
             <TeamLeavePendingPanel
               tableData={tableData}

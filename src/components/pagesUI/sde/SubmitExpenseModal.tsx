@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { todayYmdAsiaDhaka, ymdInDhakaFromStored } from "@/lib/asiaDhakaDate";
 import { apiService } from "@/services/apiService";
 
 type Props = {
@@ -53,8 +54,11 @@ const SubmitExpenseModal = ({ open, onClose, onSaved, categories, editExpense = 
 
   useEffect(() => {
     if (!open) return;
+    const max = todayYmdAsiaDhaka();
     if (editExpense) {
-      setDate(editExpense.date?.slice(0, 10) || "");
+      const raw = ymdInDhakaFromStored(editExpense.date || "");
+      const safeDate = raw && raw > max ? max : raw;
+      setDate(safeDate);
       setCategoryId(editExpense.category_id ? String(editExpense.category_id) : "");
       setReason(editExpense.reason || "");
       setOtherCategoryNote(editExpense.other_expense_type || "");
@@ -85,12 +89,23 @@ const SubmitExpenseModal = ({ open, onClose, onSaved, categories, editExpense = 
 
   if (!open) return null;
 
+  const maxDate = todayYmdAsiaDhaka();
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       setSubmitting(true);
       if (isOtherCategory && !otherCategoryNote.trim()) {
         toast.error("Please specify the other expense type.");
+        return;
+      }
+
+      if (!date.trim()) {
+        toast.error("Please select the expense date.");
+        return;
+      }
+      if (date > maxDate) {
+        toast.error("Expense date cannot be in the future.");
         return;
       }
 
@@ -116,8 +131,7 @@ const SubmitExpenseModal = ({ open, onClose, onSaved, categories, editExpense = 
         fd.append("receipt_explanation", receiptExplanation);
       }
       if (editExpense?.id) {
-        fd.append("_method", "PUT");
-        await apiService.post(`/tenant/sde/expenses/${editExpense.id}`, fd);
+        await apiService.put(`/tenant/sde/expenses/${editExpense.id}`, fd);
         toast.success("Expense updated");
       } else {
         await apiService.post("/tenant/sde/expenses", fd);
@@ -164,7 +178,14 @@ const SubmitExpenseModal = ({ open, onClose, onSaved, categories, editExpense = 
         <form className="grid grid-cols-12 gap-4 px-5 py-5 text-black !opacity-100" onSubmit={submit}>
           <div className="col-span-12 md:col-span-6">
             <div className="form__input-title"><label className="!text-black !opacity-100">Date <span>*</span></label></div>
-            <input type="date" className="form-control !text-black !opacity-100" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <input
+              type="date"
+              className="form-control !text-black !opacity-100"
+              value={date}
+              max={maxDate}
+              onChange={(e) => setDate(e.target.value)}
+              required
+            />
           </div>
           <div className="col-span-12 md:col-span-6">
             <div className="form__input-title"><label className="!text-black !opacity-100">Category</label></div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
+import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
@@ -81,7 +82,7 @@ const SdeCategoriesMainArea = () => {
               {paginatedRows.map((r) => (
                 <tr key={r.id}>
                   <td>{r.name}</td>
-                  <td>{r.limit_amount || "-"}</td>
+                  <td>{r.limit_amount != null && String(r.limit_amount).trim() !== "" ? formatAmountDisplay(r.limit_amount) : "—"}</td>
                   <td>
                     <span className={`rounded-full px-2 py-1 text-xs font-medium ${r.is_active ? "bg-success/15 text-success" : "bg-danger/15 text-danger"}`}>
                       {r.is_active ? "Yes" : "No"}

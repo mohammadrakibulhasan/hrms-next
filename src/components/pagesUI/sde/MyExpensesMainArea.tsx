@@ -9,6 +9,8 @@ import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
 import { usePermission } from "@/hooks/usePermission";
+import { formatStoredDateForDisplay } from "@/lib/asiaDhakaDate";
+import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 
 type Expense = {
   id: number;
@@ -154,8 +156,14 @@ const MyExpensesMainArea = () => {
       </div>
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="card__wrapper col-span-12 md:col-span-4"><p className="text-xs text-black dark:text-white">Entries</p><h4>{totals.count}</h4></div>
-        <div className="card__wrapper col-span-12 md:col-span-4"><p className="text-xs text-black dark:text-white">Claimed amount</p><h4>{totals.amount.toFixed(2)}</h4></div>
-        <div className="card__wrapper col-span-12 md:col-span-4"><p className="text-xs text-black dark:text-white">Final amount</p><h4>{totals.final.toFixed(2)}</h4></div>
+        <div className="card__wrapper col-span-12 md:col-span-4">
+          <p className="text-xs text-black dark:text-white">Claimed amount</p>
+          <h4>{formatAmountDisplay(totals.amount)}</h4>
+        </div>
+        <div className="card__wrapper col-span-12 md:col-span-4">
+          <p className="text-xs text-black dark:text-white">Final amount</p>
+          <h4>{formatAmountDisplay(totals.final)}</h4>
+        </div>
       </div>
 
       <div className="card__wrapper">
@@ -204,9 +212,13 @@ const MyExpensesMainArea = () => {
             <tbody>
               {paginatedExpenses.map((e) => (
                 <tr key={e.id}>
-                  <td>{new Date(e.date).toLocaleDateString()}</td>
-                  <td>{e.amount}</td>
-                  <td>{e.final_amount || "-"}</td>
+                  <td>{formatStoredDateForDisplay(e.date)}</td>
+                  <td>{formatAmountDisplay(e.amount)}</td>
+                  <td>
+                    {e.final_amount != null && String(e.final_amount).trim() !== ""
+                      ? formatAmountDisplay(e.final_amount)
+                      : "—"}
+                  </td>
                   <td><span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{e.status}</span></td>
                   <td>{e.payment_status || "Pending"}</td>
                   <td>
@@ -221,25 +233,33 @@ const MyExpensesMainArea = () => {
                       "-"
                     )}
                   </td>
-                  <td>{(e.warnings || []).join(", ") || "-"}</td>
+                  <td className={`min-w-0 max-w-[240px] break-words text-sm ${(e.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
+                    {(e.warnings || []).join(", ") || "—"}
+                  </td>
                   <td>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-start gap-2">
                       <button
-                        className="btn btn-sm btn-outline-primary"
+                        type="button"
+                        className="table__icon edit"
+                        title="View expense"
+                        aria-label={`View expense #${e.id}`}
                         onClick={() => {
                           setEditExpense(e);
                           setOpen(true);
                         }}
                       >
-                        View
+                        <i className="fa-regular fa-eye" />
                       </button>
                       {canDeleteFromUi ? (
                         <button
-                          className="btn btn-sm btn-outline-danger"
+                          type="button"
+                          className="removeBtn table__icon delete"
+                          title="Delete expense"
+                          aria-label={`Delete expense #${e.id}`}
                           disabled={e.can_delete === false}
                           onClick={() => handleDelete(e)}
                         >
-                          Delete
+                          <i className="fa-regular fa-trash" />
                         </button>
                       ) : null}
                     </div>

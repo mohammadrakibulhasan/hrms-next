@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
@@ -311,23 +310,29 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
         </div>
 
         {rows.length > 0 && (
-          <Box
-            className="table-search-box mt-4 flex flex-col gap-3 border-t border-borderLightest pt-4 dark:border-borderLightest-dark sm:flex-row sm:items-center sm:justify-between"
-            sx={{ px: { xs: 0, sm: 1 } }}
-          >
-            <Box className="text-sm text-slate-600 dark:text-slate-400">
-              {`Showing ${(page - 1) * ROWS_PER_PAGE + 1} to ${Math.min(page * ROWS_PER_PAGE, rows.length)} of ${rows.length} entries`}
-            </Box>
-            <Pagination
-              count={totalPages}
-              page={page}
-              onChange={(_e, value) => setPage(value)}
-              variant="outlined"
-              shape="rounded"
-              className="manaz-pagination-button"
-              color="primary"
-            />
-          </Box>
+          <div className="mt-4 border-t border-borderLightest px-0 pt-4 sm:px-1 dark:border-borderLightest-dark">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              <p className="m-0 text-sm text-slate-600 dark:text-slate-400">
+                {`Showing ${(page - 1) * ROWS_PER_PAGE + 1} to ${Math.min(page * ROWS_PER_PAGE, rows.length)} of ${rows.length} entries`}
+              </p>
+              <div className="flex shrink-0 justify-center sm:justify-end">
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  onChange={(_e, value) => setPage(value)}
+                  variant="outlined"
+                  shape="rounded"
+                  className="manaz-pagination-button"
+                  color="primary"
+                  sx={{
+                    "& .MuiPagination-ul": {
+                      flexWrap: "nowrap",
+                    },
+                  }}
+                />
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </div>

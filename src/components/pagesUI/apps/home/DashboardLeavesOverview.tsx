@@ -40,8 +40,11 @@ function LeaveRowsTable({ rows, showStatus }: { rows: DashboardLeaveRow[]; showS
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-0 border-collapse text-left text-sm">
+    <div
+      className="min-w-0 overflow-x-auto overscroll-x-contain"
+      style={{ WebkitOverflowScrolling: "touch" }}
+    >
+      <table className="min-w-[560px] w-max max-w-none border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-gray-200 dark:border-white/10">
             <th className="py-2 pe-3 font-semibold text-label dark:text-label-dark">Employee</th>
@@ -63,6 +66,9 @@ function LeaveRowsTable({ rows, showStatus }: { rows: DashboardLeaveRow[]; showS
                     className="h-8 w-8 shrink-0 rounded-full object-cover"
                     width={32}
                     height={32}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
+                    }}
                   />
                   <div className="min-w-0">
                     <div className="truncate font-medium text-gray-900 dark:text-gray-100">{displayName(row)}</div>
@@ -134,7 +140,7 @@ const DashboardLeavesOverview = () => {
   });
 
   return (
-    <div className="card__wrapper mb-0 min-w-0 overflow-hidden">
+    <div className="card__wrapper mb-0 min-w-0">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h5 className="card__heading-title mb-1 break-words">

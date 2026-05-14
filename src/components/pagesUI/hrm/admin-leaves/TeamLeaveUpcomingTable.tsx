@@ -94,12 +94,12 @@ const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
       </div>
       <div className="min-w-0 flex-1 overflow-x-auto">
         <table
-          className={`w-full table-fixed border-collapse text-left text-sm ${self ? "min-w-[480px]" : "min-w-[640px]"}`}
+          className={`w-full table-fixed border-collapse text-left text-sm ${self ? "min-w-[560px]" : "min-w-[640px]"}`}
         >
           <colgroup>
             {!self && <col className="w-[28%]" />}
-            <col className={self ? "w-[26%]" : "w-[18%]"} />
-            <col className={self ? "min-w-[240px] w-[46%]" : "min-w-[220px] w-[36%]"} />
+            <col className={self ? "min-w-[11rem] w-[34%]" : "w-[18%]"} />
+            <col className={self ? "min-w-[220px] w-[38%]" : "min-w-[220px] w-[36%]"} />
             <col className={self ? "w-[28%]" : "w-[18%]"} />
           </colgroup>
           <thead>
@@ -163,7 +163,9 @@ const TeamLeaveUpcomingTable: React.FC<TeamLeaveUpcomingTableProps> = ({
                         </div>
                       </td>
                     )}
-                    <td className="py-2.5 pr-3 align-middle text-slate-700 dark:text-slate-300">{type}</td>
+                    <td className="whitespace-nowrap py-2.5 pr-3 align-middle text-slate-700 dark:text-slate-300">
+                      {type}
+                    </td>
                     <td className="break-words py-2.5 pr-3 align-top text-slate-700 dark:text-slate-300">
                       {formatRangeDdMmYyyy(row.start_date, row.end_date)}
                     </td>

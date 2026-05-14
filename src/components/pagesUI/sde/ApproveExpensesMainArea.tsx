@@ -4,6 +4,7 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
+import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
@@ -15,6 +16,7 @@ type Expense = {
   amount: string;
   status: string;
   payment_status?: "Pending" | "Scheduled" | "Paid" | string;
+  warnings?: string[];
 };
 const extractExpenseRows = (res: any): Expense[] => {
   if (Array.isArray(res?.data)) return res.data as Expense[];
@@ -114,7 +116,10 @@ const ApproveExpensesMainArea = () => {
       </div>
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="card__wrapper col-span-12 md:col-span-6"><p className="text-xs text-black dark:text-white">Awaiting approval</p><h4>{rows.length}</h4></div>
-        <div className="card__wrapper col-span-12 md:col-span-6"><p className="text-xs text-black dark:text-white">Approval amount</p><h4>{total.toFixed(2)}</h4></div>
+        <div className="card__wrapper col-span-12 md:col-span-6">
+          <p className="text-xs text-black dark:text-white">Approval amount</p>
+          <h4>{formatAmountDisplay(total)}</h4>
+        </div>
       </div>
 
       <div className="card__wrapper">
@@ -136,14 +141,17 @@ const ApproveExpensesMainArea = () => {
         </div>
         <div className="table-responsive">
           <table className="table mb-[20px] hover multiple_tables w-full">
-            <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Payment</th><th>Action</th></tr></thead>
+            <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Payment</th><th>Warnings</th><th>Action</th></tr></thead>
             <tbody>
               {paginatedRows.map((r) => (
                 <tr key={r.id}>
                   <td>#{r.id}</td>
-                  <td>{r.final_amount || r.amount}</td>
+                  <td>{formatAmountDisplay(r.final_amount || r.amount)}</td>
                   <td>{r.status}</td>
                   <td>{r.payment_status || "Pending"}</td>
+                  <td className={`min-w-0 max-w-[220px] break-words text-sm ${(r.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
+                    {(r.warnings || []).join(", ") || "—"}
+                  </td>
                   <td className="space-x-2">
                     <button className="btn btn-sm btn-primary" onClick={() => approve(r.id)} disabled={workingId === r.id}>{workingId === r.id ? "Working..." : "Approve"}</button>
                     <button
@@ -159,7 +167,7 @@ const ApproveExpensesMainArea = () => {
                   </td>
                 </tr>
               ))}
-              {!paginatedRows.length && <tr><td colSpan={5}>No records for approval.</td></tr>}
+              {!paginatedRows.length && <tr><td colSpan={6}>No records for approval.</td></tr>}
             </tbody>
           </table>
         </div>

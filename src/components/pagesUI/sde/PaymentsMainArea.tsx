@@ -4,6 +4,8 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
+import { formatStoredDateForDisplay } from "@/lib/asiaDhakaDate";
+import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
@@ -16,6 +18,7 @@ type Expense = {
   payment_status?: "Pending" | "Scheduled" | "Paid" | string;
   payment_date?: string | null;
   finance_comments?: string | null;
+  warnings?: string[];
   can_manage_payment?: boolean;
   can_mark_paid?: boolean;
 };
@@ -156,16 +159,19 @@ const PaymentsMainArea = () => {
         </div>
         <div className="table-responsive">
           <table className="table mb-[20px] hover multiple_tables w-full">
-            <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Payment</th><th>Payment date</th><th>Payment details</th><th>Action</th></tr></thead>
+            <thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Payment</th><th>Payment date</th><th>Payment details</th><th>Warnings</th><th>Action</th></tr></thead>
             <tbody>
               {paginatedRows.map((r) => (
                 <tr key={r.id}>
                   <td>#{r.id}</td>
-                  <td>{r.final_amount || r.amount}</td>
+                  <td>{formatAmountDisplay(r.final_amount || r.amount)}</td>
                   <td>{r.status}</td>
                   <td>{r.payment_status || "Pending"}</td>
-                  <td>{r.payment_date ? new Date(r.payment_date).toLocaleDateString() : "-"}</td>
+                  <td>{r.payment_date ? formatStoredDateForDisplay(r.payment_date) : "-"}</td>
                   <td>{r.finance_comments || "-"}</td>
+                  <td className={`min-w-0 max-w-[220px] break-words text-sm ${(r.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
+                    {(r.warnings || []).join(", ") || "—"}
+                  </td>
                   <td>
                     {r.can_manage_payment ? (
                       <button
@@ -181,7 +187,7 @@ const PaymentsMainArea = () => {
                   </td>
                 </tr>
               ))}
-              {!paginatedRows.length && <tr><td colSpan={7}>No expenses available for payment update.</td></tr>}
+              {!paginatedRows.length && <tr><td colSpan={8}>No expenses available for payment update.</td></tr>}
             </tbody>
           </table>
         </div>

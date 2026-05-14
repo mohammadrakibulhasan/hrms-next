@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import LeavesTable from "./LeavesTable";
 import AddLeavesModal from "./AddLeavesModal";
 import TeamLeaveStatCards from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveStatCards";
-import TeamLeaveTrendChart from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveTrendChart";
 import TeamLeaveUpcomingTable from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveUpcomingTable";
 import TeamLeavePendingPanel from "@/components/pagesUI/hrm/admin-leaves/TeamLeavePendingPanel";
 import TeamLeaveDashboardFilters from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveDashboardFilters";
@@ -125,11 +124,6 @@ const LeavesEmployeeMainArea = () => {
     [dashboardRowsNoWfh],
   );
 
-  const trendApprovedRows = useMemo(
-    () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "approved"),
-    [dashboardRowsNoWfh],
-  );
-
   const periodLabel = useMemo(
     () => (rangeStart && rangeEnd ? formatDashboardPeriodLabel(rangeStart, rangeEnd) : "—"),
     [rangeStart, rangeEnd],
@@ -224,13 +218,7 @@ const LeavesEmployeeMainArea = () => {
           }}
         />
         <TeamLeaveStatCards categories={categoryKpis} pendingCount={pendingInRange} periodLabel={periodLabel} />
-        <div className="col-span-12 mb-6 grid min-w-0 gap-6 lg:grid-cols-2">
-          <TeamLeaveTrendChart
-            tableData={trendApprovedRows}
-            leaveCategories={leaveCategoriesExWfh}
-            rangeStartYmd={rangeStart}
-            rangeEndYmd={rangeEnd}
-          />
+        <div className="col-span-12 mb-6 min-w-0">
           <TeamLeaveUpcomingTable
             tableData={tableData}
             rangeStartYmd={rangeStart}

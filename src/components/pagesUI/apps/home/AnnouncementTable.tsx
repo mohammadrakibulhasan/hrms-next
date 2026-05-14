@@ -51,24 +51,28 @@ const cellWrapSx = {
 /** Same floor as admin /announcement page for readable titles on small viewports */
 const TITLE_COL_MIN = "10rem";
 
+/** Below ~sm the table is at least this wide so columns stay readable; container scrolls horizontally. */
+const COMPACT_TABLE_MIN_WIDTH_PX = 520;
+
+/** Minimum width for the description column on compact (avoids crushed headers). */
+const CONTENT_COL_MIN_COMPACT = "12rem";
+
 const AnnouncementTable = () => {
   const theme = useTheme();
-  const compactTable = useMediaQuery(theme.breakpoints.down("sm"));
-  const titleColWidth = compactTable ? "26%" : "34%";
+  /** Viewport-only; main column can be narrow while window is wide (sidebar layout). */
+  const compactViewport = useMediaQuery(theme.breakpoints.down("sm"));
+  /** Use for padding/density only — never for maxWidth:0 column tricks (those clip in a narrow main column). */
+  const titleColWidth = compactViewport ? "26%" : "34%";
   const titleHeadBodySx = useMemo(
-    () =>
-      compactTable
-        ? { minWidth: TITLE_COL_MIN, maxWidth: "42%", width: "auto" as const }
-        : { minWidth: TITLE_COL_MIN, width: titleColWidth },
-    [compactTable, titleColWidth],
+    () => ({ minWidth: TITLE_COL_MIN, width: titleColWidth }),
+    [titleColWidth],
   );
   const contentCellSx = useMemo(
     () => ({
       ...cellWrapSx,
-      minWidth: 0,
-      ...(!compactTable ? { maxWidth: 0, width: "100%" as const } : {}),
+      minWidth: CONTENT_COL_MIN_COMPACT,
     }),
-    [compactTable],
+    [],
   );
   const [apiData, setApiData] = useState<IAnnouncement[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -113,7 +117,7 @@ const AnnouncementTable = () => {
 
   return (
     <>
-      <div className="card__wrapper min-w-0 overflow-hidden">
+      <div className="card__wrapper min-w-0">
         <div className="mb-4 border-b border-borderLightest pb-3 dark:border-white/10">
           <h5 className="card__heading-title mb-1 break-words">Announcements</h5>
           <p className="mb-0 text-xs text-muted break-words">
@@ -128,19 +132,40 @@ const AnnouncementTable = () => {
             handleSearchChange={handleSearchChange}
             searchPlaceholder="Search title or description…"
           />
-          <Box sx={{ width: "100%", minWidth: 0, maxWidth: "100%" }}>
-            <Paper sx={{ width: "100%", maxWidth: "100%", mb: 2 }}>
+          <Box
+            sx={{
+              width: "100%",
+              minWidth: 0,
+              maxWidth: "100%",
+              overflowX: "auto",
+              WebkitOverflowScrolling: "touch",
+              overscrollBehaviorX: "contain",
+            }}
+          >
+            <Paper
+              sx={{
+                width: "100%",
+                maxWidth: "100%",
+                minWidth: 0,
+                mb: 2,
+              }}
+            >
               <TableContainer
                 className="table mb-[20px] hover multiple_tables w-full announcement-home-mat-table"
-                sx={{ maxWidth: "100%", overflowX: "auto" }}
+                sx={{
+                  width: "100%",
+                  minWidth: 0,
+                  maxWidth: "100%",
+                  overflow: "visible",
+                }}
               >
                 <Table
                   aria-labelledby="tableTitle"
                   size="medium"
                   sx={{
-                    tableLayout: compactTable ? "auto" : "fixed",
+                    tableLayout: "fixed",
                     width: "100%",
-                    minWidth: 0,
+                    minWidth: COMPACT_TABLE_MIN_WIDTH_PX,
                     "& .MuiTableCell-root": {
                       whiteSpace: "normal",
                       wordBreak: "break-word",
@@ -149,12 +174,8 @@ const AnnouncementTable = () => {
                   }}
                 >
                   <colgroup>
-                    <col
-                      style={{
-                        width: compactTable ? TITLE_COL_MIN : titleColWidth,
-                      }}
-                    />
-                    <col />
+                    <col style={{ width: titleColWidth }} />
+                    <col style={{ width: compactViewport ? "74%" : "66%" }} />
                   </colgroup>
                   <TableHead>
                     <TableRow className="table__title">
@@ -168,6 +189,9 @@ const AnnouncementTable = () => {
                           sx={{
                             ...cellWrapSx,
                             ...(headCell.id === "title" ? titleHeadBodySx : {}),
+                            ...(headCell.id === "content"
+                              ? { minWidth: CONTENT_COL_MIN_COMPACT }
+                              : {}),
                             fontWeight: 600,
                           }}
                         >
