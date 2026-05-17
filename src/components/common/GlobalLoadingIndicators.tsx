@@ -2,39 +2,6 @@
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
-
-function GlobalAuthBlockingOverlay() {
-  const { isLoading, isAuthActionPending, isLoggingOut } = useAuth();
-
-  const show = isLoading || isAuthActionPending || isLoggingOut;
-  if (!show) return null;
-
-  const message = isLoggingOut
-    ? "Signing out…"
-    : isAuthActionPending
-      ? "Signing in…"
-      : "Loading workspace…";
-
-  return (
-    <div
-      className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-slate-900/45 backdrop-blur-[3px] dark:bg-black/55"
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      aria-label={message}
-    >
-      <div className="flex max-w-sm flex-col items-center gap-4 rounded-2xl border border-borderLightest bg-card px-10 py-9 shadow-2xl dark:border-borderLightest-dark dark:bg-card-dark">
-        <div
-          className="h-11 w-11 shrink-0 animate-spin rounded-full border-[3px] border-primary/30 border-t-primary"
-          aria-hidden
-        />
-        <p className="text-center text-base font-medium text-title dark:text-title-dark">{message}</p>
-        <p className="text-center text-sm text-gray-500 dark:text-gray-400">Please wait</p>
-      </div>
-    </div>
-  );
-}
 
 function GlobalRouteProgressBarInner() {
   const pathname = usePathname();
@@ -72,16 +39,13 @@ function GlobalRouteProgressBarInner() {
 }
 
 /**
- * Full-screen feedback for session restore, login, logout; top bar on in-app route changes.
+ * Top bar on in-app route changes.
  * `useSearchParams` is wrapped in Suspense per Next.js App Router requirements.
  */
 export default function GlobalLoadingIndicators() {
   return (
-    <>
-      <GlobalAuthBlockingOverlay />
-      <Suspense fallback={null}>
-        <GlobalRouteProgressBarInner />
-      </Suspense>
-    </>
+    <Suspense fallback={null}>
+      <GlobalRouteProgressBarInner />
+    </Suspense>
   );
 }

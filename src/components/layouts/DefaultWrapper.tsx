@@ -1,7 +1,6 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import Preloader from '@/common/Preloader/Preloader';
 import DashboardFooter from './footer/FooterOne';
 import DashboardHeader from './header/DashboardHeader';
 import DashBoardSidebar from './sidebar/DashBoardSidebar';
@@ -18,12 +17,6 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
   const pathName = usePathname();
   const router = useRouter();
   const { user, isLoading: isAuthLoading } = useAuth();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    const loadingTimeout = setTimeout(() => setIsLoading(false), 2000);
-    return () => clearTimeout(loadingTimeout);
-  }, []);
 
   useEffect(() => {
     if (isAuthLoading) return;
@@ -68,6 +61,33 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
     }
   };
 
+  const renderMainContent = () => {
+    if (isAuthLoading || !user) {
+      return null;
+    }
+
+    if (!canAccessCurrentPage) {
+      return (
+        <div className="mx-auto my-12 w-full max-w-3xl rounded-xl border border-borderLightest bg-card p-6 text-center dark:border-white/10 dark:bg-card-dark">
+          <h2 className="text-xl font-semibold text-title dark:text-title-dark">Access denied</h2>
+          <p className="mt-2 text-sm text-muted">
+            You do not have permission to view this page.
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        {renderHeader()}
+        <div className="page__body-main flex min-h-0 min-w-0 flex-1 flex-col">
+          {children}
+        </div>
+        {renderFooter()}
+      </>
+    );
+  };
+
   return (
     <>
       <div
@@ -75,26 +95,7 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
       >
         <DashBoardSidebar />
         <div className="page__body-wrapper">
-          {isLoading || isAuthLoading ? (
-            <Preloader />
-          ) : !user ? (
-            <Preloader />
-          ) : !canAccessCurrentPage ? (
-            <div className="mx-auto my-12 w-full max-w-3xl rounded-xl border border-borderLightest bg-card p-6 text-center dark:border-white/10 dark:bg-card-dark">
-              <h2 className="text-xl font-semibold text-title dark:text-title-dark">Access denied</h2>
-              <p className="mt-2 text-sm text-muted">
-                You do not have permission to view this page.
-              </p>
-            </div>
-          ) : (
-            <>
-              {renderHeader()}
-              <div className="page__body-main flex min-h-0 min-w-0 flex-1 flex-col">
-                {children}
-              </div>
-              {renderFooter()}
-            </>
-          )}
+          {renderMainContent()}
         </div>
       </div>
     </>

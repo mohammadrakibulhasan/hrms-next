@@ -8,17 +8,6 @@ import { useAuth } from '@/contexts/AuthContext';
 const MyProfileDetailsPage = () => {
   const { user, isLoading } = useAuth();
 
-  if (isLoading && !user) {
-    return (
-      <Wrapper>
-        <div className="text-center p-20">
-          <i className="fa-solid fa-spinner fa-spin text-3xl mb-4"></i>
-          <p>Authenticating...</p>
-        </div>
-      </Wrapper>
-    );
-  }
-
   if (!isLoading && !user) {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -26,12 +15,15 @@ const MyProfileDetailsPage = () => {
     return null;
   }
 
+  if (!user) {
+    return null;
+  }
 
   return (
     <>
       <MetaData>
         <Wrapper>
-          <EmployeeProfileMainArea id={user!.id} />
+          <EmployeeProfileMainArea id={user.id} />
         </Wrapper>
       </MetaData>
     </>

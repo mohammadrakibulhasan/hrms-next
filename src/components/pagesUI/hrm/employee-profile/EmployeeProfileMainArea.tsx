@@ -17,7 +17,6 @@ import { authService } from "@/services/authService";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
-import Preloader from "@/common/Preloader/Preloader";
 
 const EmployeeProfileMainArea = ({ id }: idType) => {
   const { user: authUser, checkRole } = useAuth();
@@ -140,9 +139,12 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
 
 
   return (
-    <>
-      {isSilentLoading && <Preloader />}
-      <div className="app__slide-wrapper">
+    <div className={`app__slide-wrapper${isSilentLoading ? " opacity-60 pointer-events-none" : ""}`}>
+      {isSilentLoading && (
+        <p className="mb-4 text-sm text-muted" role="status" aria-live="polite">
+          Updating…
+        </p>
+      )}
         <Breadcrumb breadTitle="Employee Profile" subTitle="Home" />
         <div className="grid grid-cols-12 gap-x-4 sm:gap-x-6 gap-y-6 maxXs:gap-x-0 min-w-0 [&>div]:min-w-0">
           <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={() => fetchData(true)} />
@@ -159,8 +161,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
             <ChangePassword />
           )}
         </div>
-      </div>
-    </>
+    </div>
   );
 };
 
