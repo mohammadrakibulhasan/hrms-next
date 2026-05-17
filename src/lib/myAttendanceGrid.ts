@@ -21,6 +21,8 @@ export function mapMyAttendanceApiStatusToLabel(status: string | undefined): str
       return "WFH";
     case "half_day":
       return "Half Day";
+    case "on_meeting":
+      return "On Meeting";
     case "upcoming":
       return "Upcoming";
     default:

@@ -22,6 +22,8 @@ export function statusLabelToEventColors(label: string): {
       return { backgroundColor: "#0d9488", borderColor: "#0f766e" };
     case "On Leave":
       return { backgroundColor: "#db2777", borderColor: "#be185d" };
+    case "On Meeting":
+      return { backgroundColor: "#7c3aed", borderColor: "#6d28d9" };
     case "Upcoming":
       return { backgroundColor: "#334155", borderColor: "#1e293b" };
     default:

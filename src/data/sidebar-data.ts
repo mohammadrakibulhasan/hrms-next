@@ -85,6 +85,23 @@ const sidebarData: SidebarCategory[] = [
           },
         ],
       },
+      {
+        id: 22,
+        label: "Meetings",
+        icon: "icon-calendar",
+        subItems: [
+          {
+            label: "My meetings",
+            link: "/my-meetings",
+            permissions: [PERMISSIONS.VIEW_OWN_MEETINGS],
+          },
+          {
+            label: "Team meetings",
+            link: "/admin-meetings",
+            permissions: [PERMISSIONS.VIEW_TEAM_MEETINGS, PERMISSIONS.MANAGE_MEETINGS],
+          },
+        ],
+      },
     ],
   },
   {

@@ -33,6 +33,13 @@ export const PERMISSIONS = {
   APPROVE_EXPENSES: "approve expenses",
   MANAGE_SDE_CATEGORIES: "manage sde categories",
   MARK_EXPENSES_PAID: "mark expenses paid",
+  REQUEST_MEETING: "request meeting",
+  VIEW_OWN_MEETINGS: "view own meetings",
+  VIEW_TEAM_MEETINGS: "view team meetings",
+  APPROVE_MEETING: "approve meeting",
+  REJECT_MEETING: "reject meeting",
+  MANAGE_MEETINGS: "manage meetings",
+  DELETE_MEETINGS: "delete meetings",
 } as const;
 
 export const ROLE_NAMES = {
@@ -117,6 +124,11 @@ const routeRules: RouteRule[] = [
     requirement: { anyPermissions: [PERMISSIONS.VIEW_ATTENDANCE, PERMISSIONS.VIEW_TEAM_ATTENDANCE] },
   },
   { pattern: /^\/my-leaves$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_LEAVE, PERMISSIONS.VIEW_LEAVE] } },
+  { pattern: /^\/my-meetings$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_MEETINGS] } },
+  {
+    pattern: /^\/admin-meetings$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_TEAM_MEETINGS, PERMISSIONS.MANAGE_MEETINGS] },
+  },
   { pattern: /^\/admin-leaves$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },
   { pattern: /^\/admin-work-from-home$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },
   { pattern: /^\/admin-leave-balance$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_LEAVE] } },

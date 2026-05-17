@@ -31,6 +31,8 @@ export function attendanceLabelToBadge(status: string | undefined | null): Atten
       return { code: "WF", className: `bg-teal-600 ${W} text-[0.65rem]` };
     case "On Leave":
       return { code: "LV", className: `bg-pink-600 ${W} text-[0.65rem]` };
+    case "On Meeting":
+      return { code: "MT", className: `bg-violet-600 ${W} text-[0.65rem]` };
     case "Upcoming":
       return {
         code: "NA",

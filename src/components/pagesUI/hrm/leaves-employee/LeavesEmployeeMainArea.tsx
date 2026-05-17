@@ -21,6 +21,7 @@ import {
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
+import { usePermission } from "@/hooks/usePermission";
 
 function isApprovedLeaveActiveToday(row: {
   status?: string;
@@ -66,6 +67,12 @@ const LeavesEmployeeMainArea = () => {
   const [tableData, setTableData] = useState<any[]>([]);
   const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
+  const { checkPermission } = usePermission();
+  const canViewMeetings = checkPermission("view own meetings");
+  const [meetingSummary, setMeetingSummary] = useState<{
+    pending: number;
+    upcoming: number;
+  } | null>(null);
 
   const initialRange = useMemo(() => defaultDashboardYearRangeYmd(), []);
   const [rangeStart, setRangeStart] = useState(initialRange.start);
@@ -149,6 +156,21 @@ const LeavesEmployeeMainArea = () => {
     void fetchData();
   }, [fetchData]);
 
+  useEffect(() => {
+    if (!canViewMeetings) return;
+    apiService
+      .get(`/user/meetings/summary?year=${dashboardYear}`)
+      .then((res) => {
+        if (res.success && res.data) {
+          setMeetingSummary({
+            pending: Number(res.data.pending ?? 0),
+            upcoming: Number(res.data.upcoming ?? 0),
+          });
+        }
+      })
+      .catch(() => {});
+  }, [canViewMeetings, dashboardYear]);
+
   return (
     <div className="app__slide-wrapper min-w-0">
       <div className="breadcrumb__wrapper mb-[25px]">
@@ -218,6 +240,21 @@ const LeavesEmployeeMainArea = () => {
           }}
         />
         <TeamLeaveStatCards categories={categoryKpis} pendingCount={pendingInRange} periodLabel={periodLabel} />
+        {canViewMeetings && meetingSummary && (
+          <div className="col-span-12 mb-6">
+            <div className="card__wrapper flex flex-wrap items-center justify-between gap-4 rounded-xl border border-violet-200/60 bg-violet-50/50 p-4 dark:border-violet-900/40 dark:bg-violet-950/20">
+              <div>
+                <h5 className="card__heading-title mb-1">Meetings</h5>
+                <p className="text-sm text-body dark:text-body-dark">
+                  {meetingSummary.pending} pending · {meetingSummary.upcoming} upcoming approved
+                </p>
+              </div>
+              <Link href="/my-meetings" className="btn btn-outline-primary btn-sm shrink-0">
+                My meetings
+              </Link>
+            </div>
+          </div>
+        )}
         <div className="col-span-12 mb-6 min-w-0">
           <TeamLeaveUpcomingTable
             tableData={tableData}
