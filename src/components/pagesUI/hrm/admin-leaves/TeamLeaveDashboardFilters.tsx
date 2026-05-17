@@ -3,8 +3,10 @@
 import React, { useCallback, useMemo } from "react";
 import DatePicker from "react-datepicker";
 import {
+  dashboardRangeForYearMonth,
   defaultDashboardMonthRangeYmd,
   defaultDashboardYearRangeYmd,
+  monthValueFromYearDashboardRange,
 } from "@/lib/teamLeavesDashboard";
 import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 
@@ -30,6 +32,22 @@ export type TeamLeaveDashboardFiltersProps = {
  * Fixed height for both controls (48px). Do not use `datepicker-style` here — global SCSS sets the wrapper to `h-[36px]`, which makes the input shorter than the button.
  */
 const CONTROL_H = "h-12 min-h-[3rem] max-h-12";
+
+const DASHBOARD_MONTH_OPTIONS: { value: string; label: string }[] = [
+  { value: "", label: "All Month" },
+  { value: "1", label: "January" },
+  { value: "2", label: "February" },
+  { value: "3", label: "March" },
+  { value: "4", label: "April" },
+  { value: "5", label: "May" },
+  { value: "6", label: "June" },
+  { value: "7", label: "July" },
+  { value: "8", label: "August" },
+  { value: "9", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
 
 function parseYmdToDate(ymd: string): Date | null {
   if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
@@ -99,6 +117,20 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
     onRangeChange({ rangeStart: d.start, rangeEnd: d.end });
   }, [onRangeChange]);
 
+  const selectedMonth = useMemo(
+    () => monthValueFromYearDashboardRange(rangeStart, rangeEnd),
+    [rangeStart, rangeEnd],
+  );
+
+  const applyYearMonth = useCallback(
+    (year: number, monthValue: string) => {
+      const m = monthValue ? Number(monthValue) : null;
+      const { start, end } = dashboardRangeForYearMonth(year, m);
+      onRangeChange({ rangeStart: start, rangeEnd: end });
+    },
+    [onRangeChange],
+  );
+
   const yearSelectClassName = [
     CONTROL_H,
     "w-full rounded-lg border-2 border-slate-300 bg-white px-3 text-sm font-medium text-slate-900 shadow-sm",
@@ -151,6 +183,29 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
     "[&_.react-datepicker-wrapper]:block [&_.react-datepicker-wrapper]:h-12 [&_.react-datepicker-wrapper]:min-h-[3rem] [&_.react-datepicker-wrapper]:max-h-12 [&_.react-datepicker-wrapper]:w-full";
 
   if (preset === "year") {
+    const monthSelectBlock = (
+      <div className="flex w-full min-w-0 flex-col gap-1 sm:w-[min(100%,10rem)] sm:shrink-0">
+        <label
+          htmlFor="team-leave-month-input"
+          className="text-sm font-medium text-slate-700 dark:text-slate-200"
+        >
+          Month
+        </label>
+        <select
+          id="team-leave-month-input"
+          className={yearSelectClassName}
+          value={selectedMonth}
+          onChange={(e) => applyYearMonth(selectedYear, e.target.value)}
+        >
+          {DASHBOARD_MONTH_OPTIONS.map((opt) => (
+            <option key={opt.value || "all"} className="bg-white text-gray-900" value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+
     const yearSelectBlock = (
       <div className="flex w-full min-w-0 flex-col gap-1 sm:w-[min(100%,8.5rem)] sm:shrink-0">
         <label
@@ -166,7 +221,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
           onChange={(e) => {
             const y = Number(e.target.value);
             if (!Number.isFinite(y)) return;
-            onRangeChange({ rangeStart: `${y}-01-01`, rangeEnd: `${y}-12-31` });
+            applyYearMonth(y, selectedMonth);
           }}
         >
           {yearOptions.map((y) => (
@@ -178,30 +233,11 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
       </div>
     );
 
-    const yearPresetCardRangePicker = (
-      <div
-        className={[
-          "team-leave-dashboard-datepicker min-w-0 w-full sm:max-w-[min(100%,28rem)]",
-          rangePickerShellClass,
-        ].join(" ")}
-      >
-        <DatePicker
-          id="team-leave-year-card-range"
-          selectsRange
-          startDate={startDate ?? undefined}
-          endDate={endDate ?? undefined}
-          onChange={handleRangeChange}
-          shouldCloseOnSelect={false}
-          showPopperArrow={false}
-          dateFormat="dd/MM/yyyy"
-          placeholderText="dd/mm/yyyy – dd/mm/yyyy"
-          className={datePickerRangeInputClass}
-          wrapperClassName="block w-full"
-          popperClassName="team-leave-dashboard-popper z-[1200]"
-          popperProps={{ strategy: "fixed" }}
-          monthsShown={1}
-        />
-      </div>
+    const yearFilterControls = (
+      <>
+        {monthSelectBlock}
+        {yearSelectBlock}
+      </>
     );
 
     const yearBodyInline = (
@@ -215,12 +251,9 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
         <div
           className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:gap-3 lg:w-auto lg:shrink-0"
           role="group"
-          aria-label="Leave dashboard year"
+          aria-label="Leave dashboard period"
         >
-          {yearSelectBlock}
-          <button type="button" onClick={resetYear} className={resetButtonClassName}>
-            This year
-          </button>
+          {yearFilterControls}
         </div>
       </div>
     );
@@ -232,27 +265,13 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
         ) : null}
         <div
           className={[
-            "flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4",
+            "flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:gap-3",
             reportingScopeBlock ? "border-t border-slate-200 pt-4 dark:border-slate-600" : "",
           ].join(" ")}
           role="group"
           aria-label="Dashboard period"
         >
-          <div className="min-w-0 w-full flex-1">
-            <label
-              htmlFor="team-leave-year-card-range"
-              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200"
-            >
-              Date range
-            </label>
-            {yearPresetCardRangePicker}
-          </div>
-          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-end sm:justify-end sm:gap-3">
-            {yearSelectBlock}
-            <button type="button" onClick={resetYear} className={resetButtonClassName}>
-              This year
-            </button>
-          </div>
+          {yearFilterControls}
         </div>
       </div>
     );

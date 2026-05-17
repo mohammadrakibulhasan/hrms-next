@@ -13,7 +13,7 @@ interface WrapperProps {
 }
 
 const Wrapper: React.FC<WrapperProps> = ({ children }) => {
-  const { theme } = useGlobalContext();
+  const { theme, closeMobileSidebar } = useGlobalContext();
   const pathName = usePathname();
   const router = useRouter();
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -24,6 +24,10 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
       router.replace('/auth/sign-in');
     }
   }, [user, isAuthLoading, router]);
+
+  useEffect(() => {
+    closeMobileSidebar();
+  }, [pathName, closeMobileSidebar]);
 
   const requirement = getRequirementForPath(pathName);
   const canAccessCurrentPage = hasAccess(user, requirement);

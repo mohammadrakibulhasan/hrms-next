@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useState, useEffect } from 'react';
 import { AppContextType } from '@/interface/common.interface';
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -60,6 +60,12 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setIsCollapse(!isCollapse);
   };
 
+  const closeMobileSidebar = useCallback(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1199px)').matches) {
+      setIsCollapse(false);
+    }
+  }, []);
+
   //dark and white
 
   // Update localStorage whenever `dark` changes
@@ -70,6 +76,7 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     sideMenuOpen,
     setSideMenuOpen,
     sidebarHandle,
+    closeMobileSidebar,
     isCollapse,
     setIsCollapse,
     theme,

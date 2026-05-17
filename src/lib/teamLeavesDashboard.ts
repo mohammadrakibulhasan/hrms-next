@@ -98,6 +98,33 @@ export function defaultDashboardYearRangeYmd(): { start: string; end: string } {
   return { start: `${y}-01-01`, end: `${y}-12-31` };
 }
 
+/** YMD range for a calendar year, optionally narrowed to one month (1–12). */
+export function dashboardRangeForYearMonth(
+  year: number,
+  month1to12: number | null | undefined,
+): { start: string; end: string } {
+  if (month1to12 == null || month1to12 < 1 || month1to12 > 12) {
+    return { start: `${year}-01-01`, end: `${year}-12-31` };
+  }
+  const start = `${year}-${String(month1to12).padStart(2, "0")}-01`;
+  const last = new Date(year, month1to12, 0).getDate();
+  const end = `${year}-${String(month1to12).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
+  return { start, end };
+}
+
+/**
+ * Month selected in year-preset dashboards: `""` = full year, `"1"`–`"12"` = that month only.
+ */
+export function monthValueFromYearDashboardRange(startYmd: string, endYmd: string): string {
+  const [ys, ms, ds] = startYmd.split("-").map(Number);
+  const [ye, me, de] = endYmd.split("-").map(Number);
+  if (!Number.isFinite(ys) || !Number.isFinite(ye) || ys !== ye) return "";
+  if (ms === 1 && ds === 1 && me === 12 && de === 31) return "";
+  const lastDay = new Date(ys, ms, 0).getDate();
+  if (ds === 1 && me === ms && de === lastDay) return String(ms);
+  return "";
+}
+
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**

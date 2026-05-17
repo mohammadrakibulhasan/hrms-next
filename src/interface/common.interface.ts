@@ -32,6 +32,8 @@ export interface AppContextType {
   sideMenuOpen: boolean;
   setSideMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   sidebarHandle: () => void;
+  /** Closes the mobile off-canvas sidebar (viewport under 1200px). */
+  closeMobileSidebar: () => void;
   toggleTheme: () => void;
   isCollapse: boolean;
   setIsCollapse: React.Dispatch<React.SetStateAction<boolean>>;

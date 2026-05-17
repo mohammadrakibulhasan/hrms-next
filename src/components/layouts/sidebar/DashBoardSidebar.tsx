@@ -14,7 +14,7 @@ import { hasAccess, hasRole } from '@/lib/accessControl';
 
 const DashBoardSidebar = () => {
   const { user } = useAuth();
-  const { isCollapse, setIsCollapse } = useGlobalContext();
+  const { isCollapse, setIsCollapse, closeMobileSidebar } = useGlobalContext();
   const [linkId, setlinkId] = useState<number | null>(null);
   const [linkIdTwo, setlinkIdTwo] = useState<number | null>(null);
   const [linkIdThree, setlinkIdThree] = useState<number | null>(null);
@@ -218,7 +218,7 @@ const DashBoardSidebar = () => {
         className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
         <div className="main-sidebar-header overflow-hidden bg-white dark:bg-card-dark">
-          <Link href="/" className="header-logo flex h-full w-full items-center">
+          <Link href="/" onClick={closeMobileSidebar} className="header-logo flex h-full w-full items-center">
             <Image
               className="main-logo h-auto max-h-10 w-auto object-contain"
               src={sidebarMainLogo}
@@ -275,6 +275,8 @@ const DashBoardSidebar = () => {
                             onClick={(e) => {
                               if (!item.link || item.link === '#') {
                                 e.preventDefault(); // Prevent navigation when the link is "#"
+                              } else {
+                                closeMobileSidebar();
                               }
                               handleClick(item.id); // Handle the menu toggle
                             }}
@@ -316,7 +318,12 @@ const DashBoardSidebar = () => {
                                     }`}
                                 >
                                   <Link
-                                    onClick={() => handleClickTwo(index)}
+                                    onClick={() => {
+                                      if (subOne.link && subOne.link !== '#') {
+                                        closeMobileSidebar();
+                                      }
+                                      handleClickTwo(index);
+                                    }}
                                     href={subOne.link || '/'}
                                     className={`sidebar__menu-item ${pathMatchesMenuLink(subOne.link) || linkIdTwo === index ? 'active' : ''
                                       }`}
@@ -343,9 +350,12 @@ const DashBoardSidebar = () => {
                                             }`}
                                         >
                                           <Link
-                                            onClick={() =>
-                                              handleClickThree(subIndex)
-                                            }
+                                            onClick={() => {
+                                              if (subTwo.link && subTwo.link !== '#') {
+                                                closeMobileSidebar();
+                                              }
+                                              handleClickThree(subIndex);
+                                            }}
                                             href={subTwo.link || '#'}
                                             className={`sidebar__menu-item ${pathMatchesMenuLink(subTwo.link) || linkIdThree === subIndex
                                               ? 'active'
@@ -378,6 +388,11 @@ const DashBoardSidebar = () => {
                                                   >
                                                     <Link
                                                       href={subThree.link || '#'}
+                                                      onClick={() => {
+                                                        if (subThree.link && subThree.link !== '#') {
+                                                          closeMobileSidebar();
+                                                        }
+                                                      }}
                                                       className="sidebar__menu-item"
                                                     >
                                                       {subThree.label}
@@ -407,7 +422,7 @@ const DashBoardSidebar = () => {
       </div>
       <div className="app__offcanvas-overlay"></div>
       <div
-        onClick={() => setIsCollapse(false)}
+        onClick={closeMobileSidebar}
         className={`app__offcanvas-overlay ${isCollapse ? 'overlay-open' : ''}`}
       ></div>
     </>
