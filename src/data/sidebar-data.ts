@@ -45,6 +45,11 @@ const sidebarData: SidebarCategory[] = [
             link: "/admin-attendance",
             permissions: [PERMISSIONS.VIEW_ATTENDANCE],
           },
+          {
+            label: "Weekend work days",
+            link: "/admin-weekend-work-days",
+            permissions: [PERMISSIONS.VIEW_ATTENDANCE, PERMISSIONS.MANAGE_SETTINGS],
+          },
         ],
       },
       {

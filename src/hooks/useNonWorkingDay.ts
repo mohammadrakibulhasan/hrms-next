@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   findPublicHolidayTitleForYmdDhaka,
   isCompanyWeekendYmdDhaka,
   todayYmdDhaka,
+  ymdFromApiDateField,
   ymdInDhaka,
 } from "@/lib/utils/calendarDate";
 
@@ -26,6 +27,8 @@ export function findPublicHolidayForDate(
 
 /** In-memory cache so Dashboard + QuickStats share one fetch per session/year */
 let mergedHolidaysCache: { year: number; list: any[] } | null = null;
+let mergedWeekendWorkDaysCache: { year: number; ymds: Set<string>; byYmd: Map<string, string | null> } | null =
+  null;
 
 async function fetchHolidaysByYearSilent(year: number): Promise<any[] | null> {
   if (typeof window === "undefined") return null;
@@ -50,35 +53,67 @@ async function fetchHolidaysByYearSilent(year: number): Promise<any[] | null> {
   }
 }
 
+type WeekendWorkDayRow = {
+  work_date: string;
+  title?: string | null;
+};
+
+async function fetchWeekendWorkDaysSilent(year: number): Promise<WeekendWorkDayRow[] | null> {
+  if (typeof window === "undefined") return null;
+  const token = localStorage.getItem("token");
+  const base = process.env.NEXT_PUBLIC_BACKEND_URL || "https://riseo-hrms.hellonotionhive.com/api";
+  const url = `${base}/user/attendance/weekend-work-days?year=${year}`;
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const data = json?.data;
+    return Array.isArray(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 export type NonWorkingDayInfo = {
-  /** True on company weekend (Fri/Sat) or public holiday window */
+  /** True on company weekend (Fri/Sat, excluding admin exceptions) or public holiday */
   isNonWorkingDay: boolean;
+  /** True when today is Fri/Sat and not an admin weekend work day */
   isWeekend: boolean;
+  /** True when today is Fri/Sat listed as a required work day by admin */
+  isWeekendWorkException: boolean;
+  /** Label for today's weekend work exception, if any */
+  weekendWorkDayTitle: string | null;
   /** True when today matches an active holiday from API */
   isPublicHoliday: boolean;
   /** e.g. "Independence Day" */
   publicHolidayTitle: string | null;
-  /** Still fetching holidays (weekend is known immediately) */
+  /** Still fetching holidays / weekend work days */
   loadingHolidays: boolean;
 };
 
 /**
- * Weekends (Fri/Sat) + public holidays from `/tenant/holidays/by-year/{year}`.
- * Holiday fetch is silent on 403/404 (employees without `view holidays` still get weekend-only behaviour).
+ * Weekends (Fri/Sat) + public holidays + admin weekend work-day exceptions.
  */
 export function useNonWorkingDay(): NonWorkingDayInfo {
-  const [isWeekend, setIsWeekend] = useState(false);
+  const [isCalendarWeekend, setIsCalendarWeekend] = useState(false);
   const [publicHolidayTitle, setPublicHolidayTitle] = useState<string | null>(null);
+  const [weekendWorkDayTitle, setWeekendWorkDayTitle] = useState<string | null>(null);
+  const [isWeekendWorkException, setIsWeekendWorkException] = useState(false);
   const [loadingHolidays, setLoadingHolidays] = useState(true);
 
-  useLayoutEffect(() => {
-    setIsWeekend(isCompanyWeekendYmdDhaka(todayYmdDhaka()));
-  }, []);
-
-  const loadHolidays = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoadingHolidays(true);
     const ymdToday = todayYmdDhaka();
     const y = parseInt(ymdToday.slice(0, 4), 10);
+    const calendarWeekend = isCompanyWeekendYmdDhaka(ymdToday);
+    setIsCalendarWeekend(calendarWeekend);
 
     let merged: any[];
     if (mergedHolidaysCache && mergedHolidaysCache.year === y) {
@@ -103,24 +138,71 @@ export function useNonWorkingDay(): NonWorkingDayInfo {
       mergedHolidaysCache = { year: y, list: merged };
     }
 
-    const title = findPublicHolidayTitleForYmdDhaka(merged, ymdToday);
-    setPublicHolidayTitle(title);
+    let workDayMap: Map<string, string | null>;
+    if (mergedWeekendWorkDaysCache && mergedWeekendWorkDaysCache.year === y) {
+      workDayMap = mergedWeekendWorkDaysCache.byYmd;
+    } else {
+      const [prev, cur, next] = await Promise.all([
+        fetchWeekendWorkDaysSilent(y - 1),
+        fetchWeekendWorkDaysSilent(y),
+        fetchWeekendWorkDaysSilent(y + 1),
+      ]);
+      workDayMap = new Map();
+      for (const list of [prev, cur, next]) {
+        if (!list) continue;
+        for (const row of list) {
+          const raw = row.work_date;
+          const rawStr =
+            typeof raw === "string"
+              ? raw
+              : raw && typeof raw === "object" && "date" in raw
+                ? String((raw as { date?: string }).date)
+                : "";
+          const ymd = ymdFromApiDateField(rawStr);
+          if (ymd) workDayMap.set(ymd, row.title ?? null);
+        }
+      }
+      mergedWeekendWorkDaysCache = {
+        year: y,
+        ymds: new Set(workDayMap.keys()),
+        byYmd: workDayMap,
+      };
+    }
+
+    const exceptionTitle = workDayMap.get(ymdToday) ?? null;
+    setIsWeekendWorkException(calendarWeekend && workDayMap.has(ymdToday));
+    setWeekendWorkDayTitle(exceptionTitle);
+    setPublicHolidayTitle(findPublicHolidayTitleForYmdDhaka(merged, ymdToday));
     setLoadingHolidays(false);
   }, []);
 
   useEffect(() => {
-    void loadHolidays();
-  }, [loadHolidays]);
+    void loadData();
+  }, [loadData]);
 
   return useMemo(() => {
     const isPublicHoliday = publicHolidayTitle !== null;
+    const isWeekend = isCalendarWeekend && !isWeekendWorkException;
     const isNonWorkingDay = isWeekend || isPublicHoliday;
     return {
       isNonWorkingDay,
       isWeekend,
+      isWeekendWorkException,
+      weekendWorkDayTitle,
       isPublicHoliday,
       publicHolidayTitle,
       loadingHolidays,
     };
-  }, [isWeekend, publicHolidayTitle, loadingHolidays]);
+  }, [
+    isCalendarWeekend,
+    isWeekendWorkException,
+    weekendWorkDayTitle,
+    publicHolidayTitle,
+    loadingHolidays,
+  ]);
+}
+
+/** Clear caches after admin updates weekend work days (call from admin page). */
+export function clearWeekendWorkDaysCache(): void {
+  mergedWeekendWorkDaysCache = null;
 }

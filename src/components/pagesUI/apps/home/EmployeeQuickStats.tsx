@@ -38,7 +38,8 @@ interface EmployeeQuickStatsProps {
 
 const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAttendance }: EmployeeQuickStatsProps) => {
     const { user } = useAuth();
-    const { isNonWorkingDay, isWeekend, publicHolidayTitle } = useNonWorkingDay();
+    const { isNonWorkingDay, isWeekend, isWeekendWorkException, weekendWorkDayTitle, publicHolidayTitle } =
+        useNonWorkingDay();
     const [attendanceLoading, setAttendanceLoading] = useState(false);
     const [leaveStats, setLeaveStats] = useState<
         {
@@ -213,6 +214,11 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
     const actionBtnSolid = `${actionBtnCore} border border-transparent`;
 
     const attendanceSubtitle = (() => {
+        if (isWeekendWorkException) {
+            return weekendWorkDayTitle
+                ? `Scheduled work day: ${weekendWorkDayTitle}. Check-in is required.`
+                : "Scheduled work day (weekend exception). Check-in is required.";
+        }
         if (isNonWorkingDay) {
             if (publicHolidayTitle) {
                 return isWeekend

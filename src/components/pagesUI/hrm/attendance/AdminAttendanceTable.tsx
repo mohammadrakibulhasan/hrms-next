@@ -501,16 +501,15 @@ const AdminAttendanceTable = ({
                                   typeof cellData === "object" && cellData !== null
                                     ? (cellData as { location?: string | null }).location
                                     : null;
-                                const badge = attendanceLabelToBadge(
-                                  typeof status === "string" ? status : String(status ?? ""),
-                                );
+                                const statusStr =
+                                  typeof status === "string" ? status : String(status ?? "");
+                                const badge = attendanceLabelToBadge(statusStr);
                                 const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
                                 const inRange =
                                   !Number.isNaN(dayNum) &&
                                   dayNum >= highlightLo &&
                                   dayNum <= highlightHi;
-                                const isWeekendCol =
-                                  !Number.isNaN(dayNum) && isWeekendDay(year, month, dayNum);
+                                const isWeekendCol = statusStr === "weekend";
                                 const wd = weekdayShortForDay(year, month, dayNum);
                                 const dayDetails = [
                                   checkIn ? `Check-in: ${checkIn}` : null,
@@ -819,14 +818,13 @@ const AdminAttendanceTable = ({
                                 const location = (typeof cellData === 'object' && cellData !== null)
                                   ? (cellData as { location?: string | null }).location
                                   : null;
-                                const badge = attendanceLabelToBadge(
-                                  typeof status === "string" ? status : String(status ?? "")
-                                );
+                                const statusStr =
+                                  typeof status === "string" ? status : String(status ?? "");
+                                const badge = attendanceLabelToBadge(statusStr);
                                 const dayNum = parseInt(dateKey.replace(/^date/, ""), 10);
                                 const inRange =
                                   !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
-                                const isWeekendCol =
-                                  !Number.isNaN(dayNum) && isWeekendDay(year, month, dayNum);
+                                const isWeekendCol = statusStr === "weekend";
                                 const dayDetails = [
                                   checkIn ? `Check-in: ${checkIn}` : null,
                                   checkOut ? `Check-out: ${checkOut}` : null,

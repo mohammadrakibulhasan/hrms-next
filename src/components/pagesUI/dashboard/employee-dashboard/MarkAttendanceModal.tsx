@@ -25,7 +25,8 @@ interface IMarkAttendanceModalProps extends statePropsType {
 
 const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAttendanceModalProps) => {
     const { user } = useAuth();
-    const { isNonWorkingDay, isWeekend, publicHolidayTitle } = useNonWorkingDay();
+    const { isNonWorkingDay, isWeekend, isWeekendWorkException, weekendWorkDayTitle, publicHolidayTitle } =
+        useNonWorkingDay();
     const [loading, setLoading] = useState(false);
     const [lateModalOpen, setLateModalOpen] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());

@@ -31,6 +31,32 @@ export function ymdInDhaka(d: Date): string {
   }).format(d);
 }
 
+/** Civil `YYYY-MM-DD` in Asia/Dhaka from API field (date-only or ISO instant). */
+export function ymdFromApiDateField(value: string | undefined | null): string | null {
+  return ymdFromHolidayApiField(value);
+}
+
+/** Human-readable weekday + date in Asia/Dhaka (e.g. "Fri, 1 May 2026"). */
+export function formatWeekdayDateInDhaka(input: string | undefined | null): string {
+  const ymd = ymdFromApiDateField(input);
+  if (!ymd) return "";
+  const parts = ymd.split("-").map((n) => parseInt(n, 10));
+  if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) return "";
+  const [y, m, d] = parts;
+  for (const utcH of [12, 6, 18, 0, 23]) {
+    const inst = new Date(Date.UTC(y, m - 1, d, utcH, 0, 0));
+    if (ymdInDhaka(inst) !== ymd) continue;
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: APP_TIMEZONE,
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(inst);
+  }
+  return ymd;
+}
+
 /** Human-readable date in Asia/Dhaka (e.g. "Apr 1, 2026"). */
 export function formatDisplayInDhaka(input: string | undefined | null): string {
   const d = parseBackendDate(input);

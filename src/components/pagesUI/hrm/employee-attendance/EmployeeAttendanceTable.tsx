@@ -181,14 +181,13 @@ const EmployeeAttendanceTable = ({
                                   typeof cellData === "object" && cellData !== null
                                     ? (cellData as { location?: string | null }).location
                                     : null;
-                                const badge = attendanceLabelToBadge(
-                                  typeof status === "string" ? status : String(status ?? ""),
-                                );
+                                const statusStr =
+                                  typeof status === "string" ? status : String(status ?? "");
+                                const badge = attendanceLabelToBadge(statusStr);
                                 const dayNum = parseInt(String(dateKey).replace(/^date/, ""), 10);
                                 const inRange =
                                   !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
-                                const isWeekendCol =
-                                  !Number.isNaN(dayNum) && isWeekendDay(y, m, dayNum);
+                                const isWeekendCol = statusStr === "weekend";
 
                                 return (
                                   <TableCell

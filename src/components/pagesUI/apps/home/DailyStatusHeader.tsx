@@ -39,7 +39,8 @@ const DailyStatusHeader = ({
     attendanceReady = false,
 }: DailyStatusHeaderProps) => {
     const { user } = useAuth();
-    const { isNonWorkingDay, isWeekend, publicHolidayTitle, loadingHolidays } = useNonWorkingDay();
+    const { isNonWorkingDay, isWeekend, isWeekendWorkException, weekendWorkDayTitle, publicHolidayTitle, loadingHolidays } =
+        useNonWorkingDay();
     const [statusMessage, setStatusMessage] = useState({
         title: "Welcome back!",
         subTitle: "Have a productive day.",
@@ -52,6 +53,17 @@ const DailyStatusHeader = ({
 
             // Resolve public holidays before treating a weekday as a normal workday
             if (!isNonWorkingDay && loadingHolidays && !isWeekend) {
+                return;
+            }
+
+            if (isWeekendWorkException) {
+                setStatusMessage({
+                    title: "Scheduled work day",
+                    subTitle: weekendWorkDayTitle
+                        ? `${weekendWorkDayTitle} — check-in is required today.`
+                        : "Weekend work day — check-in is required today.",
+                    colorClass: "text-amber-600 dark:text-amber-400",
+                });
                 return;
             }
 
@@ -178,6 +190,8 @@ const DailyStatusHeader = ({
         attendanceReady,
         isNonWorkingDay,
         isWeekend,
+        isWeekendWorkException,
+        weekendWorkDayTitle,
         publicHolidayTitle,
         loadingHolidays,
     ]);
@@ -186,9 +200,11 @@ const DailyStatusHeader = ({
         <div className="col-span-12 mb-6 min-w-0">
             <div
                 className={`card__wrapper p-4 sm:p-6 bg-white dark:bg-card-dark rounded-lg shadow-sm border-l-4 min-w-0 overflow-hidden ${
-                    isNonWorkingDay
-                        ? "border-violet-500 dark:border-violet-500/80"
-                        : "border-primary"
+                    isWeekendWorkException
+                        ? "border-amber-500 dark:border-amber-500/80"
+                        : isNonWorkingDay
+                          ? "border-violet-500 dark:border-violet-500/80"
+                          : "border-primary"
                 }`}
             >
                 <div className="flex flex-col gap-2 min-w-0">

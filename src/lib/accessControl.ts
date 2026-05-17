@@ -123,6 +123,10 @@ const routeRules: RouteRule[] = [
     pattern: /^\/admin-attendance$/,
     requirement: { anyPermissions: [PERMISSIONS.VIEW_ATTENDANCE, PERMISSIONS.VIEW_TEAM_ATTENDANCE] },
   },
+  {
+    pattern: /^\/admin-weekend-work-days$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_ATTENDANCE, PERMISSIONS.MANAGE_SETTINGS] },
+  },
   { pattern: /^\/my-leaves$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_LEAVE, PERMISSIONS.VIEW_LEAVE] } },
   { pattern: /^\/my-meetings$/, requirement: { anyPermissions: [PERMISSIONS.VIEW_OWN_MEETINGS] } },
   {
