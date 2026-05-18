@@ -8,6 +8,12 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import type { DatesSetArg, EventClickArg } from "@fullcalendar/core";
 import AttendanceStatusLegend from "../../hrm/attendance/AttendanceStatusLegend";
 import { buildMyAttendanceFullCalendarEvents } from "@/lib/calendarAttendanceEvents";
+import {
+  extractAttendanceDayDetails,
+  type CalendarLeaveDetails,
+  type CalendarMeetingDetails,
+} from "@/lib/calendarAttendanceEventDetails";
+import { AttendanceDayDetailSections } from "@/components/pagesUI/apps/calendar/AttendanceDayDetailSections";
 import { parseCalendarDay } from "@/lib/calendarHolidayRange";
 
 export type MyAttendanceCalendarProps = {
@@ -24,6 +30,9 @@ type SelectedDay = {
   checkIn?: string | null;
   checkOut?: string | null;
   location?: string | null;
+  leave?: CalendarLeaveDetails | null;
+  wfh?: CalendarLeaveDetails | null;
+  meeting?: CalendarMeetingDetails | null;
 };
 
 const MONTH_OPTIONS = [
@@ -120,18 +129,23 @@ const MyAttendanceCalendar = ({
   );
 
   const handleEventClick = useCallback((info: EventClickArg) => {
-    const { statusLabel, checkIn, checkOut, location } = info.event.extendedProps as {
+    const props = info.event.extendedProps as {
       statusLabel?: string;
       checkIn?: string | null;
       checkOut?: string | null;
       location?: string | null;
+      record?: Record<string, unknown>;
     };
+    const details = extractAttendanceDayDetails(props.record);
     setSelected({
       dateStr: info.event.startStr,
-      title: statusLabel ?? String(info.event.title),
-      checkIn: checkIn ?? null,
-      checkOut: checkOut ?? null,
-      location: location ?? null,
+      title: props.statusLabel ?? String(info.event.title),
+      checkIn: props.checkIn ?? null,
+      checkOut: props.checkOut ?? null,
+      location: props.location ?? null,
+      leave: details.leave,
+      wfh: details.wfh,
+      meeting: details.meeting,
     });
   }, []);
 
@@ -411,6 +425,12 @@ const MyAttendanceCalendar = ({
                     </div>
                   </div>
                 ) : null}
+                <AttendanceDayDetailSections
+                  leave={selected.leave}
+                  wfh={selected.wfh}
+                  meeting={selected.meeting}
+                  variant="dashboard"
+                />
               </div>
               <div className="mt-8 border-t border-borderLightest pt-4 text-end dark:border-white/10">
                 <button type="button" className="btn btn-primary" onClick={() => setSelected(null)}>

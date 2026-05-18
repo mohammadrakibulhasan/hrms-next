@@ -1,7 +1,9 @@
 import { statePropsType } from '@/interface/common.interface';
-import { Dialog, DialogContent, DialogTitle } from '@mui/material';
-import React from 'react';
+import { Dialog, DialogContent } from '@mui/material';
+import React, { useMemo } from 'react';
 import { formatYmdLocal, parseCalendarDay } from '@/lib/calendarHolidayRange';
+import { extractAttendanceDayDetails } from '@/lib/calendarAttendanceEventDetails';
+import { AttendanceDayDetailSections } from './AttendanceDayDetailSections';
 
 interface ViewEventModalProps extends statePropsType {
     event: any;
@@ -30,7 +32,12 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
         });
     };
 
-    /** All-day events use exclusive `end`; show last inclusive day for ranges. */
+    const attendanceDetails = useMemo(() => {
+        if (event.extendedProps?.kind !== 'attendance') return null;
+        const rec = event.extendedProps?.record as Record<string, unknown> | undefined;
+        return extractAttendanceDayDetails(rec);
+    }, [event]);
+
     const formatEventDateLine = () => {
         const start = toLocalDate(event.start);
         if (!start) return '';
@@ -49,9 +56,9 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
     };
 
     return (
-        <Dialog 
-            open={open} 
-            onClose={handleToggle} 
+        <Dialog
+            open={open}
+            onClose={handleToggle}
             maxWidth="sm"
             fullWidth
             sx={{
@@ -59,11 +66,11 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                     width: '100%',
                     maxWidth: '500px',
                     borderRadius: '10px',
-                    overflow: 'visible' // Allow close button to overlap if needed, though we position inside
+                    overflow: 'visible',
                 },
             }}
         >
-            <div className="relative border-b border-gray-200 dark:border-gray-700 p-5 pb-3 bg-white dark:bg-gray-800">
+            <div class="relative border-b border-gray-200 dark:border-gray-700 p-5 pb-3 bg-white dark:bg-gray-800">
                 <div className="flex justify-between items-start">
                     <h5 className="text-xl font-bold text-gray-900 dark:text-white break-all pr-10 leading-tight">
                         {event.title}
@@ -74,7 +81,7 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                         className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-1"
                         aria-label="Close"
                     >
-                         <i className="fa-solid fa-xmark text-xl"></i>
+                        <i className="fa-solid fa-xmark text-xl"></i>
                     </button>
                 </div>
             </div>
@@ -82,7 +89,7 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
             <DialogContent className="common-scrollbar overflow-y-auto p-6 pt-4 bg-white dark:bg-gray-800" style={{ maxHeight: '80vh' }}>
                 <div className="space-y-6">
                     <div className="flex items-start gap-4">
-                         <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
+                        <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
                             <i className="fa-regular fa-calendar text-lg"></i>
                         </div>
                         <div>
@@ -148,31 +155,14 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                                     </div>
                                 );
                             })()}
-                            {(() => {
-                                const rec = event.extendedProps?.record as Record<string, unknown> | undefined;
-                                const leave = rec?.leave as Record<string, unknown> | undefined;
-                                const wfh = rec?.work_from_home as Record<string, unknown> | undefined;
-                                const leaveCat = leave?.leave_category as Record<string, unknown> | undefined
-                                    ?? leave?.leaveCategory as Record<string, unknown> | undefined;
-                                const wfhCat = wfh?.leave_category as Record<string, unknown> | undefined
-                                    ?? wfh?.leaveCategory as Record<string, unknown> | undefined;
-                                const leaveName = leaveCat?.name ?? leaveCat?.title;
-                                const wfhName = wfhCat?.name ?? wfhCat?.title;
-                                if (!leaveName && !wfhName) return null;
-                                return (
-                                    <div className="flex items-start gap-4">
-                                        <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
-                                            <i className="fa-regular fa-calendar-xmark text-lg"></i>
-                                        </div>
-                                        <div>
-                                            <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Leave</h6>
-                                            <p className="text-gray-800 dark:text-gray-200 font-medium">
-                                                {leaveName ? String(leaveName) : wfhName ? `WFH — ${String(wfhName)}` : ''}
-                                            </p>
-                                        </div>
-                                    </div>
-                                );
-                            })()}
+                            {attendanceDetails ? (
+                                <AttendanceDayDetailSections
+                                    leave={attendanceDetails.leave}
+                                    wfh={attendanceDetails.wfh}
+                                    meeting={attendanceDetails.meeting}
+                                    variant="modal"
+                                />
+                            ) : null}
                         </>
                     ) : null}
 
@@ -191,15 +181,15 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                     )}
 
                     {event.extendedProps?.type && (
-                         <div className="flex items-start gap-4">
+                        <div className="flex items-start gap-4">
                             <div className="w-6 flex-shrink-0 text-center text-gray-400 mt-1">
                                 <i className="fa-solid fa-tag text-lg"></i>
                             </div>
                             <div>
                                 <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Type</h6>
                                 <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md capitalize ${
-                                    event.extendedProps.type === 'announcement' 
-                                        ? 'bg-green-50 text-green-600' 
+                                    event.extendedProps.type === 'announcement'
+                                        ? 'bg-green-50 text-green-600'
                                         : 'bg-blue-50 text-blue-600'
                                 }`}>
                                     {event.extendedProps.type}
@@ -216,7 +206,7 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                             <div>
                                 <h6 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-1">Priority</h6>
                                 <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-md capitalize ${
-                                    event.extendedProps.priority === 'urgent' 
+                                    event.extendedProps.priority === 'urgent'
                                         ? 'bg-red-50 text-red-600'
                                         : event.extendedProps.priority === 'high'
                                         ? 'bg-orange-50 text-orange-600'
