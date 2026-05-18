@@ -12,6 +12,12 @@ interface ViewEventModalProps extends statePropsType {
 const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
     const handleToggle = () => setOpen(!open);
 
+    const attendanceDetails = useMemo(() => {
+        if (!event || event.extendedProps?.kind !== 'attendance') return null;
+        const rec = event.extendedProps?.record as Record<string, unknown> | undefined;
+        return extractAttendanceDayDetails(rec);
+    }, [event]);
+
     if (!event) return null;
 
     const toLocalDate = (value: unknown): Date | null => {
@@ -31,12 +37,6 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
             day: 'numeric'
         });
     };
-
-    const attendanceDetails = useMemo(() => {
-        if (event.extendedProps?.kind !== 'attendance') return null;
-        const rec = event.extendedProps?.record as Record<string, unknown> | undefined;
-        return extractAttendanceDayDetails(rec);
-    }, [event]);
 
     const formatEventDateLine = () => {
         const start = toLocalDate(event.start);
@@ -70,7 +70,7 @@ const ViewEventModal = ({ open, setOpen, event }: ViewEventModalProps) => {
                 },
             }}
         >
-            <div class="relative border-b border-gray-200 dark:border-gray-700 p-5 pb-3 bg-white dark:bg-gray-800">
+            <div className="relative border-b border-gray-200 dark:border-gray-700 p-5 pb-3 bg-white dark:bg-gray-800">
                 <div className="flex justify-between items-start">
                     <h5 className="text-xl font-bold text-gray-900 dark:text-white break-all pr-10 leading-tight">
                         {event.title}

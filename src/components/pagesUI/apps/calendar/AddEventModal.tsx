@@ -20,11 +20,13 @@ interface HolidayFormData {
   title: string;
   type: string;
   description?: string;
+  telegram_message: string;
 }
 
 interface AnnouncementFormData {
   title: string;
   description: string;
+  telegram_message: string;
   starts_at: string;
   expires_at?: string;
   is_featured?: boolean;
@@ -92,7 +94,8 @@ const AddEventModal = ({ open, setOpen, onEventCreated, selectedDate }: AddEvent
         description: data.description,
         start_date: formattedDate,
         end_date: formattedDate,
-        type: data.type, // Use the selected holiday type
+        type: data.type,
+        telegram_message: data.telegram_message,
       };
 
       await apiService.post('/tenant/holidays', payload);
@@ -126,12 +129,13 @@ const AddEventModal = ({ open, setOpen, onEventCreated, selectedDate }: AddEvent
       const payload = {
         title: data.title,
         content: data.description,
-        priority: 'low', // Default priority
-        is_active: true, // Default active status
+        telegram_message: data.telegram_message,
+        priority: 'low',
+        is_active: true,
         is_featured: Boolean(data.is_featured),
-        feature_order: data.is_featured ? (data.feature_order || 1) : null, // Required if featured
-        target_audience: 'all', // Default target audience
-        target_ids: [], // Empty array for 'all' audience
+        feature_order: data.is_featured ? (data.feature_order || 1) : null,
+        target_audience: 'all',
+        target_ids: [],
       };
 
       await apiService.post('/tenant/announcements', payload);
@@ -247,6 +251,23 @@ const AddEventModal = ({ open, setOpen, onEventCreated, selectedDate }: AddEvent
                   placeholder="Add holiday description..."
                 />
               </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Telegram group message
+                </label>
+                <textarea
+                  {...registerHoliday("telegram_message", {
+                    maxLength: { value: 4096, message: "Max 4096 characters" },
+                  })}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  placeholder="Optional — sent to the Telegram group if provided"
+                />
+                {holidayErrors.telegram_message && (
+                  <p className="text-red-500 text-sm mt-1">{holidayErrors.telegram_message.message}</p>
+                )}
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 pt-4">
@@ -296,6 +317,23 @@ const AddEventModal = ({ open, setOpen, onEventCreated, selectedDate }: AddEvent
                 />
                 {announcementErrors.description && (
                   <p className="text-red-500 text-sm mt-1">{announcementErrors.description.message}</p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Telegram group message
+                </label>
+                <textarea
+                  {...registerAnnouncement("telegram_message", {
+                    maxLength: { value: 4096, message: "Max 4096 characters" },
+                  })}
+                  rows={4}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                  placeholder="Optional — sent to the Telegram group if provided"
+                />
+                {announcementErrors.telegram_message && (
+                  <p className="text-red-500 text-sm mt-1">{announcementErrors.telegram_message.message}</p>
                 )}
               </div>
 

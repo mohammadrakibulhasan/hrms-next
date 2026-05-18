@@ -38,6 +38,7 @@ const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
         type: data.type,
         start_date: formattedStartDate,
         end_date: formattedEndDate,
+        telegram_message: data.telegram_message,
       }
 
       const response = await apiService.post("/tenant/holidays", payload);
@@ -122,6 +123,24 @@ const AddNewHoliday = ({ open, setOpen, refetch }: statePropsType) => {
                     })}
                     error={errors.holidayName}
                   />
+                </div>
+                <div className="col-span-12">
+                  <InputField
+                    label="Telegram group message"
+                    id="telegram_message"
+                    isTextArea={true}
+                    required={false}
+                    register={register("telegram_message", {
+                      maxLength: {
+                        value: 4096,
+                        message: "Message must be at most 4096 characters",
+                      },
+                    })}
+                    error={errors.telegram_message}
+                  />
+                  <p className="mt-1 text-xs text-body dark:text-body-dark">
+                    Optional. If provided, this exact text is sent to the Telegram group.
+                  </p>
                 </div>
               </div>
             </div>

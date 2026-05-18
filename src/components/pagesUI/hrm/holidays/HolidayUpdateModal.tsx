@@ -39,6 +39,7 @@ const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePr
           type: data.type,
           start_date: formattedStartDate,
           end_date: formattedEndDate,
+          telegram_message: data.telegram_message,
         }
         const response = await apiService.put(`/tenant/holidays/${editData.id}`, payload);
 
@@ -127,6 +128,26 @@ const HolidayUpdateModal = ({ open, setOpen, editData, refetch }: holidayStatePr
                     register={register("holidayName")}
                     error={errors.holidayName}
                   />
+                </div>
+                <div className="col-span-12">
+                  <InputField
+                    label="Telegram group message"
+                    id="telegram_message"
+                    isTextArea={true}
+                    required={false}
+                    defaultValue={editData?.telegram_message}
+                    register={register("telegram_message", {
+                      maxLength: {
+                        value: 4096,
+                        message: "Message must be at most 4096 characters",
+                      },
+                    })}
+                    error={errors.telegram_message}
+                  />
+                  <p className="mt-1 text-xs text-body dark:text-body-dark">
+                    Optional. If provided, this exact text is sent to the Telegram group; saving
+                    updates the existing group message when one was posted.
+                  </p>
                 </div>
               </div>
             </div>

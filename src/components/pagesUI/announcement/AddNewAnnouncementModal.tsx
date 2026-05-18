@@ -153,6 +153,24 @@ const AddNewAnnouncementModal = ({ open, setOpen, refetch }: statePropsType) => 
                         error={errors.content}
                       />
                     </div>
+                    <div className="col-span-12">
+                      <InputField
+                        label="Telegram group message"
+                        id="telegram_message"
+                        isTextArea={true}
+                        required={false}
+                        register={register("telegram_message", {
+                          maxLength: {
+                            value: 4096,
+                            message: "Message must be at most 4096 characters",
+                          },
+                        })}
+                        error={errors.telegram_message}
+                      />
+                      <p className="mt-1 text-xs text-body dark:text-body-dark">
+                        Optional. If provided, this exact text is sent to the Telegram group.
+                      </p>
+                    </div>
                     {canFeatureAnnouncements ? (
                       <>
                         <input type="hidden" {...register("is_featured")} />

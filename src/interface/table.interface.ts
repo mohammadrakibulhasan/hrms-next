@@ -116,6 +116,7 @@ export interface IHoliday {
   type?: string;
   start_date?: string;
   end_date?: string;
+  telegram_message?: string;
 }
 // Define an interface for the time sheet
 export interface ITimeSheet {
@@ -383,6 +384,7 @@ export interface IAnnouncement {
   is_active?: boolean;
   is_featured?: boolean;
   feature_order?: number | null;
+  telegram_message?: string;
 }
 // Define an interface for the admin attendance
 export interface IAdminAttendance {

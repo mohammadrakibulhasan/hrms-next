@@ -34,15 +34,17 @@ const HolidaysMainArea = () => {
               </li>
             </ol>
           </nav>
-          <div className="breadcrumb__btn">
+          <div className="breadcrumb__btn flex flex-wrap gap-2">
             {canCreateHoliday && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setModalOpen(true)}
-              >
-                Add Holidays
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setModalOpen(true)}
+                >
+                  Add Holidays
+                </button>
+              </>
             )}
           </div>
         </div>
