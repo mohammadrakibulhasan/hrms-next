@@ -1,7 +1,10 @@
 "use client";
 import Breadcrumb from "@/common/Breadcrumb/breadcrumb";
 import FullCalendar from "@fullcalendar/react";
-import React, { useState, useMemo, useCallback, useRef } from "react";
+import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import type { ComponentRef } from "react";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useTheme } from "@mui/material/styles";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
@@ -14,6 +17,7 @@ import { usePermission } from "@/hooks/usePermission";
 import {
   toFullCalendarAllDayRange,
   holidayNamedDatesSet,
+  eachYmdInHalfOpenRange,
 } from "@/lib/calendarHolidayRange";
 import {
   dedupeHolidaysById,
@@ -32,7 +36,68 @@ const weekendBackgroundEvents = [
   },
 ];
 
+type DayStatusDisplay = {
+  label: string;
+  backgroundColor: string;
+  borderColor: string;
+  sourceEvent: Record<string, unknown>;
+};
+
+function eventDateKey(start: string | undefined): string | null {
+  if (!start) return null;
+  return String(start).split("T")[0];
+}
+
+function buildDayStatusMap(
+  holidayFcEvents: any[],
+  attendanceFcEvents: any[],
+  announcementFcEvents: any[],
+): Map<string, DayStatusDisplay> {
+  const map = new Map<string, DayStatusDisplay>();
+
+  for (const ev of announcementFcEvents) {
+    const key = eventDateKey(ev.start);
+    if (!key) continue;
+    map.set(key, {
+      label: ev.title,
+      backgroundColor: ev.backgroundColor,
+      borderColor: ev.borderColor,
+      sourceEvent: ev,
+    });
+  }
+
+  for (const ev of attendanceFcEvents) {
+    const key = eventDateKey(ev.start);
+    if (!key) continue;
+    map.set(key, {
+      label: ev.title,
+      backgroundColor: ev.backgroundColor,
+      borderColor: ev.borderColor,
+      sourceEvent: ev,
+    });
+  }
+
+  for (const ev of holidayFcEvents) {
+    const startKey = eventDateKey(ev.start);
+    const endKey = eventDateKey(ev.end);
+    if (!startKey || !endKey) continue;
+    for (const key of eachYmdInHalfOpenRange(startKey, endKey)) {
+      map.set(key, {
+        label: ev.title,
+        backgroundColor: ev.backgroundColor,
+        borderColor: ev.borderColor,
+        sourceEvent: ev,
+      });
+    }
+  }
+
+  return map;
+}
+
 const CalendarMainArea = () => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
+  const calendarRef = useRef<ComponentRef<typeof FullCalendar>>(null);
   const { hasAnyRole } = usePermission();
   const [viewModalOpen, setViewModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<any>(null);
@@ -41,6 +106,13 @@ const CalendarMainArea = () => {
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [addEventModalOpen, setAddEventModalOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [mobileSelectedDate, setMobileSelectedDate] = useState<string>(() => {
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, "0");
+    const d = String(today.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  });
   const attendanceYmRef = useRef<{ y: number; m: number } | null>(null);
   const holidayYearsKeyRef = useRef<string | null>(null);
 
@@ -106,10 +178,39 @@ const CalendarMainArea = () => {
     }));
   }, [announcements]);
 
-  const events = useMemo(
-    () => [...holidayFcEvents, ...weekendBackgroundEvents, ...attendanceFcEvents, ...announcementFcEvents],
+  const dayStatusByDate = useMemo(
+    () => buildDayStatusMap(holidayFcEvents, attendanceFcEvents, announcementFcEvents),
     [holidayFcEvents, attendanceFcEvents, announcementFcEvents],
   );
+
+  const events = useMemo(() => {
+    if (isMobile) {
+      return [];
+    }
+
+    const consolidated = Array.from(dayStatusByDate.entries()).map(([date, status]) => ({
+      id: `day-status-${date}`,
+      title: status.label,
+      start: date,
+      allDay: true,
+      backgroundColor: status.backgroundColor,
+      borderColor: status.borderColor,
+      extendedProps: {
+        ...(status.sourceEvent.extendedProps as Record<string, unknown> | undefined),
+        statusLabel: status.label,
+        sourceEvent: status.sourceEvent,
+      },
+    }));
+
+    return [...weekendBackgroundEvents, ...consolidated];
+  }, [dayStatusByDate, isMobile]);
+
+  useEffect(() => {
+    const api = calendarRef.current?.getApi();
+    if (api && api.view.type !== "dayGridMonth") {
+      api.changeView("dayGridMonth");
+    }
+  }, [isMobile]);
 
   const handleDatesSet = useCallback(async (info: DatesSetArg) => {
     const years = yearsTouchingRange(info.start, info.end);
@@ -187,6 +288,32 @@ const CalendarMainArea = () => {
     setViewModalOpen(true);
   };
 
+  const handleMobileDayClick = useCallback((date: Date) => {
+    const dateStr = formatDateKey(date);
+    setMobileSelectedDate(dateStr);
+
+    const dayStatus = dayStatusByDate.get(dateStr);
+    if (dayStatus) {
+      setSelectedEvent(dayStatus.sourceEvent);
+      setViewModalOpen(true);
+    }
+  }, [dayStatusByDate]);
+
+  const formatDateKey = (date: Date) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  };
+
+  const dayHeaderClassNames = useCallback(
+    (arg: { date: Date }) => {
+      if (!isMobile) return [];
+      const dow = arg.date.getDay();
+      return dow === 5 || dow === 6 ? ["fc-mobile-weekend-header"] : [];
+    },
+    [isMobile],
+  );
   const handleDateCellClick = (date: Date) => {
     setSelectedDate(date);
     setAddEventModalOpen(true);
@@ -198,43 +325,82 @@ const CalendarMainArea = () => {
   };
 
   const handleDayCellContent = (dayCellContent: any) => {
-    const { date, dayNumberText } = dayCellContent;
-    
-    return (
-      <div className="fc-daygrid-day-frame">
-        <div className="fc-daygrid-day-number">
-          <span>{dayNumberText}</span>
-          {canAddEvents && (
-            <button
-              className="fc-day-add-btn"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                e.nativeEvent.stopImmediatePropagation();
-                handleDateCellClick(date);
-                return false;
+    const { date, dayNumberText, isToday, isOther } = dayCellContent;
+    const dateKey = formatDateKey(date);
+    const isWeekend = date.getDay() === 5 || date.getDay() === 6;
+    const isSelected = mobileSelectedDate === dateKey;
+    const dayStatus = dayStatusByDate.get(dateKey);
+
+    if (isMobile) {
+      const dayClasses = [
+        "fc-mobile-day-num",
+        isWeekend ? "is-weekend" : "",
+        isSelected ? "is-selected" : "",
+        isToday && !isSelected ? "is-today" : "",
+        isOther ? "is-other" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      return (
+        <div
+          className="fc-mobile-day-cell"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleMobileDayClick(date);
+          }}
+        >
+          <div className="fc-mobile-day">
+            <span className={dayClasses}>{dayNumberText.replace(/\D/g, "")}</span>
+          </div>
+          {dayStatus ? (
+            <div
+              className="fc-mobile-status-pill"
+              style={{
+                backgroundColor: dayStatus.backgroundColor,
+                borderColor: dayStatus.borderColor,
               }}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onMouseUp={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onDoubleClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              title="Add event"
-              type="button"
-              style={{ pointerEvents: 'auto' }}
             >
-              <i className="fa-solid fa-plus"></i>
-            </button>
-          )}
+              {dayStatus.label}
+            </div>
+          ) : null}
         </div>
-      </div>
+      );
+    }
+
+    return (
+      <>
+        <span>{dayNumberText}</span>
+        {canAddEvents && (
+          <button
+            className="fc-day-add-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              e.nativeEvent.stopImmediatePropagation();
+              handleDateCellClick(date);
+              return false;
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onMouseUp={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            title="Add event"
+            type="button"
+            style={{ pointerEvents: "auto" }}
+          >
+            <i className="fa-solid fa-plus"></i>
+          </button>
+        )}
+      </>
     );
   };
 
@@ -317,6 +483,117 @@ const CalendarMainArea = () => {
         .calendar-wrapper .fc-daygrid-day-frame:hover .fc-day-add-btn {
           display: flex;
         }
+        .calendar-wrapper .fc-daygrid-more-link {
+          display: none !important;
+        }
+        .calendar-wrapper:not(.calendar-wrapper--mobile) .fc-daygrid-day-top {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .calendar-wrapper:not(.calendar-wrapper--mobile) .fc-daygrid-day-number {
+          justify-content: flex-end;
+          padding-bottom: 2px;
+        }
+        .calendar-wrapper:not(.calendar-wrapper--mobile) .fc-daygrid-day-events {
+          margin-top: 0;
+        }
+        .calendar-wrapper:not(.calendar-wrapper--mobile) .fc-daygrid-event {
+          margin-top: 2px;
+          font-size: 11px;
+        }
+
+        .calendar-wrapper--mobile .fc-daygrid-day-events {
+          display: none !important;
+        }
+        .calendar-wrapper--mobile .fc-daygrid-day-number {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 0;
+          width: 100%;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-cell {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          width: 100%;
+          cursor: pointer;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 100%;
+          padding: 6px 0 2px;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 34px;
+          height: 34px;
+          border-radius: 9999px;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1;
+          color: #111827;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num.is-weekend {
+          color: #dc2626;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num.is-other {
+          color: #9ca3af;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num.is-other.is-weekend {
+          color: #f87171;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num.is-selected {
+          background: #2563eb;
+          color: #fff !important;
+        }
+        .calendar-wrapper--mobile .fc-mobile-day-num.is-today {
+          box-shadow: inset 0 0 0 2px #2563eb;
+        }
+        .calendar-wrapper--mobile .fc-mobile-status-pill {
+          margin: 0 2px 4px;
+          width: calc(100% - 4px);
+          padding: 2px 3px;
+          border-radius: 4px;
+          border: 1px solid transparent;
+          font-size: 9px;
+          font-weight: 600;
+          line-height: 1.2;
+          color: #fff;
+          text-align: center;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .calendar-wrapper--mobile .fc-mobile-weekend-header .fc-col-header-cell-cushion {
+          color: #dc2626 !important;
+        }
+        .calendar-wrapper--mobile .fc-daygrid-day-frame {
+          min-height: 58px;
+        }
+        .calendar-wrapper--mobile .fc-scrollgrid,
+        .calendar-wrapper--mobile .fc-scrollgrid td,
+        .calendar-wrapper--mobile .fc-scrollgrid th {
+          border-color: #eef2f7;
+        }
+        .calendar-wrapper--mobile .fc-header-toolbar {
+          margin-bottom: 0.75rem !important;
+        }
+        .calendar-wrapper--mobile .fc-toolbar-title {
+          font-size: 1rem !important;
+          font-weight: 600;
+        }
+        .calendar-wrapper--mobile .fc-today-button,
+        .calendar-wrapper--mobile .fc-dayGridMonth-button {
+          display: none !important;
+        }
+        .calendar-wrapper--mobile .fc-day-today {
+          background: transparent !important;
+        }
       `}</style>
       <div className="app__slide-wrapper flex min-h-0 w-full flex-1 flex-col">
         <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-2 sm:px-3 xl:px-4 4xl:max-w-[1320px]">
@@ -326,14 +603,19 @@ const CalendarMainArea = () => {
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-12">
             <div className="col-span-12 flex min-h-0 min-w-0 flex-1 flex-col">
-              <div className="card__wrapper calendar-wrapper mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col">
+              <div
+                className={`card__wrapper calendar-wrapper mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col${
+                  isMobile ? " calendar-wrapper--mobile" : ""
+                }`}
+              >
                 <FullCalendar
+                  ref={calendarRef}
                   plugins={[scrollGridPlugin, dayGridPlugin, timeGridPlugin, listPlugin]}
                   initialView="dayGridMonth"
                   headerToolbar={{
                     left: "prev,next today",
                     center: "title",
-                    right: "dayGridMonth,timeGridWeek,listWeek,timeGridDay,listMonth",
+                    right: "dayGridMonth",
                   }}
                   buttonText={{
                     today: "Today",
@@ -344,21 +626,32 @@ const CalendarMainArea = () => {
                     listMonth: "Month list",
                   }}
                   /** Keeps each day column readable; narrow viewports scroll horizontally instead of crushing columns. */
-                  dayMinWidth={88}
-                  height={calendarHeight}
+                  dayMinWidth={isMobile ? undefined : 88}
+                  height={isMobile ? "auto" : calendarHeight}
+                  contentHeight={isMobile ? "auto" : undefined}
+                  aspectRatio={isMobile ? 1 : undefined}
+                  fixedWeekCount={isMobile ? false : true}
                   handleWindowResize={true}
                   allDayText="All-Day"
                   navLinks={false}
-                  businessHours={{
-                    daysOfWeek: [0, 1, 2, 3, 4],
-                  }}
+                  hiddenDays={[]}
+                  businessHours={
+                    isMobile
+                      ? false
+                      : {
+                          daysOfWeek: [0, 1, 2, 3, 4],
+                        }
+                  }
+                  displayEventTime={!isMobile}
                   editable={false}
                   selectable={false}
+                  dayHeaderClassNames={dayHeaderClassNames}
                   events={events}
                   eventClick={handleEventClick}
                   datesSet={handleDatesSet}
                   dayCellContent={handleDayCellContent}
                   dayMaxEvents={false}
+                  dayMaxEventRows={false}
                 />
               </div>
             </div>
