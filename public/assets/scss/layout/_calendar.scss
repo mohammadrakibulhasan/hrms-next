@@ -26,6 +26,27 @@
 		@apply m-0 w-full px-1 text-center sm:w-auto;
 	}
 
+	/* Hide overflow "+more" links — show status directly in cells */
+	.fc .fc-daygrid-more-link {
+		display: none !important;
+	}
+	.fc .fc-header-toolbar .fc-toolbar-chunk:last-child {
+		.fc-timeGridWeek-button,
+		.fc-listWeek-button,
+		.fc-timeGridDay-button,
+		.fc-listMonth-button {
+			display: none !important;
+		}
+	}
+
+	@media (max-width: 899px) {
+		&.calendar-wrapper--mobile {
+			.fc a.fc-col-header-cell-cushion {
+				@apply text-[11px] py-2 px-0 font-medium;
+			}
+		}
+	}
+
 	/* Week/Day time grid: readable column headers + smooth horizontal scroll (pairs with dayMinWidth in CalendarMainArea) */
 	.fc-timeGrid-view {
 		.fc-scrollgrid-section-header .fc-scroller,
