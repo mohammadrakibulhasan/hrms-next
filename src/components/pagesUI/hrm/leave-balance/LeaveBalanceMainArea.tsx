@@ -1,15 +1,22 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import LeaveBalanceTable from "./LeaveBalanceTable";
 import { ILeaveCategory } from "@/interface/table.interface";
 import { isWorkFromHomeCategoryName } from "@/lib/teamLeavesDashboard";
-import { isHalfDayCategoryName } from "@/lib/leaveBalance";
+import {
+    buildLeaveBalanceYearOptions,
+    isHalfDayCategoryName,
+    LEAVE_BALANCE_MONTH_OPTIONS,
+} from "@/lib/leaveBalance";
 import { usePermission } from "@/hooks/usePermission";
 import { isAdminLeaveJourney } from "@/lib/leaveAdminJourney";
 import { todayYmdDhaka } from "@/lib/utils/calendarDate";
+
+const filterSelectClassName =
+    "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 [color-scheme:light] dark:border-gray-300 dark:bg-white dark:text-gray-900";
 
 const LeaveBalanceMainArea = () => {
     const { hasAnyRole } = usePermission();
@@ -17,30 +24,26 @@ const LeaveBalanceMainArea = () => {
     const [loading, setLoading] = useState(true);
     const [tableData, setTableData] = useState<any[]>([]);
     const [categories, setCategories] = useState<ILeaveCategory[]>([]);
-    const appliedYearDefault = useRef(false);
-    const [selectedYear, setSelectedYear] = useState(2026);
+    const appliedDefaults = useRef(false);
+    const [selectedYear, setSelectedYear] = useState(() => Number(todayYmdDhaka().slice(0, 4)));
+    const [selectedMonth, setSelectedMonth] = useState("");
 
     useEffect(() => {
-        if (appliedYearDefault.current) return;
-        appliedYearDefault.current = true;
+        if (appliedDefaults.current) return;
+        appliedDefaults.current = true;
         if (adminLeaveJourneyUX) {
             setSelectedYear(Number(todayYmdDhaka().slice(0, 4)));
         }
     }, [adminLeaveJourneyUX]);
 
-    const yearOptions = useMemo(() => {
-        const now = new Date().getFullYear();
-        const start = Math.min(2026, now - 5);
-        const end = Math.max(2026, now + 5);
-        const out: number[] = [];
-        for (let y = start; y <= end; y += 1) out.push(y);
-        return out;
-    }, []);
+    const yearOptions = useMemo(() => buildLeaveBalanceYearOptions(selectedYear), [selectedYear]);
 
-    const fetchData = async (year: number) => {
+    const fetchData = useCallback(async (year: number, month: string) => {
         setLoading(true);
         try {
-            const summaryRes = await apiService.get(`/tenant/leave-balances/summary?year=${year}`);
+            const params = new URLSearchParams({ year: String(year) });
+            if (month) params.set("month", month);
+            const summaryRes = await apiService.get(`/tenant/leave-balances/summary?${params.toString()}`);
 
             if (!summaryRes?.success || !summaryRes.data) {
                 toast.error(summaryRes?.message || "Failed to fetch leave balance summary");
@@ -50,7 +53,7 @@ const LeaveBalanceMainArea = () => {
             }
 
             const { categories: headerCategories, rows, year: effectiveYear } = summaryRes.data;
-            if (typeof effectiveYear === "number" && effectiveYear !== selectedYear) {
+            if (typeof effectiveYear === "number" && effectiveYear !== year) {
                 setSelectedYear(effectiveYear);
             }
             const balanceCategories: ILeaveCategory[] = (headerCategories || []).map((c: { id: number; name: string }) => ({
@@ -84,11 +87,11 @@ const LeaveBalanceMainArea = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
-        void fetchData(selectedYear);
-    }, [selectedYear]);
+        void fetchData(selectedYear, selectedMonth);
+    }, [selectedYear, selectedMonth, fetchData]);
 
     return (
         <div className="app__slide-wrapper">
@@ -108,29 +111,58 @@ const LeaveBalanceMainArea = () => {
             <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
                     <div className="card__wrapper mb-4">
-                        <div className="flex flex-wrap items-end justify-between gap-3">
-                            <div>
-                                <h6 className="text-base font-semibold text-title dark:text-title-dark">Year filter</h6>
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                            <div className="min-w-0">
+                                <h6 className="text-base font-semibold text-title dark:text-title-dark">Period filter</h6>
                                 <p className="text-xs text-body dark:text-body-dark">
-                                    Showing leave balances for the selected year.
+                                    Choose year and month. Used days reflect the selected period; totals are annual entitlements.
                                 </p>
                             </div>
-                            <div className="w-[150px]">
-                                <label className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100" htmlFor="leave-balance-year">
-                                    Year
-                                </label>
-                                <select
-                                    id="leave-balance-year"
-                                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-900 [color-scheme:light] dark:border-gray-300 dark:bg-white dark:text-gray-900"
-                                    value={selectedYear}
-                                    onChange={(e) => setSelectedYear(Number(e.target.value))}
-                                >
-                                    {yearOptions.map((y) => (
-                                        <option key={y} value={y}>
-                                            {y}
-                                        </option>
-                                    ))}
-                                </select>
+                            <div
+                                className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
+                                role="group"
+                                aria-label="Leave balance period"
+                            >
+                                <div className="w-full sm:w-[min(100%,11rem)]">
+                                    <label
+                                        className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100"
+                                        htmlFor="leave-balance-month"
+                                    >
+                                        Month
+                                    </label>
+                                    <select
+                                        id="leave-balance-month"
+                                        className={filterSelectClassName}
+                                        value={selectedMonth}
+                                        onChange={(e) => setSelectedMonth(e.target.value)}
+                                    >
+                                        {LEAVE_BALANCE_MONTH_OPTIONS.map((opt) => (
+                                            <option key={opt.value || "all"} value={opt.value}>
+                                                {opt.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="w-full sm:w-[min(100%,8.5rem)]">
+                                    <label
+                                        className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100"
+                                        htmlFor="leave-balance-year"
+                                    >
+                                        Year
+                                    </label>
+                                    <select
+                                        id="leave-balance-year"
+                                        className={filterSelectClassName}
+                                        value={selectedYear}
+                                        onChange={(e) => setSelectedYear(Number(e.target.value))}
+                                    >
+                                        {yearOptions.map((y) => (
+                                            <option key={y} value={y}>
+                                                {y}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -139,6 +171,7 @@ const LeaveBalanceMainArea = () => {
                         categories={categories}
                         loading={loading}
                         year={selectedYear}
+                        month={selectedMonth}
                         adminLeaveJourneyUX={adminLeaveJourneyUX}
                     />
                 </div>
