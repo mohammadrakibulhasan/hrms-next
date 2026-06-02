@@ -1,4 +1,45 @@
 import type { IEmployeeLeave, ILeaveCategory } from "@/interface/table.interface";
+import { todayYmdDhaka } from "@/lib/utils/calendarDate";
+
+export const LEAVE_BALANCE_MONTH_OPTIONS: { value: string; label: string }[] = [
+  { value: "", label: "All months" },
+  { value: "1", label: "January" },
+  { value: "2", label: "February" },
+  { value: "3", label: "March" },
+  { value: "4", label: "April" },
+  { value: "5", label: "May" },
+  { value: "6", label: "June" },
+  { value: "7", label: "July" },
+  { value: "8", label: "August" },
+  { value: "9", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+
+export function buildLeaveBalanceYearOptions(selectedYear: number): number[] {
+  const nowY = Number(todayYmdDhaka().slice(0, 4));
+  const out: number[] = [];
+  for (let y = nowY + 1; y >= nowY - 10; y -= 1) out.push(y);
+  if (!out.includes(selectedYear)) {
+    out.push(selectedYear);
+    out.sort((a, b) => b - a);
+  }
+  return out;
+}
+
+export function leaveBalancePeriodLabel(year: number, month: string): string {
+  if (!month) {
+    return `Year ${year} — full-year usage vs annual entitlement`;
+  }
+  const label =
+    LEAVE_BALANCE_MONTH_OPTIONS.find((o) => o.value === month)?.label ?? `Month ${month}`;
+  return `${label} ${year} — usage in selected month vs annual entitlement`;
+}
+
+export function leaveBalanceUsedColumnHint(month: string): string {
+  return month ? "(Used in month / Annual total)" : "(Used / Total)";
+}
 
 export const CASUAL_LEAVE_NAME = "Casual Leave";
 export const HALF_DAY_LEAVE_NAME = "Half Day Leave";
