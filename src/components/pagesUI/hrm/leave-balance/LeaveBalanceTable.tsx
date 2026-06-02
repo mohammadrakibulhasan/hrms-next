@@ -15,31 +15,18 @@ import Link from "next/link";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { ILeaveCategory } from "@/interface/table.interface";
-import {
-    formatBalanceNumber,
-    isCasualCategoryName,
-    leaveBalancePeriodLabel,
-    leaveBalanceUsedColumnHint,
-} from "@/lib/leaveBalance";
+import { formatBalanceNumber, isCasualCategoryName } from "@/lib/leaveBalance";
 
 interface LeaveBalanceTableProps {
     data: any[];
     categories: ILeaveCategory[];
     loading: boolean;
     year: number;
-    month?: string;
     /** Super Admin / Tenant Admin: employee name sort control */
     adminLeaveJourneyUX?: boolean;
 }
 
-const LeaveBalanceTable = ({
-    data,
-    categories,
-    loading,
-    year,
-    month = "",
-    adminLeaveJourneyUX = false,
-}: LeaveBalanceTableProps) => {
+const LeaveBalanceTable = ({ data, categories, loading, year, adminLeaveJourneyUX = false }: LeaveBalanceTableProps) => {
     const [page, setPage] = useState(1);
     const [rowsPerPage, setRowsPerPage] = useState(10);
     const [searchQuery, setSearchQuery] = useState("");
@@ -115,9 +102,7 @@ const LeaveBalanceTable = ({
                         </select>
                     </div>
                 ) : null}
-                <p className="mb-2 text-xs text-body dark:text-body-dark">
-                    {leaveBalancePeriodLabel(year, month)}
-                </p>
+                <p className="mb-2 text-xs text-body dark:text-body-dark">Year: {year}</p>
                 <Box sx={{ width: "100%" }} className="table-responsive">
                     <Paper sx={{ width: "100%", mb: 2 }}>
                         <TableContainer className="table mb-[20px] hover multiple_tables w-full leave-balance-mat-table">
@@ -134,8 +119,8 @@ const LeaveBalanceTable = ({
                                                 {cat.name} <br />
                                                 <span className="block text-xs font-normal text-black dark:text-white">
                                                     {isCasualCategoryName(cat.name)
-                                                        ? `${leaveBalanceUsedColumnHint(month)} [1 half-day = 0.5 casual day]`
-                                                        : leaveBalanceUsedColumnHint(month)}
+                                                        ? "(Used / Total [1 half-day = 0.5 casual day])"
+                                                        : "(Used / Total)"}
                                                 </span>
                                             </TableCell>
                                         ))}
