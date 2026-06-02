@@ -16,6 +16,7 @@ import { buildAttendanceSummaryDetailRows } from "./attendanceSummaryDetailRows"
 import { apiService } from "@/services/apiService";
 import { IAdminAttendance, IAttendanceSummary } from "@/interface/table.interface";
 import { dateKeysForMonth, clampDayToMonth, parseIsoDateParts } from "@/lib/attendanceMonthUtils";
+import { mapMyAttendanceApiStatusToLabel } from "@/lib/myAttendanceGrid";
 import {
   summarizeAttendanceGridRange,
   getPendingLeaveOverlapStats,
@@ -119,40 +120,7 @@ const AttendanceMainArea = () => {
           };
 
           employee.attendences.forEach((att: any) => {
-            let status = att.status;
-
-            let displayStatus = "";
-            switch (status) {
-              case "present":
-                displayStatus = "Present";
-                break;
-              case "absent":
-                displayStatus = "Absent";
-                break;
-              case "holiday":
-                displayStatus = "Holiday";
-                break;
-              case "leave":
-                displayStatus = "On Leave";
-                break;
-              case "late":
-                displayStatus = "Late";
-                break;
-              case "work_from_home":
-                displayStatus = "WFH";
-                break;
-              case "half_day":
-                displayStatus = "Half Day";
-                break;
-              case "weekend":
-                displayStatus = "Weekend";
-                break;
-              case "upcoming":
-                displayStatus = "Upcoming";
-                break;
-              default:
-                displayStatus = status || "";
-            }
+            const displayStatus = mapMyAttendanceApiStatusToLabel(att.status);
 
             let day: number | null = null;
             if (att.date) {

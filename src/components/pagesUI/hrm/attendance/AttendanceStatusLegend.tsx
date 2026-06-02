@@ -32,16 +32,14 @@ const AttendanceStatusLegend = ({ title = "Key" }: AttendanceStatusLegendProps) 
       </h3>
       <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {LEGEND.map(({ code, label, swatch }) => (
-          <li key={code + label} className="flex min-w-0 items-center gap-2.5">
+          <li key={code + label} className="flex min-w-0 items-center gap-2.5" aria-label={`${code}: ${label}`}>
             <span
               className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-bold !text-white shadow-sm ${swatch}`}
               aria-hidden
             >
               {code}
             </span>
-            <span className="min-w-0 text-sm leading-snug text-body dark:text-body-dark">
-              <span className="font-medium">{code}</span> {label}
-            </span>
+            <span className="min-w-0 text-sm leading-snug text-body dark:text-body-dark">{label}</span>
           </li>
         ))}
       </ul>
