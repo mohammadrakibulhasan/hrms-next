@@ -111,19 +111,12 @@ const LeaveBalanceMainArea = () => {
             <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
                 <div className="col-span-12">
                     <div className="card__wrapper mb-4">
-                        <div className="flex flex-wrap items-end justify-between gap-4">
-                            <div className="min-w-0">
-                                <h6 className="text-base font-semibold text-title dark:text-title-dark">Period filter</h6>
-                                <p className="text-xs text-body dark:text-body-dark">
-                                    Choose year and month. Used days reflect the selected period; totals are annual entitlements.
-                                </p>
-                            </div>
-                            <div
-                                className="flex w-full min-w-0 flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-end sm:justify-end"
-                                role="group"
-                                aria-label="Leave balance period"
-                            >
-                                <div className="w-full sm:w-[min(100%,11rem)]">
+                        <div
+                            className="flex flex-wrap items-end gap-3"
+                            role="group"
+                            aria-label="Leave balance period"
+                        >
+                                <div className="w-[min(100%,11rem)]">
                                     <label
                                         className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100"
                                         htmlFor="leave-balance-month"
@@ -143,7 +136,7 @@ const LeaveBalanceMainArea = () => {
                                         ))}
                                     </select>
                                 </div>
-                                <div className="w-full sm:w-[min(100%,8.5rem)]">
+                                <div className="w-[min(100%,8.5rem)]">
                                     <label
                                         className="mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100"
                                         htmlFor="leave-balance-year"
@@ -163,7 +156,6 @@ const LeaveBalanceMainArea = () => {
                                         ))}
                                     </select>
                                 </div>
-                            </div>
                         </div>
                     </div>
                     <LeaveBalanceTable
