@@ -8,12 +8,7 @@ import { formatStoredDateForDisplay } from "@/lib/asiaDhakaDate";
 import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-import IconButton from "@mui/material/IconButton";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import Pagination from "@mui/material/Pagination";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
 
 type Expense = {
   id: number;
@@ -56,6 +51,13 @@ function formatDetailDate(val: unknown): string {
   return String(val);
 }
 
+/** Matches table toolbar filters; compact width for dense tables. */
+const reviewQueueToolbarSelectClass =
+  "form-select w-[8.75rem] shrink-0 text-sm leading-tight text-body dark:text-body-dark border-borderLightest dark:border-borderLightest-dark bg-white dark:bg-transparent py-1.5 ps-2.5 pe-8 cursor-pointer";
+
+const reviewQueueActionSelectClass =
+  "form-select w-full max-w-[7.5rem] text-sm leading-tight text-body dark:text-body-dark border-borderLightest dark:border-borderLightest-dark bg-white dark:bg-transparent py-1.5 ps-2.5 pe-8 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
+
 const ReviewExpensesMainArea = () => {
   const [rows, setRows] = useState<Expense[]>([]);
   const [amountDrafts, setAmountDrafts] = useState<Record<number, string>>({});
@@ -68,7 +70,6 @@ const ReviewExpensesMainArea = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  const [actionMenu, setActionMenu] = useState<{ anchor: HTMLElement; row: Expense } | null>(null);
   const [viewOpen, setViewOpen] = useState(false);
   const [viewLoading, setViewLoading] = useState(false);
   const [viewData, setViewData] = useState<Record<string, unknown> | null>(null);
@@ -158,6 +159,20 @@ const ReviewExpensesMainArea = () => {
       toast.error(error?.message || "Reject failed");
     } finally {
       setWorkingId(null);
+    }
+  };
+
+  const handleRowAction = (row: Expense, action: string) => {
+    if (!action) return;
+    if (action === "view") {
+      void openExpenseView(row.id);
+      return;
+    }
+    if (!canFinanceAct(row) || workingId !== null) return;
+    if (action === "accept") void review(row.id);
+    if (action === "reject") {
+      setRejectTargetId(row.id);
+      setRejectCommentDraft("");
     }
   };
 
@@ -269,9 +284,9 @@ const ReviewExpensesMainArea = () => {
             }}
             searchPlaceholder="Search review queue..."
             endAdornment={
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <select
-                  className="form-control"
+                  className={reviewQueueToolbarSelectClass}
                   aria-label="Workflow status filter"
                   title="Workflow status filter"
                   value={statusFilter}
@@ -290,7 +305,7 @@ const ReviewExpensesMainArea = () => {
                   <option>Paid</option>
                 </select>
                 <select
-                  className="form-control"
+                  className={reviewQueueToolbarSelectClass}
                   aria-label="Payment status filter"
                   title="Payment status filter"
                   value={paymentFilter}
@@ -318,9 +333,7 @@ const ReviewExpensesMainArea = () => {
                 <th>Status</th>
                 <th>Payment</th>
                 <th>Warnings</th>
-                <th className="w-[52px] whitespace-nowrap text-center">
-                  <span className="sr-only">Actions</span>
-                </th>
+                <th className="w-[7.5rem] whitespace-nowrap px-2 text-center">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -341,22 +354,30 @@ const ReviewExpensesMainArea = () => {
                   <td className={`min-w-0 max-w-[240px] break-words text-sm ${(r.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
                     {(r.warnings || []).join(", ") || "—"}
                   </td>
-                  <td className="text-center align-middle">
-                    <IconButton
-                      size="small"
-                      aria-label={`Actions for expense #${r.id}`}
-                      aria-haspopup="true"
-                      aria-expanded={Boolean(actionMenu && actionMenu.row.id === r.id)}
-                      onClick={(e) => setActionMenu({ anchor: e.currentTarget, row: r })}
-                      disabled={workingId === r.id}
-                      className="!text-primary"
-                    >
-                      {workingId === r.id ? (
-                        <CircularProgress size={20} sx={{ color: "primary.main" }} aria-label="Loading" />
-                      ) : (
-                        <MoreVertIcon fontSize="small" />
-                      )}
-                    </IconButton>
+                  <td className="align-middle px-2 text-center">
+                    <div className="mx-auto w-full max-w-[7.5rem]">
+                      <select
+                        className={reviewQueueActionSelectClass}
+                        aria-label={`Actions for expense #${r.id}`}
+                        title="Choose action"
+                        defaultValue=""
+                        disabled={workingId === r.id}
+                        onChange={(e) => {
+                          const action = e.target.value;
+                          e.currentTarget.value = "";
+                          handleRowAction(r, action);
+                        }}
+                      >
+                        <option value="">{workingId === r.id ? "…" : "Action"}</option>
+                        <option value="view">View</option>
+                        <option value="accept" disabled={!canFinanceAct(r) || workingId !== null}>
+                          Accept
+                        </option>
+                        <option value="reject" disabled={!canFinanceAct(r) || workingId !== null}>
+                          Reject
+                        </option>
+                      </select>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -368,47 +389,6 @@ const ReviewExpensesMainArea = () => {
             </tbody>
           </table>
         </div>
-        <Menu
-          anchorEl={actionMenu?.anchor}
-          open={Boolean(actionMenu)}
-          onClose={() => setActionMenu(null)}
-          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-          transformOrigin={{ vertical: "top", horizontal: "right" }}
-          slotProps={{ paper: { sx: { minWidth: 168 } } }}
-        >
-          <MenuItem
-            onClick={() => {
-              const row = actionMenu?.row;
-              setActionMenu(null);
-              if (row) void openExpenseView(row.id);
-            }}
-          >
-            View
-          </MenuItem>
-          <MenuItem
-            disabled={!actionMenu || !canFinanceAct(actionMenu.row) || workingId !== null}
-            onClick={() => {
-              const row = actionMenu?.row;
-              setActionMenu(null);
-              if (row && canFinanceAct(row)) void review(row.id);
-            }}
-          >
-            Accept
-          </MenuItem>
-          <MenuItem
-            disabled={!actionMenu || !canFinanceAct(actionMenu.row) || workingId !== null}
-            onClick={() => {
-              const row = actionMenu?.row;
-              setActionMenu(null);
-              if (row && canFinanceAct(row)) {
-                setRejectTargetId(row.id);
-                setRejectCommentDraft("");
-              }
-            }}
-          >
-            Reject
-          </MenuItem>
-        </Menu>
         <Box className="table-search-box mt-[30px]" sx={{ p: 2 }}>
           <Box>
             {`Showing ${filteredRows.length ? (page - 1) * rowsPerPage + 1 : 0} to ${Math.min(page * rowsPerPage, filteredRows.length)} of ${filteredRows.length} entries`}

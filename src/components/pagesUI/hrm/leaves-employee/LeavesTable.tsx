@@ -197,8 +197,8 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const statusKey = row?.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "";
-                        const stausClass = useTableStatusHook(statusKey);
+                        const statusLabel = formatStatus(row?.status);
+                        const stausClass = useTableStatusHook(statusLabel === "-" ? "" : statusLabel);
                         return (
                           <TableRow
                             key={index}
@@ -265,7 +265,7 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
 
                             <TableCell className="table__delivery" align="center" sx={{ textAlign: "center", verticalAlign: "middle" }}>
                               <span className={`bd-badge ${stausClass}`}>
-                                {row?.status}
+                                {statusLabel}
                               </span>
                             </TableCell>
                             <TableCell
