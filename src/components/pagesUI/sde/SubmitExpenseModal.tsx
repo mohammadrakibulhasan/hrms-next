@@ -131,7 +131,8 @@ const SubmitExpenseModal = ({ open, onClose, onSaved, categories, editExpense = 
         fd.append("receipt_explanation", receiptExplanation);
       }
       if (editExpense?.id) {
-        await apiService.put(`/tenant/sde/expenses/${editExpense.id}`, fd);
+        fd.append("_method", "PUT");
+        await apiService.post(`/tenant/sde/expenses/${editExpense.id}`, fd);
         toast.success("Expense updated");
       } else {
         await apiService.post("/tenant/sde/expenses", fd);
