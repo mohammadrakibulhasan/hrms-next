@@ -12,6 +12,7 @@ import {
   filterRowsByDashboardRange,
   formatDashboardPeriodLabel,
   isWorkFromHomeCategoryName,
+  pendingLeavesInRange,
   statusOf,
   sumApprovedDaysForCategoryInFilteredRows,
   type LeaveCategoryRef,
@@ -174,8 +175,8 @@ const AdminLeavesMainArea = () => {
   }, [leaveCategoriesExWfh, dashboardRowsNoWfh]);
 
   const pendingInRange = useMemo(
-    () => dashboardRowsNoWfh.filter((r) => statusOf(r) === "pending").length,
-    [dashboardRowsNoWfh],
+    () => pendingLeavesInRange(tableData || [], rangeStart, rangeEnd, false).length,
+    [tableData, rangeStart, rangeEnd],
   );
 
   const periodLabel = useMemo(
