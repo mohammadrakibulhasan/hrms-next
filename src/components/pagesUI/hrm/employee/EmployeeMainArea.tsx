@@ -84,7 +84,7 @@ const EmployeeMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper">
-        <Breadcrumb breadTitle="Employee" subTitle="Home" />
+        <Breadcrumb />
 
         <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0 items-center mb-6">
           <div className="col-span-12 lg:col-span-12">

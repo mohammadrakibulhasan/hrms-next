@@ -23,6 +23,7 @@ import { apiService } from "@/services/apiService";
 import { usePermission } from "@/hooks/usePermission";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils/imageUrl";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
 import Image from "next/image";
 
@@ -232,18 +233,7 @@ const AdminLeavesMainArea = () => {
     <>
       <div className="admin-leaves-page app__slide-wrapper w-full min-w-0 max-w-full">
         <div className="mb-6 min-w-0 space-y-4 sm:mb-8">
-          <div className="breadcrumb__wrapper mb-0">
-            <nav>
-              <ol className="breadcrumb flex items-center mb-0">
-                <li className="breadcrumb-item">
-                  <Link href="/">Home</Link>
-                </li>
-                <li className="breadcrumb-item active" aria-current="page">
-                  Leave Admin
-                </li>
-              </ol>
-            </nav>
-          </div>
+          <PageBreadcrumb wrapperClassName="mb-0" olClassName="breadcrumb flex items-center mb-0" />
           <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm dark:border-slate-600 dark:bg-slate-900/90 sm:px-5 sm:py-4">
             <TeamLeaveDashboardFilters
               variant="inline"

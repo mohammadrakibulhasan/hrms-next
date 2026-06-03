@@ -118,7 +118,7 @@ const AdminLeaveTable = ({
   } = useMaterialTableHook<IAdminLeave | any>(
     memoizedData,
     100,
-    adminLeaveJourneyUX ? { orderBy: "start_date_sort", order: "desc" } : null,
+    { orderBy: "start_date_sort", order: "desc" },
   );
 
   const handleStatusChange = async (id: number, newStatus: string) => {

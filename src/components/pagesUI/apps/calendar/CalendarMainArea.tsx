@@ -597,7 +597,7 @@ const CalendarMainArea = () => {
       `}</style>
       <div className="app__slide-wrapper flex min-h-0 w-full flex-1 flex-col">
         <div className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-2 sm:px-3 xl:px-4 4xl:max-w-[1320px]">
-          <Breadcrumb breadTitle="Calendar" subTitle="Home" />
+          <Breadcrumb />
           <div className="mb-4">
             {/* <AttendanceStatusLegend title="Attendance & leave key" /> */}
           </div>

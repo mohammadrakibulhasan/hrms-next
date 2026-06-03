@@ -1,29 +1,19 @@
-import Link from "next/link";
+"use client";
+
 import React from "react";
+import PageBreadcrumb, { type PageBreadcrumbProps } from "./PageBreadcrumb";
 
-interface TBreadcrumb {
-  breadTitle: string;
-  subTitle: string;
-}
+type TBreadcrumb = {
+  breadTitle?: string;
+  subTitle?: string;
+  options?: PageBreadcrumbProps["options"];
+};
 
-const Breadcrumb = ({ breadTitle, subTitle }: TBreadcrumb) => {
+const Breadcrumb = ({ breadTitle, subTitle = "Home", options }: TBreadcrumb) => {
   return (
-    <>
-      <div className="breadcrumb__area min-w-0">
-        <div className="breadcrumb__wrapper mb-[25px] min-w-0">
-          <nav className="min-w-0">
-            <ol className="breadcrumb mb-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <li className="breadcrumb-item">
-                <Link href="/">{subTitle}</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                {breadTitle}
-              </li>
-            </ol>
-          </nav>
-        </div>
-      </div>
-    </>
+    <div className="breadcrumb__area min-w-0">
+      <PageBreadcrumb title={breadTitle} subTitle={subTitle} options={options} />
+    </div>
   );
 };
 

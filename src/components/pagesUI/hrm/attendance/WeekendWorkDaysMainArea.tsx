@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import {
   Dialog,
   DialogActions,
@@ -339,29 +339,23 @@ const WeekendWorkDaysMainArea = () => {
 
   return (
     <div className="app__slide-wrapper min-w-0">
-      <div className="breadcrumb__wrapper mb-[25px] min-w-0 flex-col gap-3 maxSm:items-stretch sm:flex-row sm:flex-wrap sm:items-center">
-        <nav className="min-w-0">
-          <ol className="breadcrumb mb-0 flex min-w-0 flex-wrap items-center">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Weekend work days
-            </li>
-          </ol>
-        </nav>
-        {canManage && (
-          <div className="breadcrumb__btn w-full shrink-0 sm:ml-auto sm:w-auto">
-            <button
-              type="button"
-              className="btn btn-primary w-full sm:w-auto"
-              onClick={openAddModal}
-            >
-              Add date
-            </button>
-          </div>
-        )}
-      </div>
+      <PageBreadcrumb
+        wrapperClassName="mb-[25px] min-w-0 flex-col gap-3 maxSm:items-stretch sm:flex-row sm:flex-wrap sm:items-center"
+        olClassName="breadcrumb mb-0 flex min-w-0 flex-wrap items-center"
+        actions={
+          canManage ? (
+            <div className="breadcrumb__btn w-full shrink-0 sm:ml-auto sm:w-auto">
+              <button
+                type="button"
+                className="btn btn-primary w-full sm:w-auto"
+                onClick={openAddModal}
+              >
+                Add date
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
       <div className="card__wrapper mb-4 p-4 sm:p-5">
         <p className="text-sm leading-relaxed text-body">

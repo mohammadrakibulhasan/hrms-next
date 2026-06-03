@@ -11,7 +11,7 @@ const RolesPermissionsMainArea = () => {
     return (
         <>
             <div className="app__slide-wrapper">
-                <Breadcrumb breadTitle="Roles & Permissions" subTitle="Administration" />
+                <Breadcrumb subTitle="Administration" />
 
                 <div className="grid grid-cols-12 gap-x-6 max-md:gap-x-0">
                     <div className="col-span-12">

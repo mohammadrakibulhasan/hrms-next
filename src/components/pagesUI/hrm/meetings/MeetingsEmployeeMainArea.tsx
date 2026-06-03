@@ -8,6 +8,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { toast } from "sonner";
 import MeetingsYearFilter from "./MeetingsYearFilter";
 import { todayYmdDhaka } from "@/lib/utils/calendarDate";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 
 const MeetingsEmployeeMainArea = () => {
   const { checkPermission } = usePermission();
@@ -66,21 +67,24 @@ const MeetingsEmployeeMainArea = () => {
 
   return (
     <div className="app__slide-wrapper">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h4 className="text-xl font-semibold text-heading dark:text-heading-dark">My meetings</h4>
-        {canRequest && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setDetailRow(null);
-              setCreateOpen(true);
-            }}
-          >
-            Request meeting
-          </button>
-        )}
-      </div>
+      <PageBreadcrumb
+        wrapperClassName="mb-6 flex flex-wrap items-center justify-between gap-3"
+        olClassName="breadcrumb flex items-center mb-0"
+        actions={
+          canRequest ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setDetailRow(null);
+                setCreateOpen(true);
+              }}
+            >
+              Request meeting
+            </button>
+          ) : null
+        }
+      />
 
       <MeetingsYearFilter year={year} onYearChange={setYear} />
 

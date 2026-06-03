@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Pagination from "@mui/material/Pagination";
@@ -218,26 +218,18 @@ const PoliciesMainArea = () => {
 
   return (
     <div className="app__slide-wrapper">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb mb-0 flex items-center">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item">Company</li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Policies
-            </li>
-          </ol>
-        </nav>
-        {canManagePolicies ? (
-          <div className="breadcrumb__btn">
-            <button type="button" className="btn btn-primary" onClick={startCreate}>
-              Add Policy
-            </button>
-          </div>
-        ) : null}
-      </div>
+      <PageBreadcrumb
+        olClassName="breadcrumb mb-0 flex items-center"
+        actions={
+          canManagePolicies ? (
+            <div className="breadcrumb__btn">
+              <button type="button" className="btn btn-primary" onClick={startCreate}>
+                Add Policy
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
       <div className="card__wrapper min-w-0">
         <div className="mb-4 border-b border-borderLightest pb-3 dark:border-white/10">

@@ -145,7 +145,7 @@ const EmployeeProfileMainArea = ({ id }: idType) => {
           Updating…
         </p>
       )}
-        <Breadcrumb breadTitle="Employee Profile" subTitle="Home" />
+        <Breadcrumb />
         <div className="grid grid-cols-12 gap-x-4 sm:gap-x-6 gap-y-6 maxXs:gap-x-0 min-w-0 [&>div]:min-w-0">
           <PersonalInformation data={{ ...user, departments, designations }} employeeId={Number(id)} refetch={() => fetchData(true)} />
           <EmergencyContact data={{ ...user, emergencyContacts: user?.emergency_contacts }} employeeId={Number(id)} refetch={() => fetchData(true)} />

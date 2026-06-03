@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
@@ -247,16 +247,7 @@ const ReviewExpensesMainArea = () => {
 
   return (
     <div className="app__slide-wrapper text-black dark:text-white">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb mb-0 flex items-center">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item active">SDE Review</li>
-          </ol>
-        </nav>
-      </div>
+      <PageBreadcrumb olClassName="breadcrumb mb-0 flex items-center" />
       <div className="mb-4 grid grid-cols-12 gap-4">
         <div className="card__wrapper col-span-12 md:col-span-6">
           <p className="text-xs text-black dark:text-white">Pending review entries</p>

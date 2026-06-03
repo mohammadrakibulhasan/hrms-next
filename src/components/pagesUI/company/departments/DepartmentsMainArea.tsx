@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import DepartmentsTable from "./DepartmentsTable";
 import AddNewDepartmentModal from "./AddNewDepartmentModal";
 import { usePermission } from "@/hooks/usePermission";
@@ -19,17 +19,9 @@ const DepartmentsMainArea = () => {
     return (
         <>
             <div className="app__slide-wrapper">
-                <div className="breadcrumb__wrapper mb-[25px]">
-                    <nav>
-                        <ol className="breadcrumb flex items-center mb-0">
-                            <li className="breadcrumb-item">
-                                <Link href="/">Home</Link>
-                            </li>
-                            <li className="breadcrumb-item active" aria-current="page">
-                                Departments
-                            </li>
-                        </ol>
-                    </nav>
+                <PageBreadcrumb
+                    olClassName="breadcrumb flex items-center mb-0"
+                    actions={
                     <div className="breadcrumb__btn">
                         {canCreateDepartment && (
                             <button
@@ -41,7 +33,8 @@ const DepartmentsMainArea = () => {
                             </button>
                         )}
                     </div>
-                </div>
+                    }
+                />
                 {/* table */}
                 <DepartmentsTable refreshKey={refreshKey} />
 

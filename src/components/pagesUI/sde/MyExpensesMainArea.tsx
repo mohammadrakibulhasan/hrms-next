@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
+import { getPageLabel } from "@/lib/pageLabels";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import SubmitExpenseModal from "./SubmitExpenseModal";
@@ -51,8 +54,8 @@ const MyExpensesMainArea = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const isAllExpensesView = hasAnyRole(["Tenant Admin", "Finance", "Finance Head", "Super Admin"]);
   const canDeleteFromUi = hasRole("Tenant Admin");
-  const pageTitle = isAllExpensesView ? "All Expenses" : "My Expenses";
-  const breadcrumbTitle = isAllExpensesView ? "All SDE" : "My SDE";
+  const pathname = usePathname();
+  const pageTitle = getPageLabel(pathname);
 
   const load = async () => {
     try {
@@ -152,7 +155,7 @@ const MyExpensesMainArea = () => {
   return (
     <div className="app__slide-wrapper text-black dark:text-white">
       <div className="breadcrumb__wrapper mb-[25px]">
-        <nav><ol className="breadcrumb flex items-center mb-0"><li className="breadcrumb-item"><Link href="/">Home</Link></li><li className="breadcrumb-item active">{breadcrumbTitle}</li></ol></nav>
+        <PageBreadcrumb olClassName="breadcrumb flex items-center mb-0" />
       </div>
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="card__wrapper col-span-12 md:col-span-4"><p className="text-xs text-black dark:text-white">Entries</p><h4>{totals.count}</h4></div>
