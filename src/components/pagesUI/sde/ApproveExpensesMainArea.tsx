@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
+import { SdeExpenseStatusBadge, SdePaymentStatusBadge } from "./SdeStatusBadges";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
@@ -153,8 +154,8 @@ const ApproveExpensesMainArea = () => {
                 <tr key={r.id}>
                   <td>#{r.id}</td>
                   <td>{formatAmountDisplay(r.final_amount || r.amount)}</td>
-                  <td>{r.status}</td>
-                  <td>{r.payment_status || "Pending"}</td>
+                  <td><SdeExpenseStatusBadge status={r.status} /></td>
+                  <td><SdePaymentStatusBadge status={r.payment_status} /></td>
                   <td className={`min-w-0 max-w-[220px] break-words text-sm ${(r.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
                     {(r.warnings || []).join(", ") || "—"}
                   </td>

@@ -130,6 +130,38 @@ button.export-btn-contrast .MuiSvgIcon-root {
   min-width: 0;
 }
 
+/* Sidebar menu scroll must not move the main page (scroll chaining). */
+.app-sidebar,
+.app-sidebar__scroll {
+  overscroll-behavior-y: contain;
+}
+
+/* Modal / form footers: keep Cancel + Submit on one aligned row */
+.submit__btn {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Permission / role modals: Cancel left, Submit right, space between */
+.MuiDialogActions-root.submit__btn {
+  width: 100%;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.submit__btn > .btn,
+.MuiDialogActions-root.submit__btn > .btn {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  line-height: 1.25;
+}
+
 .page__body-wrapper {
   min-width: 0;
 }

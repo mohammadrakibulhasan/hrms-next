@@ -1,10 +1,12 @@
 "use client";
 import React, { useState } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
+
+const FORM_ID = "add-permission-form";
 
 interface AddPermissionModalProps {
     open: boolean;
@@ -55,7 +57,7 @@ const AddPermissionModal = ({ open, setOpen, refreshData }: AddPermissionModalPr
                 </div>
             </DialogTitle>
             <DialogContent className="common-scrollbar overflow-y-auto">
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form id={FORM_ID} onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid grid-cols-12 gap-y-5 gap-x-5 maxXs:gap-x-0">
                         <div className="col-span-12">
                             <div className="card__wrapper mb-20">
@@ -73,16 +75,21 @@ const AddPermissionModal = ({ open, setOpen, refreshData }: AddPermissionModalPr
                             </div>
                         </div>
                     </div>
-                    <div className="submit__btn flex items-center justify-end gap-[10px]">
-                        <button className="btn btn-danger" type="button" onClick={handleToggle}>
-                            Cancel
-                        </button>
-                        <button className="btn btn-primary" type="submit" disabled={loading}>
-                            {loading ? "Creating..." : "Submit"}
-                        </button>
-                    </div>
                 </form>
             </DialogContent>
+            <DialogActions className="submit__btn !w-full !justify-between !gap-0 !px-6 !pb-4 !pt-2">
+                <button className="btn btn-danger" type="button" onClick={handleToggle}>
+                    Cancel
+                </button>
+                <button
+                    className="btn btn-primary"
+                    type="submit"
+                    form={FORM_ID}
+                    disabled={loading}
+                >
+                    {loading ? "Creating..." : "Submit"}
+                </button>
+            </DialogActions>
         </Dialog>
     );
 };

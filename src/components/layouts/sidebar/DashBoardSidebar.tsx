@@ -12,6 +12,21 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasAccess, hasRole } from '@/lib/accessControl';
 
+/** Keep wheel/trackpad scroll inside the sidebar menu (do not chain to the page). */
+function handleSidebarMenuWheel(e: React.WheelEvent<HTMLDivElement>) {
+  const el = e.currentTarget;
+  if (el.scrollHeight <= el.clientHeight + 1) return;
+
+  const maxScroll = el.scrollHeight - el.clientHeight;
+  const nextScrollTop = Math.min(maxScroll, Math.max(0, el.scrollTop + e.deltaY));
+
+  e.preventDefault();
+  e.stopPropagation();
+  if (nextScrollTop !== el.scrollTop) {
+    el.scrollTop = nextScrollTop;
+  }
+}
+
 /** Animated expand/collapse wrapper for nested sidebar menus */
 function submenuPanelClass(isOpen: boolean): string {
   return [
@@ -229,7 +244,7 @@ const DashBoardSidebar = () => {
   return (
     <>
       <div
-        className={`app-sidebar ${isCollapse ? 'collapsed close_sidebar' : ''}`}
+        className={`app-sidebar flex h-screen flex-col overflow-hidden overscroll-y-contain ${isCollapse ? 'collapsed close_sidebar' : ''}`}
       >
         <div className="main-sidebar-header overflow-hidden bg-white dark:bg-card-dark">
           <Link href="/" onClick={closeMobileSidebar} className="header-logo flex h-full w-full items-center">
@@ -248,8 +263,11 @@ const DashBoardSidebar = () => {
           </Link>
         </div>
 
-        <div className="common-scrollbar max-h-screen overflow-y-auto pb-4">
-          <nav className="main-menu-container nav nav-pills flex-column sub-open mt-[80px]">
+        <div
+          className="app-sidebar__scroll common-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-y-contain pb-4"
+          onWheel={handleSidebarMenuWheel}
+        >
+          <nav className="main-menu-container nav nav-pills flex-column sub-open pt-2">
             <ul className="main-menu" style={{ display: 'block' }}>
               {filteredSidebarData.map((category, categoryIndex) => (
                 <React.Fragment key={`category-${categoryIndex}`}>

@@ -36,14 +36,20 @@
 }
 .app-sidebar {
   @apply bg-white dark:bg-card-dark;
-  @apply fixed z-[103] transition-all duration-[0.5s] ease-[ease-in-out] w-64 h-full start-0;
+  @apply fixed z-[103] flex h-screen w-64 flex-col overflow-hidden overscroll-y-contain start-0;
+  @apply transition-all duration-[0.5s] ease-[ease-in-out];
   @apply border-e border-solid border-slate-200/90 dark:border-white/10;
   inset-block-start: 0;
 
   .main-sidebar-header {
-    @apply h-[70px] w-64 fixed flex z-[9] items-center justify-start transition-all duration-[0.5s] ease-[ease-in-out] px-5 py-2.5 border-e border-solid border-slate-200/90 dark:border-white/10;
-    @apply bg-white dark:bg-card-dark;
+    @apply relative z-[9] flex h-[70px] w-full shrink-0 items-center justify-start px-5 py-2.5;
     @apply border-b border-solid border-slate-200/90 dark:border-borderLightest-dark;
+    @apply bg-white dark:bg-card-dark;
+  }
+
+  .app-sidebar__scroll {
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-y-contain;
+    -webkit-overflow-scrolling: touch;
   }
   .sidebar-menu.child1 .sidebar__menu-item:hover,
   .sidebar-menu.child2 .sidebar__menu-item:hover,
