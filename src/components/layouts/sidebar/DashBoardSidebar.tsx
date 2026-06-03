@@ -12,6 +12,15 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { hasAccess, hasRole } from '@/lib/accessControl';
 
+/** Animated expand/collapse wrapper for nested sidebar menus */
+function submenuPanelClass(isOpen: boolean): string {
+  return [
+    'sidebar-submenu-panel grid overflow-hidden',
+    'transition-[grid-template-rows,opacity] duration-300 ease-in-out',
+    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+  ].join(' ');
+}
+
 const DashBoardSidebar = () => {
   const { user } = useAuth();
   const { isCollapse, setIsCollapse, closeMobileSidebar } = useGlobalContext();
@@ -151,51 +160,56 @@ const DashBoardSidebar = () => {
     }
   };
 
-  // UseEffect to find and set the active menu based on the current path
+  // Open ancestors of the active route when navigating (user can still collapse manually)
   useEffect(() => {
-    const findLayerIds = () => {
-      let foundFirstLayerId = null;
-      let foundSecondLayerId = null;
-      let foundThirdLayerId = null;
+    let foundFirstLayerId: number | null = null;
+    let foundSecondLayerId: number | null = null;
+    let foundThirdLayerId: number | null = null;
 
-      // Iterate through sidebarData to find the object that matches the pathName
-      filteredSidebarData.forEach((category) => {
-        category.items.forEach((item) => {
-          // Check if the current pathName matches the link of the first level
-          if (item.link === pathName) {
-            foundFirstLayerId = item.id; // First Layer ID
-            foundSecondLayerId = null; // Reset second-level ID
-            foundThirdLayerId = null; // Reset third-level ID
-          } else if (item.subItems) {
-            // Check within subItems recursively for the second layer
-            item.subItems.forEach((subItem: any, subItemIndex: number) => {
-              if (subItem.link === pathName) {
-                foundFirstLayerId = item.id; // First Layer ID
-                foundSecondLayerId = subItemIndex; // Second Layer ID
-                foundThirdLayerId = null; // Reset third-level ID
-              } else if (subItem.subItems) {
-                subItem.subItems.forEach((thirdSubMenu: any, thirdSubIndex: number) => {
-                  if (thirdSubMenu.link === pathName) {
-                    foundFirstLayerId = item.id; // First Layer ID
-                    foundSecondLayerId = subItemIndex; // Second Layer ID
-                    foundThirdLayerId = thirdSubIndex; // Third Layer ID
-                  }
-                });
-              }
-            });
+    const walkSubItems = (
+      subItems: any[],
+      firstId: number,
+      onMatch: (secondIndex: number, thirdIndex: number | null) => void,
+    ): boolean => {
+      for (let subIndex = 0; subIndex < subItems.length; subIndex++) {
+        const sub = subItems[subIndex];
+        if (pathMatchesMenuLink(sub.link)) {
+          onMatch(subIndex, null);
+          return true;
+        }
+        if (sub.subItems?.length) {
+          for (let thirdIndex = 0; thirdIndex < sub.subItems.length; thirdIndex++) {
+            if (pathMatchesMenuLink(sub.subItems[thirdIndex].link)) {
+              onMatch(subIndex, thirdIndex);
+              return true;
+            }
           }
-        });
-      });
-
-      // Set the found ids in state
-      setlinkId(foundFirstLayerId);
-      setlinkIdTwo(foundSecondLayerId);
-      setlinkIdThree(foundThirdLayerId);
+        }
+      }
+      return false;
     };
 
-    // Call the function to find the matching object when pathName changes
-    findLayerIds();
-  }, [pathName, filteredSidebarData]); // Re-run the effect whenever pathName changes
+    filteredSidebarData.forEach((category) => {
+      category.items.forEach((item) => {
+        if (pathMatchesMenuLink(item.link)) {
+          foundFirstLayerId = item.id;
+          foundSecondLayerId = null;
+          foundThirdLayerId = null;
+        } else if (item.subItems?.length) {
+          const matched = walkSubItems(item.subItems, item.id, (secondIndex, thirdIndex) => {
+            foundFirstLayerId = item.id;
+            foundSecondLayerId = secondIndex;
+            foundThirdLayerId = thirdIndex;
+          });
+          if (matched) return;
+        }
+      });
+    });
+
+    setlinkId(foundFirstLayerId);
+    setlinkIdTwo(foundSecondLayerId);
+    setlinkIdThree(foundThirdLayerId);
+  }, [pathName, filteredSidebarData, pathMatchesMenuLink]);
 
   useEffect(() => {
     setOpenCategories((prev) => {
@@ -267,7 +281,7 @@ const DashBoardSidebar = () => {
                           key={`category-${categoryIndex}-item-${item.id}`}
                           className={
                             item.subItems?.length
-                              ? `slide has-sub ${linkId === item.id || menuSubtreeHasActivePath(item.subItems) ? 'open' : ''}`
+                              ? `slide has-sub ${linkId === item.id ? 'open' : ''}`
                               : ''
                           }
                         >
@@ -298,24 +312,16 @@ const DashBoardSidebar = () => {
                           </Link>
 
                           {item.subItems && (
+                            <div className={submenuPanelClass(linkId === item.id)}>
                             <ul
-                              className={
-                                linkId === item.id || menuSubtreeHasActivePath(item.subItems)
-                                  ? `sidebar-menu child1 active submenu-visible`
-                                  : `sidebar-menu child1`
-                              }
-                              style={{
-                                display:
-                                  linkId === item.id || menuSubtreeHasActivePath(item.subItems)
-                                    ? 'block'
-                                    : 'none',
-                              }}
+                              className={`sidebar-menu child1 min-h-0 ${
+                                linkId === item.id ? 'active' : ''
+                              }`}
                             >
                               {item.subItems.map((subOne: any, index: number) => (
                                 <li
                                   key={`category-${categoryIndex}-item-${item.id}-sub1-${index}`}
-                                  className={`slide has-sub ${linkIdTwo === index || menuSubtreeHasActivePath(subOne.subItems) ? 'open' : ''
-                                    }`}
+                                  className={`slide has-sub ${linkIdTwo === index ? 'open' : ''}`}
                                 >
                                   <Link
                                     onClick={() => {
@@ -334,15 +340,8 @@ const DashBoardSidebar = () => {
                                     )}
                                   </Link>
                                   {subOne.subItems && (
-                                    <ul
-                                      className="sidebar-menu child2"
-                                      style={{
-                                        display:
-                                          linkIdTwo === index || menuSubtreeHasActivePath(subOne.subItems)
-                                            ? 'block'
-                                            : 'none',
-                                      }}
-                                    >
+                                    <div className={submenuPanelClass(linkIdTwo === index)}>
+                                    <ul className="sidebar-menu child2 min-h-0">
                                       {subOne.subItems.map((subTwo: any, subIndex: number) => (
                                         <li
                                           key={`category-${categoryIndex}-item-${item.id}-sub1-${index}-sub2-${subIndex}`}
@@ -368,15 +367,8 @@ const DashBoardSidebar = () => {
                                             )}
                                           </Link>
                                           {subTwo.subItems && (
-                                            <ul
-                                              className="sidebar-menu child3"
-                                              style={{
-                                                display:
-                                                  linkIdThree === subIndex
-                                                    ? 'block'
-                                                    : 'none',
-                                              }}
-                                            >
+                                            <div className={submenuPanelClass(linkIdThree === subIndex)}>
+                                            <ul className="sidebar-menu child3 min-h-0">
                                               {subTwo.subItems.map(
                                                 (subThree: any, subThreeIndex: number) => (
                                                   <li
@@ -401,14 +393,17 @@ const DashBoardSidebar = () => {
                                                 )
                                               )}
                                             </ul>
+                                            </div>
                                           )}
                                         </li>
                                       ))}
                                     </ul>
+                                    </div>
                                   )}
                                 </li>
                               ))}
                             </ul>
+                            </div>
                           )}
                         </li>
                       ))}

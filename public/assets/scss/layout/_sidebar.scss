@@ -140,8 +140,17 @@
     @apply text-slate-500 dark:text-slate-400;
   }
   .side-menu__angle {
-    @apply origin-center absolute leading-none text-xs transition-all duration-[0.5s] ease-[ease-in-out] opacity-70 end-3;
+    @apply origin-center absolute leading-none text-xs opacity-70 end-3;
     @apply text-slate-400 dark:text-slate-500;
+    transition: transform 300ms ease-in-out, color 200ms ease;
+  }
+
+  .sidebar-submenu-panel {
+    .sidebar-menu.child1,
+    .sidebar-menu.child2,
+    .sidebar-menu.child3 {
+      display: block;
+    }
   }
 }
 
@@ -158,15 +167,11 @@
   @apply ps-0;
 }
 
-.sidebar-menu {
-  @apply hidden;
-}
-
 .slide.has-sub {
-  @apply grid;
+  @apply block;
 
   &.open {
-    >.sidebar__menu-item .side-menu__angle {
+    > .sidebar__menu-item .side-menu__angle {
       @apply rotate-180;
     }
   }
@@ -188,21 +193,6 @@
 .nav>ul {
   @apply ps-0;
 }
-
-.sidebar-menu {
-  @apply hidden;
-}
-
-.slide.has-sub {
-  @apply grid;
-
-  &.open {
-    >.sidebar__menu-item .side-menu__angle {
-      @apply rotate-180;
-    }
-  }
-}
-
 
 .app-sidebar.collapsed~.page__body-wrapper .app__header__area {
   @apply start-0 w-full;
