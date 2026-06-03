@@ -22,14 +22,18 @@ import {
   getPendingLeaveOverlapStats,
 } from "@/lib/attendanceRangeSummary";
 import { usePermission } from "@/hooks/usePermission";
+import { useAuth } from "@/contexts/AuthContext";
+import { isTeamSupervisor } from "@/lib/teamSupervisor";
 
 const YMD_PARAM = /^\d{4}-\d{2}-\d{2}$/;
 
 const AttendanceMainArea = () => {
   const searchParams = useSearchParams();
-  const { checkRole, hasAnyRole } = usePermission();
-  const isLineManager = checkRole("Line Manager");
-  const hrLeadershipSummary = hasAnyRole(["Super Admin", "Tenant Admin", "HR", "Line Manager"]);
+  const { user } = useAuth();
+  const { hasAnyRole } = usePermission();
+  const isLineManager = isTeamSupervisor(user);
+  const hrLeadershipSummary =
+    hasAnyRole(["Super Admin", "Tenant Admin", "HR"]) || isLineManager;
   const [filters, setFilters] = useState<TeamAttendanceFilters>(() => getDefaultTeamAttendanceFilters());
   const [tableData, setTableData] = useState<IAdminAttendance[]>([]);
   const [totalEmployee, setTotalEmployee] = useState(0);

@@ -1,23 +1,29 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import { useForm } from "react-hook-form";
 import { IDepartment, statePropsType } from "@/interface/common.interface";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
+import DepartmentLineManagersField from "./DepartmentLineManagersField";
 
 const AddNewDepartmentModal = ({ open, setOpen, refetch }: statePropsType) => {
-    const { register, handleSubmit, control, formState: { errors }, reset } = useForm<IDepartment>();
+    const { register, handleSubmit, formState: { errors }, reset } = useForm<IDepartment>();
+    const [lineManagerIds, setLineManagerIds] = useState<number[]>([]);
     const handleToggle = () => setOpen(!open);
 
-    //handle submit form
     const onSubmit = async (data: IDepartment) => {
         try {
-            const response = await apiService.post("/tenant/departments", data);
+            const response = await apiService.post("/tenant/departments", {
+                ...data,
+                line_manager_ids: lineManagerIds,
+            });
             if (response.success) {
                 toast.success(response.message || "Department added successfully! 🎉");
                 if (refetch) refetch();
                 reset();
+                setLineManagerIds([]);
                 setTimeout(() => setOpen(false), 500);
             } else {
                 toast.error(response.message || "Failed to add department. Please try again.");
@@ -69,6 +75,11 @@ const AddNewDepartmentModal = ({ open, setOpen, refetch }: statePropsType) => {
                                         required={false}
                                     />
                                 </div>
+                                <DepartmentLineManagersField
+                                    open={open}
+                                    value={lineManagerIds}
+                                    onChange={setLineManagerIds}
+                                />
                                 <div className="col-span-12">
                                     <InputField
                                         label="In Time"

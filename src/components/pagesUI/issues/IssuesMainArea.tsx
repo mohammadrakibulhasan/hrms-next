@@ -12,6 +12,7 @@ import Pagination from "@mui/material/Pagination";
 import Box from "@mui/material/Box";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROLE_NAMES } from "@/lib/accessControl";
+import { isTeamSupervisor } from "@/lib/teamSupervisor";
 
 type Issue = {
   id: number;
@@ -120,7 +121,7 @@ const IssuesMainArea = () => {
   }, []);
 
   const isLineManagerView =
-    checkRole("Line Manager") &&
+    isTeamSupervisor(user) &&
     checkPermission("view team issues") &&
     !checkPermission("manage issues");
   const hasCrossUserVisibility =

@@ -21,6 +21,8 @@ import { isAdminLeaveJourney as checkAdminLeaveJourney } from "@/lib/leaveAdminJ
 import AddAdminLeaveModal from "./AddAdminLeaveModal";
 import { apiService } from "@/services/apiService";
 import { usePermission } from "@/hooks/usePermission";
+import { useAuth } from "@/contexts/AuthContext";
+import { isTeamSupervisor } from "@/lib/teamSupervisor";
 import { toast } from "sonner";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
@@ -66,14 +68,13 @@ const ORG_WIDE_LEAVE_ROLES = [
   ROLE_NAMES.TENANT_ADMIN,
   ROLE_NAMES.HR,
 ] as const;
-const SUPERVISOR_LEAVE_ROLES = ["Line Manager", "Team Lead"] as const;
-
 const AdminLeavesMainArea = () => {
   const searchParams = useSearchParams();
+  const { user } = useAuth();
   const { hasAnyRole } = usePermission();
   const isTenantAdmin = hasAnyRole([ROLE_NAMES.TENANT_ADMIN]);
   const canViewOrgWideLeaves = hasAnyRole([...ORG_WIDE_LEAVE_ROLES]);
-  const isLeaveTeamSupervisor = hasAnyRole([...SUPERVISOR_LEAVE_ROLES]);
+  const isLeaveTeamSupervisor = isTeamSupervisor(user);
   const showLeaveReportingFilter = canViewOrgWideLeaves || isLeaveTeamSupervisor;
   const adminLeaveJourneyUX = checkAdminLeaveJourney(hasAnyRole);
 

@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import { useForm } from "react-hook-form";
@@ -9,6 +9,8 @@ import {
 } from "@/interface/common.interface";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
+import DepartmentLineManagersField from "./DepartmentLineManagersField";
+import { extractApiItem } from "@/lib/apiResponse";
 
 const DepartmentUpdateModal = ({
     open,
@@ -19,16 +21,54 @@ const DepartmentUpdateModal = ({
     const {
         register,
         handleSubmit,
-        control,
+        reset,
         formState: { errors },
     } = useForm<IDepartment>();
+    const [lineManagerIds, setLineManagerIds] = useState<number[]>([]);
+    const [assignedManagers, setAssignedManagers] = useState<
+        { id: number; name: string; email?: string }[]
+    >([]);
     const handleToggle = () => setOpen(!open);
 
-    // Handle form submission
+    useEffect(() => {
+        if (!open || !editData?.id) return;
+
+        reset({
+            name: editData.name,
+            description: editData.description,
+            in_time: editData.in_time,
+            out_time: editData.out_time,
+        });
+
+        const applyManagers = (dept: IDepartment) => {
+            const managers = dept.line_managers ?? [];
+            setAssignedManagers(managers);
+            const ids =
+                dept.line_manager_ids ??
+                managers.map((m) => Number(m.id));
+            setLineManagerIds(ids.filter((id) => Number.isFinite(id)));
+        };
+
+        applyManagers(editData);
+
+        void (async () => {
+            try {
+                const res = await apiService.get(`/tenant/departments/${editData.id}`);
+                const dept = extractApiItem<IDepartment>(res);
+                if (dept) applyManagers(dept);
+            } catch {
+                // keep table row data
+            }
+        })();
+    }, [open, editData, reset]);
+
     const onSubmit = async (data: IDepartment) => {
         try {
             if (editData?.id) {
-                const response = await apiService.put(`/tenant/departments/${editData.id}`, data);
+                const response = await apiService.put(`/tenant/departments/${editData.id}`, {
+                    ...data,
+                    line_manager_ids: lineManagerIds,
+                });
                 if (response.success) {
                     toast.success(response.message || "Department updated successfully!");
                     if (refetch) refetch();
@@ -91,6 +131,13 @@ const DepartmentUpdateModal = ({
                                         error={errors.description}
                                     />
                                 </div>
+                                <DepartmentLineManagersField
+                                    open={open}
+                                    departmentId={editData?.id}
+                                    value={lineManagerIds}
+                                    onChange={setLineManagerIds}
+                                    initialManagers={assignedManagers}
+                                />
                                 <div className="col-span-12">
                                     <InputField
                                         label="In Time"
