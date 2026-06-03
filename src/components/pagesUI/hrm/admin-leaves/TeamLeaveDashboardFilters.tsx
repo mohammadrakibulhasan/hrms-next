@@ -184,7 +184,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
 
   if (preset === "year") {
     const monthSelectBlock = (
-      <div className="flex w-[min(100%,10rem)] min-w-0 shrink-0 flex-col gap-1">
+      <div className="flex w-[9.5rem] shrink-0 flex-col gap-1">
         <label
           htmlFor="team-leave-month-input"
           className="text-sm font-medium text-slate-700 dark:text-slate-200"
@@ -207,7 +207,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
     );
 
     const yearSelectBlock = (
-      <div className="flex w-[min(100%,8.5rem)] min-w-0 shrink-0 flex-col gap-1">
+      <div className="flex w-[7.25rem] shrink-0 flex-col gap-1">
         <label
           htmlFor="team-leave-year-input"
           className="text-sm font-medium text-slate-700 dark:text-slate-200"
@@ -244,12 +244,12 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
       <div
         className={[
           "flex w-full min-w-0 flex-col gap-4",
-          "lg:flex-row lg:items-end lg:justify-between lg:gap-6",
+          "sm:flex-row sm:items-end sm:justify-between sm:gap-4",
         ].join(" ")}
       >
-        <div className="min-w-0 shrink-0 lg:max-w-[min(100%,22rem)]">{reportingScopeBlock}</div>
+        <div className="min-w-0 flex-1 sm:max-w-[min(100%,22rem)]">{reportingScopeBlock}</div>
         <div
-          className="flex w-full min-w-0 flex-row flex-wrap items-end justify-end gap-3 lg:w-auto lg:shrink-0"
+          className="flex shrink-0 flex-nowrap items-end justify-end gap-3 sm:ml-auto"
           role="group"
           aria-label="Leave dashboard period"
         >
@@ -265,7 +265,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
         ) : null}
         <div
           className={[
-            "flex w-full min-w-0 flex-row flex-wrap items-end justify-end gap-3",
+            "flex shrink-0 flex-nowrap items-end justify-end gap-3",
             reportingScopeBlock ? "border-t border-slate-200 pt-4 dark:border-slate-600" : "",
           ].join(" ")}
           role="group"
