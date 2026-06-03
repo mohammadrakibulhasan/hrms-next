@@ -184,7 +184,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
 
   if (preset === "year") {
     const monthSelectBlock = (
-      <div className="flex w-full min-w-0 flex-col gap-1 sm:w-[min(100%,10rem)] sm:shrink-0">
+      <div className="flex w-[min(100%,10rem)] min-w-0 shrink-0 flex-col gap-1">
         <label
           htmlFor="team-leave-month-input"
           className="text-sm font-medium text-slate-700 dark:text-slate-200"
@@ -207,7 +207,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
     );
 
     const yearSelectBlock = (
-      <div className="flex w-full min-w-0 flex-col gap-1 sm:w-[min(100%,8.5rem)] sm:shrink-0">
+      <div className="flex w-[min(100%,8.5rem)] min-w-0 shrink-0 flex-col gap-1">
         <label
           htmlFor="team-leave-year-input"
           className="text-sm font-medium text-slate-700 dark:text-slate-200"
@@ -249,7 +249,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
       >
         <div className="min-w-0 shrink-0 lg:max-w-[min(100%,22rem)]">{reportingScopeBlock}</div>
         <div
-          className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:gap-3 lg:w-auto lg:shrink-0"
+          className="flex w-full min-w-0 flex-row flex-wrap items-end justify-end gap-3 lg:w-auto lg:shrink-0"
           role="group"
           aria-label="Leave dashboard period"
         >
@@ -265,7 +265,7 @@ const TeamLeaveDashboardFilters: React.FC<TeamLeaveDashboardFiltersProps> = ({
         ) : null}
         <div
           className={[
-            "flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end sm:gap-3",
+            "flex w-full min-w-0 flex-row flex-wrap items-end justify-end gap-3",
             reportingScopeBlock ? "border-t border-slate-200 pt-4 dark:border-slate-600" : "",
           ].join(" ")}
           role="group"

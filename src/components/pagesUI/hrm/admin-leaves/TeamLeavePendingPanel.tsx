@@ -91,7 +91,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
 
   const rows = useMemo(() => {
     if (!rangeStartYmd || !rangeEndYmd || rangeStartYmd > rangeEndYmd) return [];
-    let list = pendingLeavesInRange(tableData || [], rangeStartYmd, rangeEndYmd, !self);
+    let list = pendingLeavesInRange(tableData || [], rangeStartYmd, rangeEndYmd, false);
     if (adminLeaveJourneyUX && list.length > 0) {
       list = [...list].sort((a, b) => {
         const sa = leaveStartYmdDhaka(a) ?? "";
