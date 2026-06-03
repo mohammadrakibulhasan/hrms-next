@@ -157,8 +157,7 @@ const UpdateAnnouncementModal = ({
                         error={errors.telegram_message}
                       />
                       <p className="mt-1 text-xs text-body dark:text-body-dark">
-                        Optional. If provided, this exact text is sent to the Telegram group; saving
-                        updates the existing group message when one was posted.
+                        update the existing group message
                       </p>
                     </div>
                     {canFeatureAnnouncements ? (
