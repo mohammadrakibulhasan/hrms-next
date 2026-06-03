@@ -1,11 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Dialog, DialogTitle, DialogContent, FormControlLabel, Checkbox, Typography } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions, FormControlLabel, Checkbox, Typography } from "@mui/material";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { IPermission, IRole } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
+
+const FORM_ID = "edit-role-form";
 
 interface EditRoleModalProps {
     open: boolean;
@@ -113,7 +115,7 @@ const EditRoleModal = ({ open, setOpen, editData, refreshData }: EditRoleModalPr
                 </div>
             </DialogTitle>
             <DialogContent className="common-scrollbar overflow-y-auto">
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form id={FORM_ID} onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid grid-cols-12 gap-y-5 gap-x-5 maxXs:gap-x-0">
                         <div className="col-span-12">
                             <div className="card__wrapper mb-20">
@@ -130,13 +132,15 @@ const EditRoleModal = ({ open, setOpen, editData, refreshData }: EditRoleModalPr
                                         {editData.is_protected && <Typography variant="caption" color="textSecondary" className="mt-1 block">Some actions are restricted for this role.</Typography>}
                                     </div>
                                     <div className="col-span-12">
-                                        <div className="flex justify-between items-center mb-3">
-                                            <Typography variant="subtitle1" className="font-medium">Permissions</Typography>
-                                            <div className="flex gap-4 items-center">
+                                        <div className="mb-3 space-y-3">
+                                            <Typography variant="subtitle1" className="font-medium shrink-0">
+                                                Permissions
+                                            </Typography>
+                                            <div className="flex w-full flex-wrap items-center justify-between gap-3">
                                                 <input
                                                     type="text"
                                                     placeholder="Search permissions..."
-                                                    className="form-control py-1 px-3 text-sm border rounded"
+                                                    className="form-control !w-auto min-w-[200px] w-72 max-w-full py-2 px-3 text-sm"
                                                     value={searchQuery}
                                                     onChange={(e) => setSearchQuery(e.target.value)}
                                                 />
@@ -149,7 +153,8 @@ const EditRoleModal = ({ open, setOpen, editData, refreshData }: EditRoleModalPr
                                                         />
                                                     }
                                                     label="Select All"
-                                                    className="mr-0"
+                                                    className="m-0 shrink-0"
+                                                    sx={{ margin: 0, whiteSpace: "nowrap" }}
                                                 />
                                             </div>
                                         </div>
@@ -182,16 +187,21 @@ const EditRoleModal = ({ open, setOpen, editData, refreshData }: EditRoleModalPr
                             </div>
                         </div>
                     </div>
-                    <div className="submit__btn flex items-center justify-end gap-[10px]">
-                        <button className="btn btn-danger" type="button" onClick={handleToggle}>
-                            Cancel
-                        </button>
-                        <button className="btn btn-primary" type="submit" disabled={loading}>
-                            {loading ? "Updating..." : "Update Role"}
-                        </button>
-                    </div>
                 </form>
             </DialogContent>
+            <DialogActions className="submit__btn !w-full !justify-between !gap-0 !px-6 !pb-4 !pt-2">
+                <button className="btn btn-danger" type="button" onClick={handleToggle}>
+                    Cancel
+                </button>
+                <button
+                    className="btn btn-primary"
+                    type="submit"
+                    form={FORM_ID}
+                    disabled={loading}
+                >
+                    {loading ? "Updating..." : "Update Role"}
+                </button>
+            </DialogActions>
         </Dialog>
     );
 };

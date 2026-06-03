@@ -1,11 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { IPermission } from "@/interface/table.interface";
 import { useForm } from "react-hook-form";
 import InputField from "@/components/elements/SharedInputs/InputField";
+
+const FORM_ID = "edit-permission-form";
 
 interface EditPermissionModalProps {
     open: boolean;
@@ -63,7 +65,7 @@ const EditPermissionModal = ({ open, setOpen, editData, refreshData }: EditPermi
                 </div>
             </DialogTitle>
             <DialogContent className="common-scrollbar overflow-y-auto">
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form id={FORM_ID} onSubmit={handleSubmit(onSubmit)}>
                     <div className="grid grid-cols-12 gap-y-5 gap-x-5 maxXs:gap-x-0">
                         <div className="col-span-12">
                             <div className="card__wrapper mb-20">
@@ -81,16 +83,21 @@ const EditPermissionModal = ({ open, setOpen, editData, refreshData }: EditPermi
                             </div>
                         </div>
                     </div>
-                    <div className="submit__btn flex items-center justify-end gap-[10px]">
-                        <button className="btn btn-danger" type="button" onClick={handleToggle}>
-                            Cancel
-                        </button>
-                        <button className="btn btn-primary" type="submit" disabled={loading}>
-                            {loading ? "Updating..." : "Update"}
-                        </button>
-                    </div>
                 </form>
             </DialogContent>
+            <DialogActions className="submit__btn !w-full !justify-between !gap-0 !px-6 !pb-4 !pt-2">
+                <button className="btn btn-danger" type="button" onClick={handleToggle}>
+                    Cancel
+                </button>
+                <button
+                    className="btn btn-primary"
+                    type="submit"
+                    form={FORM_ID}
+                    disabled={loading}
+                >
+                    {loading ? "Updating..." : "Update"}
+                </button>
+            </DialogActions>
         </Dialog>
     );
 };

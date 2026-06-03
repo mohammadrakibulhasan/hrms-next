@@ -9,6 +9,7 @@ import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import Box from "@mui/material/Box";
 import Pagination from "@mui/material/Pagination";
+import { SdeExpenseStatusBadge, SdePaymentStatusBadge } from "./SdeStatusBadges";
 
 type Expense = {
   id: number;
@@ -340,8 +341,8 @@ const ReviewExpensesMainArea = () => {
                       disabled={!canFinanceAct(r)}
                     />
                   </td>
-                  <td>{r.status}</td>
-                  <td>{r.payment_status || "Pending"}</td>
+                  <td><SdeExpenseStatusBadge status={r.status} /></td>
+                  <td><SdePaymentStatusBadge status={r.payment_status} /></td>
                   <td className={`min-w-0 max-w-[240px] break-words text-sm ${(r.warnings?.length ?? 0) > 0 ? "font-medium text-amber-800 dark:text-amber-200" : ""}`}>
                     {(r.warnings || []).join(", ") || "—"}
                   </td>

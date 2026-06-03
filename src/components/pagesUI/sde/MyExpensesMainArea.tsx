@@ -14,6 +14,7 @@ import Pagination from "@mui/material/Pagination";
 import { usePermission } from "@/hooks/usePermission";
 import { formatStoredDateForDisplay } from "@/lib/asiaDhakaDate";
 import { formatAmountDisplay } from "@/lib/formatAmountDisplay";
+import { SdeExpenseStatusBadge, SdePaymentStatusBadge } from "./SdeStatusBadges";
 
 type Expense = {
   id: number;
@@ -222,8 +223,8 @@ const MyExpensesMainArea = () => {
                       ? formatAmountDisplay(e.final_amount)
                       : "—"}
                   </td>
-                  <td><span className="rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{e.status}</span></td>
-                  <td>{e.payment_status || "Pending"}</td>
+                  <td><SdeExpenseStatusBadge status={e.status} /></td>
+                  <td><SdePaymentStatusBadge status={e.payment_status} /></td>
                   <td>
                     {e.receipt ? (
                       <button
