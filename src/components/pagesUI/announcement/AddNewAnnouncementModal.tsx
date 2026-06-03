@@ -168,7 +168,7 @@ const AddNewAnnouncementModal = ({ open, setOpen, refetch }: statePropsType) => 
                         error={errors.telegram_message}
                       />
                       <p className="mt-1 text-xs text-body dark:text-body-dark">
-                        Optional. If provided, this exact text is sent to the Telegram group.
+                        Optional. If provided, this exact message will be sent to the Telegram group.
                       </p>
                     </div>
                     {canFeatureAnnouncements ? (
