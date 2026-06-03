@@ -5,6 +5,8 @@ import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { getImageUrl } from "@/lib/utils/imageUrl";
 import { usePermission } from "@/hooks/usePermission";
+import { useAuth } from "@/contexts/AuthContext";
+import { isTeamSupervisor } from "@/lib/teamSupervisor";
 
 type DashboardLeaveRow = {
   id: number;
@@ -95,8 +97,10 @@ function LeaveRowsTable({ rows, showStatus }: { rows: DashboardLeaveRow[]; showS
 }
 
 const DashboardLeavesOverview = () => {
+  const { user } = useAuth();
   const { hasAnyRole } = usePermission();
-  const eligible = hasAnyRole(["Super Admin", "Tenant Admin", "HR", "Line Manager", "Team Lead"]);
+  const eligible =
+    hasAnyRole(["Super Admin", "Tenant Admin", "HR"]) || isTeamSupervisor(user);
 
   const [onLeaveToday, setOnLeaveToday] = useState<DashboardLeaveRow[]>([]);
   const [pendingLeaves, setPendingLeaves] = useState<DashboardLeaveRow[]>([]);

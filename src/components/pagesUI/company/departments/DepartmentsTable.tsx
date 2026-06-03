@@ -17,6 +17,7 @@ import TableControls from "@/components/elements/SharedInputs/TableControls";
 import DeleteModal from "@/components/common/DeleteModal";
 import { IDepartment } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
+import { extractApiList } from "@/lib/apiResponse";
 import { toast } from "sonner";
 import { usePermission } from "@/hooks/usePermission";
 
@@ -33,7 +34,19 @@ const headCells = [
         disablePadding: false,
         label: "Description",
     },
+    {
+        id: "line_managers",
+        numeric: false,
+        disablePadding: false,
+        label: "Line managers",
+    },
 ];
+
+function formatLineManagers(row: IDepartment): string {
+    const managers = row.line_managers;
+    if (!managers?.length) return "—";
+    return managers.map((m) => m.name).join(", ");
+}
 
 const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
     const [modalOpen, setModalOpen] = useState<boolean>(false);
@@ -52,13 +65,7 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
             setLoading(true);
             const response = await apiService.get("/tenant/departments");
 
-            if (response && Array.isArray(response.data)) {
-                setApiData(response.data);
-            } else if (Array.isArray(response)) {
-                setApiData(response);
-            } else {
-                setApiData([]);
-            }
+            setApiData(extractApiList<IDepartment>(response));
         } catch (error) {
             console.error("Error fetching departments:", error);
             setApiData([]);
@@ -150,7 +157,7 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
                                     <TableBody className="table__body">
                                         {loading ? (
                                             <TableRow>
-                                                <TableCell colSpan={3} className="text-center">
+                                                <TableCell colSpan={4} className="text-center">
                                                     Loading...
                                                 </TableCell>
                                             </TableRow>
@@ -166,6 +173,11 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
                                                     </TableCell>
                                                     <TableCell className="table__department">
                                                         {row?.description}
+                                                    </TableCell>
+                                                    <TableCell className="table__department max-w-[220px]">
+                                                        <span className="line-clamp-2 text-sm">
+                                                            {formatLineManagers(row)}
+                                                        </span>
                                                     </TableCell>
                                                     <TableCell className="table__icon-box">
                                                         <div className="flex items-center justify-start gap-[10px]">
@@ -200,7 +212,7 @@ const DepartmentsTable = ({ refreshKey }: { refreshKey: number }) => {
                                             ))
                                         ) : (
                                             <TableRow>
-                                                <TableCell colSpan={3} className="text-center">
+                                                <TableCell colSpan={4} className="text-center">
                                                     No data found
                                                 </TableCell>
                                             </TableRow>

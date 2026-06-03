@@ -67,6 +67,8 @@ export interface UserInfo {
   avatar_url?: string | null;
   status: 'active' | 'inactive';
   department?: Department;
+  managed_department_ids?: number[];
+  managed_departments?: { id: number; name: string }[];
   roles: Role[];
   role?: string; // keeping for backward compatibility if needed, though 'roles' is the new standard
   email_verified_at?: string;

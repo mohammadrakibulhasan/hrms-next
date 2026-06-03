@@ -88,6 +88,8 @@ export interface IDepartment {
   description?: string;
   in_time?: string;
   out_time?: string;
+  line_manager_ids?: number[];
+  line_managers?: { id: number; name: string; email?: string }[];
 }
 
 //Define an interface for the toast props
