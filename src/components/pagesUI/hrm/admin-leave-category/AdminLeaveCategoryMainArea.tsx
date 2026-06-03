@@ -43,7 +43,7 @@ const AdminLeaveCategoryMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper">
-        <Breadcrumb breadTitle="Leave Categories" subTitle="Home" />
+        <Breadcrumb />
         
         <div className="flex justify-end mb-4">
              <button

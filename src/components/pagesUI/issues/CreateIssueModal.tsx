@@ -195,7 +195,7 @@ const CreateIssueModal = ({ open, onClose, onSaved }: Props) => {
             <div className="form__input-title"><label className="!text-black !opacity-100">Reported by</label></div>
             <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm !text-black">
               {reporterLabel}
-              {user?.id != null ? <span className="!text-black"> · ID {user.id}</span> : null}
+              {user?.employee_id ? <span className="!text-black"> · Employee ID {user.employee_id}</span> : null}
             </div>
             <p className="mt-1 text-[11px] !text-black">Set automatically to the signed-in user.</p>
           </div>

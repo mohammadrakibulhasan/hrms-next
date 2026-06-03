@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import LeavesTable from "./LeavesTable";
@@ -173,23 +174,16 @@ const LeavesEmployeeMainArea = () => {
 
   return (
     <div className="app__slide-wrapper min-w-0">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb flex items-center mb-0">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              My Leaves
-            </li>
-          </ol>
-        </nav>
-        <div className="breadcrumb__btn">
-          <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-            Request leave / WFH
-          </button>
-        </div>
-      </div>
+      <PageBreadcrumb
+        olClassName="breadcrumb flex items-center mb-0"
+        actions={
+          <div className="breadcrumb__btn">
+            <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+              Request leave / WFH
+            </button>
+          </div>
+        }
+      />
 
       <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
         {onLeaveToday && !loading && filteredTableData.length > 0 && (

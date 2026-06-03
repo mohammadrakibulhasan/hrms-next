@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useState } from "react";
 import AnnouncementTable from "./AnnouncementTable";
 import AddNewAnnouncementModal from "./AddNewAnnouncementModal";
@@ -20,17 +20,9 @@ const AnnouncementMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper min-w-0 w-full">
-        <div className="breadcrumb__wrapper mb-[25px]">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                Announcement
-              </li>
-            </ol>
-          </nav>
+        <PageBreadcrumb
+          olClassName="breadcrumb flex items-center mb-0"
+          actions={
           <div className="breadcrumb__btn">
             {canCreateAnnouncement && (
               <button
@@ -42,7 +34,8 @@ const AnnouncementMainArea = () => {
               </button>
             )}
           </div>
-        </div>
+          }
+        />
         {/* table */}
         <AnnouncementTable refreshKey={refreshKey} />
         {modalOpen && (

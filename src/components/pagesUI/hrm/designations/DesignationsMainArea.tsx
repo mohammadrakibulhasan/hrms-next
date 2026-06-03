@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useState } from "react";
 import AddNewDesignationModal from "./AddNewDesignationModal";
 import DesignationsTable from "./DesignationsTable";
@@ -19,29 +19,22 @@ const DesignationsMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper">
-        <div className="breadcrumb__wrapper mb-[25px]">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                Designations
-              </li>
-            </ol>
-          </nav>
-          <div className="breadcrumb__btn">
-            {canCreateDesignation && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setModalOpen(true)}
-              >
-                Add Designation
-              </button>
-            )}
-          </div>
-        </div>
+        <PageBreadcrumb
+          olClassName="breadcrumb flex items-center mb-0"
+          actions={
+            <div className="breadcrumb__btn">
+              {canCreateDesignation && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setModalOpen(true)}
+                >
+                  Add Designation
+                </button>
+              )}
+            </div>
+          }
+        />
         {/* table */}
         <DesignationsTable refreshKey={refreshKey} />
 

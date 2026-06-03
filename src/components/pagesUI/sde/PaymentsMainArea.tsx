@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
@@ -114,7 +114,7 @@ const PaymentsMainArea = () => {
   return (
     <div className="app__slide-wrapper text-black dark:text-white">
       <div className="breadcrumb__wrapper mb-[25px]">
-        <nav><ol className="breadcrumb flex items-center mb-0"><li className="breadcrumb-item"><Link href="/">Home</Link></li><li className="breadcrumb-item active">SDE Payments</li></ol></nav>
+        <PageBreadcrumb olClassName="breadcrumb flex items-center mb-0" />
       </div>
 
       <div className="card__wrapper">

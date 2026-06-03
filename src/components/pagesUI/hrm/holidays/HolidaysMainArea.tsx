@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useState } from "react";
 import DesignationsTable from "../designations/DesignationsTable";
 import AddNewDesignationModal from "../designations/AddNewDesignationModal";
@@ -23,17 +23,9 @@ const HolidaysMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper">
-        <div className="breadcrumb__wrapper mb-[25px]">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                Holidays
-              </li>
-            </ol>
-          </nav>
+        <PageBreadcrumb
+          olClassName="breadcrumb flex items-center mb-0"
+          actions={
           <div className="breadcrumb__btn flex flex-wrap gap-2">
             {canCreateHoliday && (
               <>
@@ -47,7 +39,8 @@ const HolidaysMainArea = () => {
               </>
             )}
           </div>
-        </div>
+          }
+        />
         {/* table */}
         <HolidayTable refreshKey={refreshKey} canEditHoliday={canEditHoliday} canDeleteHoliday={canDeleteHoliday} />
 

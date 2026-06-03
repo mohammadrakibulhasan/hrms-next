@@ -10,6 +10,7 @@ import MeetingsYearFilter from "./MeetingsYearFilter";
 import { todayYmdDhaka } from "@/lib/utils/calendarDate";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROLE_NAMES } from "@/lib/accessControl";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 
 const MeetingsAdminMainArea = () => {
   const { user } = useAuth();
@@ -78,9 +79,7 @@ const MeetingsAdminMainArea = () => {
 
   return (
     <div className="app__slide-wrapper">
-      <div className="mb-6">
-        <h4 className="text-xl font-semibold text-heading dark:text-heading-dark">Team meetings</h4>
-      </div>
+      <PageBreadcrumb wrapperClassName="mb-6" olClassName="breadcrumb flex items-center mb-0" />
 
       <MeetingsYearFilter year={year} onYearChange={setYear} />
 

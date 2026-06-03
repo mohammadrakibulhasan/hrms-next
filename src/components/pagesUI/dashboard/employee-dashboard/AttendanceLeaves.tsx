@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useCallback, useEffect, useState } from "react";
 import MarkAttendanceModal from "./MarkAttendanceModal";
 import MyAttendanceCalendar from "./MyAttendanceCalendar";
@@ -59,23 +59,17 @@ const AttendanceLeaves = () => {
   return (
     <>
       <div className="app__slide-wrapper min-w-0">
-        <div className="breadcrumb__wrapper mb-[25px] flex flex-wrap items-center justify-between gap-3">
-          <nav>
-            <ol className="breadcrumb flex items-center mb-0">
-              <li className="breadcrumb-item">
-                <Link href="/">Home</Link>
-              </li>
-              <li className="breadcrumb-item active" aria-current="page">
-                My Attendance
-              </li>
-            </ol>
-          </nav>
-          <div className="breadcrumb__btn">
-            <button type="button" className="btn btn-primary" onClick={() => setOpenModal(true)}>
-              Mark Attendance
-            </button>
-          </div>
-        </div>
+        <PageBreadcrumb
+          wrapperClassName="mb-[25px] flex flex-wrap items-center justify-between gap-3"
+          olClassName="breadcrumb flex items-center mb-0"
+          actions={
+            <div className="breadcrumb__btn">
+              <button type="button" className="btn btn-primary" onClick={() => setOpenModal(true)}>
+                Mark Attendance
+              </button>
+            </div>
+          }
+        />
 
         <div className="mb-6 rounded-xl border border-borderLightest bg-card/60 px-4 py-4 dark:border-white/10 dark:bg-card-dark/50 sm:px-6">
           <h1 className="text-xl font-semibold tracking-tight text-title dark:text-title-dark sm:text-2xl">

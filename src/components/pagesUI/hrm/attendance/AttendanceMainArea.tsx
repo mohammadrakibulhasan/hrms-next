@@ -268,7 +268,7 @@ const AttendanceMainArea = () => {
   return (
     <>
       <div className="app__slide-wrapper min-w-0">
-        <Breadcrumb breadTitle="Team attendance" subTitle="Home" />
+        <Breadcrumb />
         <div className="mb-6 rounded-xl border border-borderLightest bg-card/60 px-4 py-4 dark:border-white/10 dark:bg-card-dark/50 sm:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="min-w-0">

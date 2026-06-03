@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import AdminLeaveTable from "@/components/pagesUI/hrm/admin-leaves/AdminLeaveTable";
 import TeamLeaveDashboardFilters from "@/components/pagesUI/hrm/admin-leaves/TeamLeaveDashboardFilters";
@@ -95,25 +95,18 @@ const WorkFromHomeMainArea = () => {
 
   return (
     <div className="app__slide-wrapper min-w-0">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb flex items-center mb-0">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Work from home
-            </li>
-          </ol>
-        </nav>
-        {canManageLeave && (
-          <div className="breadcrumb__btn">
-            <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
-              Add work from home
-            </button>
-          </div>
-        )}
-      </div>
+      <PageBreadcrumb
+        olClassName="breadcrumb flex items-center mb-0"
+        actions={
+          canManageLeave ? (
+            <div className="breadcrumb__btn">
+              <button type="button" className="btn btn-primary" onClick={() => setModalOpen(true)}>
+                Add work from home
+              </button>
+            </div>
+          ) : null
+        }
+      />
 
       <div className="grid min-w-0 grid-cols-12 gap-x-6 maxXs:gap-x-0">
         <div className="col-span-12 mb-4">

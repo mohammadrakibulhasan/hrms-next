@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
@@ -34,7 +34,6 @@ const ApproveExpensesMainArea = () => {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const isTenantAdminApproval = hasRole("Tenant Admin") || hasRole("Super Admin");
-  const approvalTitle = isTenantAdminApproval ? "Tenant Admin Approval" : "Finance Head Approval";
   const queueTitle = isTenantAdminApproval ? "Tenant Admin Final Approval Queue" : "Finance Head Approval Queue";
 
   const load = async () => {
@@ -112,7 +111,14 @@ const ApproveExpensesMainArea = () => {
   return (
     <div className="app__slide-wrapper text-black dark:text-white">
       <div className="breadcrumb__wrapper mb-[25px]">
-        <nav><ol className="breadcrumb flex items-center mb-0"><li className="breadcrumb-item"><Link href="/">Home</Link></li><li className="breadcrumb-item active">{approvalTitle}</li></ol></nav>
+        <PageBreadcrumb
+          olClassName="breadcrumb flex items-center mb-0"
+          options={{
+            roles: isTenantAdminApproval
+              ? ["Tenant Admin", "Super Admin"]
+              : ["Finance Head"],
+          }}
+        />
       </div>
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="card__wrapper col-span-12 md:col-span-6"><p className="text-xs text-black dark:text-white">Awaiting approval</p><h4>{rows.length}</h4></div>

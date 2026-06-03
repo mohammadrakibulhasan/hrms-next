@@ -63,7 +63,7 @@ const AnnouncementDetailMainArea = ({ announcementId }: Props) => {
               <Link href="/">Home</Link>
             </li>
             <li className="breadcrumb-item">
-              <Link href="/announcement">Announcement</Link>
+              <Link href="/announcement">Announcements</Link>
             </li>
             <li className="breadcrumb-item active min-w-0 truncate" aria-current="page">
               {loading ? "…" : titlePlain}

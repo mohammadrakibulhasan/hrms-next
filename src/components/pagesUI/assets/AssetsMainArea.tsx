@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
@@ -138,14 +138,7 @@ const AssetsMainArea = () => {
 
   return (
     <div className="app__slide-wrapper text-black dark:text-white">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb flex items-center mb-0">
-            <li className="breadcrumb-item"><Link href="/">Home</Link></li>
-            <li className="breadcrumb-item active">Assets</li>
-          </ol>
-        </nav>
-      </div>
+      <PageBreadcrumb olClassName="breadcrumb flex items-center mb-0" />
 
       <div className="grid grid-cols-12 gap-4 mb-4">
         <div className="card__wrapper col-span-12 md:col-span-3"><p className="text-xs text-black dark:text-white">Total assets</p><h4>{summary.total}</h4></div>

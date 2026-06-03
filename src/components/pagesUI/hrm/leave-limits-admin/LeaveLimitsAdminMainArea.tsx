@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
@@ -86,18 +87,7 @@ const LeaveLimitsAdminMainArea = () => {
 
   return (
     <div className="app__slide-wrapper">
-      <div className="breadcrumb__wrapper mb-[25px]">
-        <nav>
-          <ol className="breadcrumb flex items-center mb-0">
-            <li className="breadcrumb-item">
-              <Link href="/">Home</Link>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Per-user leave limits
-            </li>
-          </ol>
-        </nav>
-      </div>
+      <PageBreadcrumb olClassName="breadcrumb flex items-center mb-0" />
 
       <div className="grid grid-cols-12 gap-x-6 maxXs:gap-x-0">
         <div className="col-span-12">
