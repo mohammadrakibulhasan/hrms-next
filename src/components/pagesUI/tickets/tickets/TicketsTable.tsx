@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -16,8 +15,8 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { ITicket } from "@/interface/table.interface";
 import { ticketsHeadCells } from "@/data/table-head-cell/table-head";
 import {
-  useTablePrirotyHook,
-  useTableStatusHook,
+  getTablePriorityClass,
+  getTableStatusClass,
 } from "@/hooks/use-condition-class";
 import { ticketsData } from "@/data/tickets-data";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
@@ -95,8 +94,8 @@ const TicketsTable = () => {
 
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableStatusHook(row?.status);
-                        const priorityClass = useTablePrirotyHook(
+                        const stausClass = getTableStatusClass(row?.status);
+                        const priorityClass = getTablePriorityClass(
                           row?.priority
                         );
                         return (

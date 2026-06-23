@@ -1,81 +1,41 @@
 "use client";
-import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
-import signInImg from '/public/assets/images/sign/sign-in.png';
-// import logoSvg from '/public/assets/images/logo/logo.svg';
-// import logoWhite from '/public/assets/images/logo/logo-white.svg';
-import sidebarMainLogo from '../../../../public/assets/images/logo/black.png';
-import sidebarDarkLogo from '../../../../public/assets/images/logo/logo.svg';
+import React, { useEffect } from 'react';
 import SignInCoverForm from '@/form/auth/SignIn/cover-form';
-import SocialLinks from '@/components/SocialLinks/SocialLinks';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRouter } from 'next/navigation';
 
 const SignInCoverPage = () => {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
 
-  if (user) {
-    window.location.href = "/";
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace('/');
+    }
+  }, [user, isLoading, router]);
+
+  if (isLoading || user) {
+    return null;
   }
 
   return (
-    <>
-      {/* -- SignIn area start-- */}
-      <div className="authentication-wrapper cover-authentication">
-        <div className="authentication-inner grid grid-cols-12 gap-5 ps-3 pe-3">
-          {/* -- Sign In image -- */}
-          {/* <div className="hidden md:flex col-span-6 lg:col-span-7 p-0">
-            <div className="authentication-image flex justify-center items-center">
-              <Image
-                src={signInImg}
-                style={{ width: 'auto', height: 'auto' }}
-                priority
-                alt="image"
-              />
+    <div className="authentication-wrapper cover-authentication">
+      <div className="authentication-inner grid grid-cols-12 gap-5 ps-3 pe-3">
+        <div className="flex col-span-12 md:col-span-12 lg:col-span-12 items-center justify-center">
+          <div className="card__wrapper no-height w-full max-w-md">
+            <div className="authentication-top text-center mb-[20px]">
+              <h4 className="mb-[15px]">Welcome to HRM</h4>
+              <p className="mb-[15px]">
+                Please sign-in to your account and start the adventure
+              </p>
             </div>
-          </div> */}
-          <div className="flex col-span-12 md:col-span-12 lg:col-span-12 items-center justify-center">
-            <div className="card__wrapper no-height w-full max-w-md">
-              <div className="authentication-top text-center mb-[20px]">
-                {/* <Link href="#" className="authentication-logo logo-black">
-                  <Image
-                    style={{ width: '100%', height: 'auto' }}
-                    src={logoSvg}
-                    alt="logo"
-                  />
-                </Link>
-                <Link href="#" className="authentication-logo logo-white">
-                  <Image
-                    style={{ width: '100%', height: 'auto' }}
-                    src={logoWhite}
-                    alt="logo"
-                  />
-                </Link> */}
-                <h4 className="mb-[15px]">Welcome to HRM  </h4>
-                <p className="mb-[15px]">
-                  Please sign-in to your account and start the adventure
-                </p>
-              </div>
-              {/* Sign in cover form */}
-              <SignInCoverForm />
-              {/* Sign in cover form end */}
-              {/* <p className="text-center">
-                <span>New on our platform? </span>
-                <Link href="/auth/signup-basic">
-                  <span>Create an account</span>
-                </Link>
-              </p> */}
-              <div className="divider mb-2.5 text-center">
-                {/* <div className="divider-text">or</div> */}
-              </div>
-              {/* Social link*/}
-              {/* <SocialLinks /> */}
-            </div>
+            <SignInCoverForm />
+            <div className="divider mb-2.5 text-center" />
           </div>
         </div>
       </div>
-      {/* -- SignIn area end-- */}
-    </>
+    </div>
   );
 };
 

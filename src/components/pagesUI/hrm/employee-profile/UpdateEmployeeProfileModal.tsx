@@ -114,7 +114,7 @@ const UpdateEmployeeProfileModal = ({
       personality_type: data?.personality_type || "",
       blood_group: data?.blood_group || "",
     });
-  }, [open, data?.updated_at, reset]);
+  }, [open, data, reset]);
 
   const handleToggle = () => setOpen(!open);
 

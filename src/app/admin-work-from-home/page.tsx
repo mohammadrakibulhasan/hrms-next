@@ -1,7 +1,18 @@
+"use client";
+
 import Wrapper from "@/components/layouts/DefaultWrapper";
-import WorkFromHomeMainArea from "@/components/pagesUI/hrm/work-from-home/WorkFromHomeMainArea";
 import MetaData from "@/hooks/useMetaData";
-import React from "react";
+import dynamic from "next/dynamic";
+
+const WorkFromHomeMainArea = dynamic(
+  () => import("@/components/pagesUI/hrm/work-from-home/WorkFromHomeMainArea"),
+  {
+    loading: () => (
+      <div className="p-8 text-center text-body">Loading work from home…</div>
+    ),
+    ssr: false,
+  },
+);
 
 const AdminWorkFromHomePage = () => {
   return (

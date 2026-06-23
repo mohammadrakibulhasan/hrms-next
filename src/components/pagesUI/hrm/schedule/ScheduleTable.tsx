@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -18,7 +17,7 @@ import Image from "next/image";
 import { IEmployeeSchedule, ScheduleEntry } from "@/interface/table.interface";
 import { scheduleHeadCells } from "@/data/table-head-cell/table-head";
 import { employeeScheduleData } from "@/data/hrm/employee-schedule-data";
-import { useScheduleStatusHook } from "@/hooks/use-condition-class";
+import { getScheduleStatusClass } from "@/hooks/use-condition-class";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 
 const ScheduleTable = () => {
@@ -136,11 +135,11 @@ const ScheduleTable = () => {
 
                             {row?.schedule?.map(
                               (scheduleItem: ScheduleEntry, index: number) => {
-                                const scheduleStatus = useScheduleStatusHook(
+                                const scheduleStatus = getScheduleStatusClass(
                                   scheduleItem?.details
                                 );
                                 const scheduleStatusWeekend =
-                                  useScheduleStatusHook(scheduleItem?.event);
+                                  getScheduleStatusClass(scheduleItem?.event);
                                 return (
                                   <TableCell key={index}>
                                     <div

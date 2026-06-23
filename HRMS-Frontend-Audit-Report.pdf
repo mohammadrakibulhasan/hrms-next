@@ -1,0 +1,1130 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 718
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 22 Tf
+25.2999999999999972 TL
+0 g
+51.0236220472441033 742.6774015748030706 Td
+(HRMS Frontend Audit Report) Tj
+ET
+BT
+/F1 11 Tf
+12.6499999999999986 TL
+0 g
+51.0236220472441033 705.8270078740157487 Td
+(Next.js Application — nh-hrms \(multi-tenant HRMS\)) Tj
+ET
+BT
+/F1 11 Tf
+12.6499999999999986 TL
+0 g
+51.0236220472441033 683.1498425196850803 Td
+(Audit date: 2026-06-04) Tj
+ET
+BT
+/F1 11 Tf
+12.6499999999999986 TL
+0 g
+51.0236220472441033 660.4726771653542983 Td
+(Scope: c:/xampp/htdocs/hrms-multi-tenancy/frontend) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.314 g
+51.0236220472441033 632.1262204724408775 Td
+(Methods: static code review, npm audit, next lint, next build \(production\).) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 6399
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 785.1970866141732586 Td
+(Executive Summary) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 759.6852755905511003 Td
+(The frontend builds successfully on Next.js 14.0.3 with TypeScript strict mode enabled. Core HRMS flows are) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 744.0947244094487587 Td
+(implemented with a client-side auth model \(localStorage JWT + AuthContext\) and route-level permission checks) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 728.5041732283464171 Td
+(inside DefaultWrapper. Several security, maintainability, and performance issues should be addressed before) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 712.9136220472440755 Td
+(production hardening, especially: dependency vulnerabilities \(17 reported by npm audit\), unsanitized HTML) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 697.3230708661417339 Td
+(announcements \(XSS risk\), hardcoded production API fallback URLs, and very large JavaScript bundles on) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 681.7325196850392786 Td
+(attendance/admin pages.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 657.6380314960629221 Td
+(1. Project Overview) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 632.1262204724408775 Td
+(• Framework: Next.js 14.0.3 \(App Router under src/app/\)) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 613.7010236220471597 Td
+(• React 18.3, TypeScript 5, Tailwind 3.4, MUI 6, Redux Toolkit + redux-persist) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 595.2758267716535556 Td
+(• ~846 TS/TSX source files; 41 app routes; build generates 39 static pages) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 576.8506299212597241 Td
+(• API layer: central apiService.ts \(fetch + Bearer token from localStorage\)) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 549.9214960629921052 Td
+(2. Build & Tooling) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 524.4096850393700606 Td
+([LOW] Production build: PASSED \(next build completed without errors\)) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 505.9844881889763428 Td
+([MEDIUM] ESLint \(next lint\): 4 warnings, 0 errors) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 487.559291338582625 Td
+(•   – no-img-element in DashboardLeavesOverview.tsx) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 469.1340944881889072 Td
+(•   – react-hooks/exhaustive-deps in 3 components) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 450.7088976377952463 Td
+([LOW] Browserslist data is 6+ months stale \(build warning\)) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 432.2837007874015285 Td
+([LOW] README is still default create-next-app boilerplate) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 405.3545669291337958 Td
+(3. Security Findings) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 379.8427559055117513 Td
+(3.1 Authentication & session) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 360.0002362204724022 Td
+([HIGH] JWT stored in localStorage \(token + serialized user\). Vulnerable to XSS token theft; httpOnly cookies +) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 344.4096850393700038 Td
+(middleware are not used.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 325.9844881889763428 Td
+([HIGH] No Next.js middleware.ts — all route protection is client-side only.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 307.559291338582625 Td
+([MEDIUM] DefaultWrapper redirects unauthenticated users to /auth/sign-in, but sidebar shell still mounts; API calls) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 291.9687401574802834 Td
+(can still be attempted from devtools before redirect.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 273.5435433070865656 Td
+([LOW] ProtectedRoute exists but is only used on 3 pages; redundant with DefaultWrapper on most routes.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 255.1183464566928478 Td
+([LOW] credentials: "omit" on fetch — cookies are never sent; fine if API is token-only.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 236.69314960629913 Td
+(3.2 XSS & HTML content) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 216.8506299212597241 Td
+([HIGH] AnnouncementContentBody renders API HTML via dangerouslySetInnerHTML without DOMPurify or server) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 201.2600787401573825 Td
+(sanitization.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 182.8348818897636647 Td
+([HIGH] linkifyHtmlWithDomParser mutates parsed HTML in the browser but does not strip scripts/event handlers.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 164.4096850393699469 Td
+([MEDIUM] npm audit reports multiple dompurify issues in transitive deps — app does not use DOMPurify for) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 148.8191338582676053 Td
+(announcements.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 130.3939370078738875 Td
+(3.3 Configuration & secrets) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 110.5514173228345953 Td
+([MEDIUM] Hardcoded fallback API: https://riseo-hrms.hellonotionhive.com/api in apiService.ts, imageUrl.ts,) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 94.96086614173214 Td
+(useNonWorkingDay.ts when NEXT_PUBLIC_BACKEND_URL is unset.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 76.5356692913385359 Td
+([MEDIUM] .env present locally \(build loads it\); ensure .env is gitignored and document .env.example for tenants.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 58.1104724409448181 Td
+([LOW] Auth debug console.log statements in AuthContext \(session flow logged in production builds\).) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 6119
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 785.1970866141732586 Td
+(3.4 Authorization) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 765.3545669291338527 Td
+([LOW] RBAC implemented in lib/accessControl.ts — sidebar filtered by permissions; pages show "Access denied") Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 749.7640157480315111 Td
+(when hasAccess fails.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 731.3388188976377933 Td
+([MEDIUM] Authorization is UI-only; backend must enforce all permissions \(assumed but not verified in this audit\).) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 712.9136220472440755 Td
+([LOW] Direct fetch\(\) bypassing apiService in IssuesMainArea, MyExpensesMainArea, ReviewExpensesMainArea for) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 697.3230708661417339 Td
+(file downloads.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 678.8978740157480161 Td
+(3.5 Dependency vulnerabilities \(npm audit\)) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 659.0553543307086102 Td
+([CRITICAL] 17 vulnerabilities: 3 critical, 9 high, 5 moderate \(dev + transitive\). Run npm audit fix; review --force) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 643.4648031496062686 Td
+(breaking changes.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 625.0396062992125508 Td
+([HIGH] Notable chains: minimatch/flatted \(high\), dompurify \(moderate, transitive\), yaml stack overflow \(moderate\).) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 598.1104724409448181 Td
+(4. Architecture & Code Quality) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 572.5986614173227736 Td
+(4.1 TypeScript) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 552.7561417322833677 Td
+(• strict: true in tsconfig — good baseline.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 534.3309448818897636 Td
+([MEDIUM] Widespread use of any / as any across 100+ files — weak type safety on forms, tables, API responses.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 515.9057480314959321 Td
+([HIGH] 25+ files disable react-hooks/rules-of-hooks at file top — hooks likely called conditionally in table) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 500.3151968503936473 Td
+(components.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 481.8899999999999295 Td
+([MEDIUM] @ts-ignore used in attendance/admin leave tables.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 463.4648031496062686 Td
+(4.2 State management) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 443.6222834645668627 Td
+([LOW] Redux + redux-persist present; most HRMS data fetched per-page via apiService \(not normalized global) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 428.0317322834645211 Td
+(store\).) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 409.6065354330708033 Td
+([LOW] Duplicate date libraries: moment and dayjs in package.json; minimal direct usage in src \(mostly dead weight\).) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 391.1813385826770855 Td
+(4.3 Template / dead code) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 371.3388188976377364 Td
+([MEDIUM] Large template footprint under src/components/pagesUI \(CRM, invoice, blog, payroll demos\) — increases) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 355.7482677165353948 Td
+(bundle surface if imported.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 337.323070866141677 Td
+([LOW] Duplicate 404 routes: /not-found and /404-error.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 318.8978740157480161 Td
+(4.4 API consistency) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 299.0553543307086102 Td
+([MEDIUM] apiService centralizes JSON/FormData and 401 redirect; some modules duplicate token/header logic.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 280.6301574803148924 Td
+([LOW] 401 handler uses window.location.href \(full reload\) vs router.replace elsewhere.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 253.7010236220471597 Td
+(5. Performance) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 228.1892125984251152 Td
+(5.1 Bundle size \(First Load JS from build\)) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 208.3466929133857093 Td
+([HIGH] /admin-attendance ~540 kB — investigate code-splitting, chart/calendar imports.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 189.9214960629919915 Td
+([HIGH] /admin-leaves ~554 kB, /admin-work-from-home ~549 kB — same concern.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 171.4962992125983874 Td
+([MEDIUM] /employees ~301 kB, /employee-profile ~299 kB.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 153.0711023622046696 Td
+([LOW] Shared baseline ~84 kB — acceptable.) Tj
+ET
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 134.6459055118109518 Td
+(5.2 Images & fonts) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 114.8033858267715459 Td
+([MEDIUM] images.unoptimized: true in next.config.js — disables Next image optimization.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 96.3781889763778281 Td
+([LOW] Google Material Icons loaded from external stylesheet in layout \(privacy/availability dependency\).) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 77.9529921259841103 Td
+([MEDIUM] Mixed UI stacks: MUI + Material Tailwind + Emotion + custom SCSS — CSS weight and consistency) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 62.3624409448817687 Td
+(cost.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 5347
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 11 Tf
+12.6499999999999986 TL
+0. g
+51.0236220472441033 785.1970866141732586 Td
+(5.3 Rendering) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 765.3545669291338527 Td
+([MEDIUM] suppressHydrationWarning on <body> — may hide real SSR/client mismatches \(theme/localStorage\).) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 746.9293700787401349 Td
+( [ L O W ]   M o s t   r o u t e s   a r e   s t a t i c   \(%Ë \)   —   g o o d   f o r   C D N ;   a u t h   s t i l l   c l i e n t - o n l y   a f t e r   h y d r a t i o n .) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 720.0002362204724022 Td
+(6. Next.js / React Practices) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 694.4884251968503577 Td
+([HIGH] Next.js 14.0.3 is outdated; upgrade to latest 14.2.x or 15.x for security patches.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 676.0632283464566399 Td
+([MEDIUM] No Server Components for data fetching — entire app effectively CSR after shell.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 657.6380314960629221 Td
+([LOW] No next/font usage despite README claim; fonts from Google CDN link.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 639.212834645669318 Td
+([LOW] sign-in page uses window.location.href for redirect when user exists \(not router\).) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 612.2837007874015853 Td
+(7. Accessibility & UX) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 586.7718897637794271 Td
+([LOW] Access denied message is clear; no focus management documented for modals.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+56.6929133858267775 568.346692913385823 Td
+([MEDIUM] Tables rely on custom MUI patterns; eslint hook suppressions may cause subtle UI bugs.) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 541.4175590551180903 Td
+(8. Recommended Priorities) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 515.9057480314959321 Td
+(P0) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 515.9057480314959321 Td
+(Sanitize announcement HTML \(DOMPurify allowlist\) before dangerouslySetInnerHTML) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 496.0632283464566399 Td
+(P0) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 496.0632283464566399 Td
+(Run npm audit fix; upgrade Next.js; re-audit critical CVEs) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 476.2207086614172908 Td
+(P1) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 476.2207086614172908 Td
+(Add middleware.ts: redirect unauthenticated users server-side; consider httpOnly session) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 456.378188976377885 Td
+(P1) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 456.378188976377885 Td
+(Remove hardcoded production API URL; require NEXT_PUBLIC_BACKEND_URL per environment) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 436.5356692913385359 Td
+(P1) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 436.5356692913385359 Td
+(Code-split admin attendance/leaves routes; lazy-load FullCalendar/ApexCharts) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 416.69314960629913 Td
+(P2) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 416.69314960629913 Td
+(Fix react-hooks/rules-of-hooks suppressions in table components) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 396.850629921259781 Td
+(P2) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 396.850629921259781 Td
+(Reduce any usage on API boundaries; add shared response types) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 377.0081102362204319 Td
+(P2) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 377.0081102362204319 Td
+(Remove console.log from AuthContext/apiService for production) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 357.1655905511810261 Td
+(P3) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 357.1655905511810261 Td
+(Prune unused template pages/deps; consolidate on dayjs; enable image optimization) Tj
+ET
+BT
+/F2 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 337.323070866141677 Td
+(P3) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+90.708661417322844 337.323070866141677 Td
+(Add .env.example and update README for multi-tenant setup) Tj
+ET
+BT
+/F2 14 Tf
+16.0999999999999979 TL
+0.118 0.251 0.471 rg
+51.0236220472441033 306.1419685039369369 Td
+(9. Verification Commands) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 280.6301574803148924 Td
+(cd frontend && npm run lint) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 265.0396062992125508 Td
+(cd frontend && npm run build) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 249.4490551181102092 Td
+(cd frontend && npm audit) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0. g
+51.0236220472441033 233.8585039370077538 Td
+(Output PDF: frontend/HRMS-Frontend-Audit-Report.pdf) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R ]
+/Count 4
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+23 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+24 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 11 0 R
+/F2 12 0 R
+/F3 13 0 R
+/F4 14 0 R
+/F5 15 0 R
+/F6 16 0 R
+/F7 17 0 R
+/F8 18 0 R
+/F9 19 0 R
+/F10 20 0 R
+/F11 21 0 R
+/F12 22 0 R
+/F13 23 0 R
+/F14 24 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+25 0 obj
+<<
+/Producer (jsPDF 4.0.0)
+/CreationDate (D:20260604163318+06'00')
+>>
+endobj
+26 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 27
+0000000000 65535 f 
+0000019355 00000 n 
+0000021195 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000000921 00000 n 
+0000001058 00000 n 
+0000007509 00000 n 
+0000007646 00000 n 
+0000013817 00000 n 
+0000013955 00000 n 
+0000019430 00000 n 
+0000019556 00000 n 
+0000019687 00000 n 
+0000019821 00000 n 
+0000019959 00000 n 
+0000020083 00000 n 
+0000020212 00000 n 
+0000020344 00000 n 
+0000020480 00000 n 
+0000020608 00000 n 
+0000020735 00000 n 
+0000020864 00000 n 
+0000020997 00000 n 
+0000021099 00000 n 
+0000021448 00000 n 
+0000021534 00000 n 
+trailer
+<<
+/Size 27
+/Root 26 0 R
+/Info 25 0 R
+/ID [ <6352897A947F68E8BFCDA2A4C6D67FC3> <6352897A947F68E8BFCDA2A4C6D67FC3> ]
+>>
+startxref
+21638
+%%EOF

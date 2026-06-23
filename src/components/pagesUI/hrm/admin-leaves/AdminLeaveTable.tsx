@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -18,7 +17,7 @@ import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IAdminLeave } from "@/interface/table.interface";
 import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
-import { useTableStatusHook } from "@/hooks/use-condition-class";
+import { getTableStatusClass } from "@/hooks/use-condition-class";
 import Link from "next/link";
 import Image from "next/image";
 import { apiService } from "@/services/apiService";
@@ -186,7 +185,6 @@ const AdminLeaveTable = ({
       row.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "-",
     ]);
 
-    // @ts-ignore
     doc.autoTable({
       head: [tableColumn],
       body: tableRows,
@@ -314,7 +312,7 @@ const AdminLeaveTable = ({
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
                         const statusKey = row?.status ? (row.status.charAt(0).toUpperCase() + row.status.slice(1).toLowerCase()) : "";
-                        const stausClass = useTableStatusHook(statusKey);
+                        const stausClass = getTableStatusClass(statusKey);
                         return (
                           <TableRow
                             key={index}

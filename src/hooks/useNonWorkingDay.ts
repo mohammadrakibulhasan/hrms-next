@@ -8,6 +8,8 @@ import {
   ymdFromApiDateField,
   ymdInDhaka,
 } from "@/lib/utils/calendarDate";
+import { getApiBaseUrl } from "@/lib/apiConfig";
+import { getAuthToken } from "@/lib/authSession";
 
 /** Friday (5) and Saturday (6) in Asia/Dhaka for the calendar day of `date`. */
 export function isCompanyWeekendDate(date: Date = new Date()): boolean {
@@ -32,8 +34,9 @@ let mergedWeekendWorkDaysCache: { year: number; ymds: Set<string>; byYmd: Map<st
 
 async function fetchHolidaysByYearSilent(year: number): Promise<any[] | null> {
   if (typeof window === "undefined") return null;
-  const token = localStorage.getItem("token");
-  const base = process.env.NEXT_PUBLIC_BACKEND_URL || "https://riseo-hrms.hellonotionhive.com/api";
+  const token = getAuthToken();
+  const base = getApiBaseUrl();
+  if (!base) return null;
   const url = `${base}/tenant/holidays/by-year/${year}`;
   try {
     const res = await fetch(url, {
@@ -60,8 +63,9 @@ type WeekendWorkDayRow = {
 
 async function fetchWeekendWorkDaysSilent(year: number): Promise<WeekendWorkDayRow[] | null> {
   if (typeof window === "undefined") return null;
-  const token = localStorage.getItem("token");
-  const base = process.env.NEXT_PUBLIC_BACKEND_URL || "https://riseo-hrms.hellonotionhive.com/api";
+  const token = getAuthToken();
+  const base = getApiBaseUrl();
+  if (!base) return null;
   const url = `${base}/user/attendance/weekend-work-days?year=${year}`;
   try {
     const res = await fetch(url, {

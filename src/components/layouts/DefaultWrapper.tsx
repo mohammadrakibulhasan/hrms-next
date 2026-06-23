@@ -66,10 +66,6 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
   };
 
   const renderMainContent = () => {
-    if (isAuthLoading || !user) {
-      return null;
-    }
-
     if (!canAccessCurrentPage) {
       return (
         <div className="mx-auto my-12 w-full max-w-3xl rounded-xl border border-borderLightest bg-card p-6 text-center dark:border-white/10 dark:bg-card-dark">
@@ -92,17 +88,25 @@ const Wrapper: React.FC<WrapperProps> = ({ children }) => {
     );
   };
 
-  return (
-    <>
-      <div
-        className={`page__full-wrapper ${theme === 'dark' ? 'dark' : 'light'}`}
-      >
-        <DashBoardSidebar />
-        <div className="page__body-wrapper">
-          {renderMainContent()}
-        </div>
+  if (isAuthLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-body">
+        Loading…
       </div>
-    </>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  return (
+    <div
+      className={`page__full-wrapper ${theme === 'dark' ? 'dark' : 'light'}`}
+    >
+      <DashBoardSidebar />
+      <div className="page__body-wrapper">{renderMainContent()}</div>
+    </div>
   );
 };
 

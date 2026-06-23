@@ -73,39 +73,16 @@ const MyExpensesMainArea = () => {
 
   const handleDownloadReceipt = async (expense: Expense) => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        toast.error("Please login again.");
-        return;
-      }
-
-      const apiBase = process.env.NEXT_PUBLIC_BACKEND_URL || "";
-      const endpoint = `${apiBase}/tenant/sde/expenses/${expense.id}/receipt-download`;
-      const res = await fetch(endpoint, {
-        method: "GET",
-        headers: {
-          Accept: "application/octet-stream",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!res.ok) {
-        toast.error("Failed to download attachment.");
-        return;
-      }
-
-      const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const fallback = expense.receipt ? expense.receipt.split("/").pop() : `expense-${expense.id}-receipt`;
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = fallback || `expense-${expense.id}-receipt`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(objectUrl);
-    } catch (error: any) {
-      toast.error(error?.message || "Failed to download attachment.");
+      const fallback = expense.receipt
+        ? expense.receipt.split("/").pop()
+        : `expense-${expense.id}-receipt`;
+      await apiService.downloadBlob(
+        `/tenant/sde/expenses/${expense.id}/receipt-download`,
+        fallback || `expense-${expense.id}-receipt`,
+      );
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to download attachment.";
+      toast.error(message);
     }
   };
 

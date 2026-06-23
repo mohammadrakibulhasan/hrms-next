@@ -8,25 +8,16 @@ import { useAuth } from '@/contexts/AuthContext';
 const MyProfileDetailsPage = () => {
   const { user, isLoading } = useAuth();
 
-  if (!isLoading && !user) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/auth/sign-in";
-    return null;
-  }
-
-  if (!user) {
+  if (isLoading || !user) {
     return null;
   }
 
   return (
-    <>
-      <MetaData>
-        <Wrapper>
-          <EmployeeProfileMainArea id={user.id} />
-        </Wrapper>
-      </MetaData>
-    </>
+    <MetaData>
+      <Wrapper>
+        <EmployeeProfileMainArea id={user.id} />
+      </Wrapper>
+    </MetaData>
   );
 };
 

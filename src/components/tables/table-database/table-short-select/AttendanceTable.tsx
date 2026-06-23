@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React from "react";
 import Box from "@mui/material/Box";
@@ -20,7 +19,7 @@ import {
     dateKeys,
 } from "@/data/hrm/admin-attendance-data";
 import { IAdminAttendance } from "@/interface/table.interface";
-import { useAttendanceHook } from "@/hooks/use-condition-class";
+import { getAttendanceIconClass } from "@/hooks/use-condition-class";
 import { adminAttendanceHeadCells } from "@/data/table-head-cell/table-head";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import AttendanceTypeIcons from "@/components/pagesUI/hrm/attendance/AttendanceTypeIcons";
@@ -132,8 +131,8 @@ const AttendanceTable = () => {
                                                         </span>
                                                     </TableCell>
                                                     {dateKeys.map((dateKey) => {
-                                                        // Dynamically call the useAttendanceHook for each dateKey
-                                                        const attendanceStatus = useAttendanceHook(
+                                                        // Dynamically call the getAttendanceIconClass for each dateKey
+                                                        const attendanceStatus = getAttendanceIconClass(
                                                             row?.[dateKey]
                                                         );
 

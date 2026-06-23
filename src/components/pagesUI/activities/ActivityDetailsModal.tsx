@@ -4,7 +4,7 @@ import { Dialog, DialogTitle, DialogContent } from "@mui/material";
 import { IActivity, IExpese } from "@/interface/table.interface";
 import { expenseData } from "@/data/expense-data";
 import Image, { StaticImageData } from "next/image";
-import { useTableActivityStatusHook } from "@/hooks/use-condition-class";
+import { getTableActivityStatusClass } from "@/hooks/use-condition-class";
 
 interface statePropsType {
   open: boolean;
@@ -13,7 +13,7 @@ interface statePropsType {
 }
 
 const ActivityDetailsModal = ({ open, setOpen, editData }: statePropsType) => {
-  const stausClass = useTableActivityStatusHook(editData?.activityType);
+  const stausClass = getTableActivityStatusClass(editData?.activityType);
   const [selectedTrainer, setSelectedTrainer] = useState<IExpese>(
     expenseData[0]
   );

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -14,7 +13,7 @@ import Paper from "@mui/material/Paper";
 import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { ILeaveCategory } from "@/interface/table.interface";
-import { useTableStatusHook } from "@/hooks/use-condition-class";
+import { getTableStatusClass } from "@/hooks/use-condition-class";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import EditLeaveCategoryModal from "./EditLeaveCategoryModal";
@@ -128,7 +127,7 @@ const LeaveCategoryTable = ({ data, refetch, adminLeaveJourneyUX = false }: Leav
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
                         const statusKey = row?.is_active ? "Active" : "Inactive";
-                        const stausClass = useTableStatusHook(statusKey);
+                        const stausClass = getTableStatusClass(statusKey);
                         return (
                           <TableRow
                             key={index}

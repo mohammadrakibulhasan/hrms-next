@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useMemo } from "react";
 import Box from "@mui/material/Box";
@@ -226,7 +225,6 @@ const AdminAttendanceTable = ({
       tableRows.push(rowData);
     });
 
-    // @ts-ignore
     doc.autoTable({
       head: [tableColumn],
       body: tableRows,

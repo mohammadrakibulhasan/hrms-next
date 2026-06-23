@@ -6,6 +6,7 @@ import {
   linkifyHtmlWithDomParser,
   renderPlainTextWithLinks,
 } from "@/lib/linkifyAnnouncement";
+import { sanitizeAnnouncementHtml } from "@/lib/sanitizeHtml";
 
 function looksLikeHtml(s: string): boolean {
   return /<\/?[a-z][\s\S]*>/i.test(s);
@@ -20,10 +21,11 @@ function LinkifiedHtmlBox({
   className?: string;
   sx?: object;
 }) {
-  const [inner, setInner] = useState(html);
+  const [inner, setInner] = useState(() => sanitizeAnnouncementHtml(html));
 
   useLayoutEffect(() => {
-    setInner(linkifyHtmlWithDomParser(html));
+    const linked = linkifyHtmlWithDomParser(html);
+    setInner(sanitizeAnnouncementHtml(linked));
   }, [html]);
 
   return (

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -15,7 +14,7 @@ import { visuallyHidden } from "@mui/utils";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IEmployeeLeave } from "@/interface/table.interface";
 import { employeeLeaveHeadCells } from "@/data/table-head-cell/table-head";
-import { useTableStatusHook } from "@/hooks/use-condition-class";
+import { getTableStatusClass } from "@/hooks/use-condition-class";
 import LeavesEditModal from "./LeavesEditModal";
 import DeleteModal from "@/components/common/DeleteModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
@@ -198,7 +197,7 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
                         const statusLabel = formatStatus(row?.status);
-                        const stausClass = useTableStatusHook(statusLabel === "-" ? "" : statusLabel);
+                        const stausClass = getTableStatusClass(statusLabel === "-" ? "" : statusLabel);
                         return (
                           <TableRow
                             key={index}

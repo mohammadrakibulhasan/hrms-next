@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        unoptimized: true,
         remotePatterns: [
             {
                 protocol: 'http',
@@ -26,8 +25,17 @@ const nextConfig = {
                 hostname: 'localhost',
                 port: '81',
                 pathname: '/storage/**',
-            }
+            },
         ],
+    },
+    async redirects() {
+        return [
+            {
+                source: '/404-error',
+                destination: '/not-found',
+                permanent: true,
+            },
+        ];
     },
 };
 

@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -16,8 +15,8 @@ import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { IDeal } from "@/interface/table.interface";
 import { dealHeadCells } from "@/data/table-head-cell/table-head";
 import {
-  useTablePhaseHook,
-  useTableStatusHook,
+  getTablePhaseClass,
+  getTableStatusClass,
 } from "@/hooks/use-condition-class";
 
 import { Checkbox } from "@mui/material";
@@ -122,8 +121,8 @@ const DealsTable = () => {
                     </TableHead>
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableStatusHook(row?.status);
-                        const phaseClass = useTablePhaseHook(row?.phase);
+                        const stausClass = getTableStatusClass(row?.status);
+                        const phaseClass = getTablePhaseClass(row?.phase);
                         return (
                           <TableRow
                             key={index}

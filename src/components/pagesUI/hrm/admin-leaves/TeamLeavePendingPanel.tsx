@@ -18,7 +18,7 @@ const nameLinkClass =
 
 const ROWS_PER_PAGE = 10;
 
-/** Same badge classes as `useTableStatusHook` for leave statuses (not a hook — safe in loops). */
+/** Same badge classes as `getTableStatusClass` for leave statuses (not a hook — safe in loops). */
 function leaveStatusBadgeClass(status: string | undefined): string {
   const key = status
     ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
@@ -101,7 +101,7 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
       });
     }
     return list;
-  }, [tableData, rangeStartYmd, rangeEndYmd, self, adminLeaveJourneyUX, pendingDateOrder]);
+  }, [tableData, rangeStartYmd, rangeEndYmd, adminLeaveJourneyUX, pendingDateOrder]);
 
   const totalPages = Math.max(1, Math.ceil(rows.length / ROWS_PER_PAGE));
 

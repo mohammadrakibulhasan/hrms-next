@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
@@ -17,7 +16,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { IActivity } from "@/interface/table.interface";
 import { activityHeadCells } from "@/data/table-head-cell/table-head";
-import { useTableActivityStatusHook } from "@/hooks/use-condition-class";
+import { getTableActivityStatusClass } from "@/hooks/use-condition-class";
 import { activityData } from "@/data/activity-data";
 import EditActivityModal from "./EditActivityModal";
 import ActivityDetailsModal from "./ActivityDetailsModal";
@@ -98,7 +97,7 @@ const ActivitiesTable = () => {
 
                     <TableBody className="table__body">
                       {paginatedRows.map((row, index) => {
-                        const stausClass = useTableActivityStatusHook(
+                        const stausClass = getTableActivityStatusClass(
                           row?.activityType
                         );
                         return (

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
 import { getImageUrl } from "@/lib/utils/imageUrl";
@@ -62,15 +63,13 @@ function LeaveRowsTable({ rows, showStatus }: { rows: DashboardLeaveRow[]; showS
             <tr key={row.id} className="border-b border-gray-100 dark:border-white/5">
               <td className="py-2.5 pe-3 align-top">
                 <div className="flex min-w-0 items-center gap-2">
-                  <img
+                  <Image
                     src={getImageUrl(row.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
                     alt=""
                     className="h-8 w-8 shrink-0 rounded-full object-cover"
                     width={32}
                     height={32}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                    }}
+                    unoptimized
                   />
                   <div className="min-w-0">
                     <div className="truncate font-medium text-gray-900 dark:text-gray-100">{displayName(row)}</div>

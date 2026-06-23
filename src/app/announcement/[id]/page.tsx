@@ -1,20 +1,16 @@
 import AnnouncementDetailMainArea from "@/components/pagesUI/announcement/AnnouncementDetailMainArea";
 import Wrapper from "@/components/layouts/DefaultWrapper";
 import MetaData from "@/hooks/useMetaData";
-import React from "react";
 
-type PageProps = { params: { id: string } };
+type PageProps = { params: Promise<{ id: string }> };
 
-const AnnouncementDetailPage = ({ params }: PageProps) => {
+export default async function AnnouncementDetailPage({ params }: PageProps) {
+  const { id } = await params;
   return (
-    <>
-      <MetaData>
-        <Wrapper>
-          <AnnouncementDetailMainArea announcementId={params.id} />
-        </Wrapper>
-      </MetaData>
-    </>
+    <MetaData>
+      <Wrapper>
+        <AnnouncementDetailMainArea announcementId={id} />
+      </Wrapper>
+    </MetaData>
   );
-};
-
-export default AnnouncementDetailPage;
+}

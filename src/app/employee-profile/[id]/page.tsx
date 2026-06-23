@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import Wrapper from "@/components/layouts/DefaultWrapper";
 import EmployeeProfileMainArea from "@/components/pagesUI/hrm/employee-profile/EmployeeProfileMainArea";
 import MetaData from "@/hooks/useMetaData";
-import ProtectedRoute from "@/components/auth/ProtectedRoute";
 
 export default function EmployeeProfilePage() {
   const params = useParams();
@@ -15,27 +14,21 @@ export default function EmployeeProfilePage() {
 
   if (!Number.isFinite(id) || id <= 0) {
     return (
-      <ProtectedRoute>
-        <MetaData>
-          <Wrapper>
-            <div className="app__slide-wrapper p-8 text-center text-body dark:text-body-dark">
-              Invalid employee profile link.
-            </div>
-          </Wrapper>
-        </MetaData>
-      </ProtectedRoute>
+      <MetaData>
+        <Wrapper>
+          <div className="app__slide-wrapper p-8 text-center text-body dark:text-body-dark">
+            Invalid employee profile link.
+          </div>
+        </Wrapper>
+      </MetaData>
     );
   }
 
-  // console.log("Employee Profile Page id", id);
-
   return (
-    <ProtectedRoute>
-      <MetaData>
-        <Wrapper>
-          <EmployeeProfileMainArea id={id} />
-        </Wrapper>
-      </MetaData>
-    </ProtectedRoute>
+    <MetaData>
+      <Wrapper>
+        <EmployeeProfileMainArea id={id} />
+      </Wrapper>
+    </MetaData>
   );
 }

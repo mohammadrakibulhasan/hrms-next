@@ -33,7 +33,7 @@ export default function RootLayout({
           />
         </head>
 
-        <body suppressHydrationWarning={true} className="body-area">
+        <body className="body-area">
           <ReduxProvider>
             <AuthProvider>
               <MuiDmSansThemeProvider>

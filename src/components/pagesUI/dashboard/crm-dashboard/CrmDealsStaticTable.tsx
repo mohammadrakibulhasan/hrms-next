@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 import * as React from "react";
 import Box from "@mui/material/Box";
@@ -19,7 +18,7 @@ import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import CustomDropdown from "@/components/dropdown/CustomDropdown";
 import { dropdownItems } from "@/data/dropdown-data";
-import { useLocaitonStatusHook } from "@/hooks/use-condition-class";
+import { getLocationStatusClass } from "@/hooks/use-condition-class";
 
 const rows = dealsStatics.map((item) =>
   createData(
@@ -226,7 +225,7 @@ export default function CrmDealsStaticTable() {
                         {visibleRows.map((row, index) => {
                           const isItemSelected = isSelected(row.id);
                           const labelId = `enhanced-table-checkbox-${index}`;
-                          const stausClass = useLocaitonStatusHook(
+                          const stausClass = getLocationStatusClass(
                             row?.location
                           );
                           return (

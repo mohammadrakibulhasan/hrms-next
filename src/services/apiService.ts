@@ -1,30 +1,33 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://riseo-hrms.hellonotionhive.com/api';
+import { getApiBaseUrl, requireApiBaseUrl } from "@/lib/apiConfig";
+import { clearAuthSession, getAuthToken } from "@/lib/authSession";
 
 class ApiService {
   private baseURL: string;
 
   constructor() {
-    this.baseURL = API_BASE_URL;
+    this.baseURL = getApiBaseUrl();
+  }
+
+  private resolveUrl(endpoint: string): string {
+    const base = this.baseURL || requireApiBaseUrl();
+    return `${base}${endpoint}`;
   }
 
   private async request(endpoint: string, options: RequestInit = {}) {
-    const url = `${this.baseURL}${endpoint}`;
+    const url = this.resolveUrl(endpoint);
 
-    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const token = getAuthToken();
 
     const defaultHeaders: Record<string, string> = {
-      'Accept': 'application/json',
+      Accept: "application/json",
       ...(token && { Authorization: `Bearer ${token}` }),
     };
 
-    // Only add JSON content type if body is not FormData and not explicitly set
     const isFormData = options.body instanceof FormData;
     if (!isFormData) {
-      defaultHeaders['Content-Type'] = 'application/json';
+      defaultHeaders["Content-Type"] = "application/json";
     }
 
-    // When sending FormData, don't include Content-Type in headers at all
-    // The browser will automatically set it with the correct boundary
     const headers = isFormData
       ? { ...defaultHeaders }
       : { ...defaultHeaders, ...options.headers };
@@ -32,49 +35,49 @@ class ApiService {
     const config: RequestInit = {
       ...options,
       headers,
-      mode: 'cors',
-      credentials: 'omit',
-      cache: 'no-cache',
-      redirect: 'follow',
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-cache",
+      redirect: "follow",
     };
 
     try {
-      // console.log('Making request to:', url);
-      // console.log('Request config:', config);
-
       const response = await fetch(url, config);
 
       if (!response.ok) {
-        console.warn(`API Error: ${response.status} ${response.statusText} at ${endpoint}`);
-
         if (response.status === 401) {
           if (typeof window !== "undefined") {
-            console.log('401 Unauthorized detected. Clearing token and redirecting to login...');
-            localStorage.removeItem("token");
-            localStorage.removeItem("user");
+            clearAuthSession();
             window.location.href = "/auth/sign-in";
           }
         }
 
         const errorText = await response.text();
-        let errorData;
+        let errorData: unknown;
         try {
           errorData = JSON.parse(errorText);
-        } catch (e) {
+        } catch {
           errorData = errorText;
         }
 
-        const message = typeof errorData === "object" && errorData.message
-          ? errorData.message
-          : `HTTP ${response.status}: ${errorText}`;
+        const message =
+          typeof errorData === "object" &&
+          errorData !== null &&
+          "message" in errorData &&
+          typeof (errorData as { message: unknown }).message === "string"
+            ? (errorData as { message: string }).message
+            : `HTTP ${response.status}: ${errorText}`;
 
-        if (response.status === 403 && typeof window !== 'undefined') {
-          // Import toast dynamically to avoid circular dependency if any
-          const { toast } = require('sonner');
-          toast.error(message || "You do not have permission to perform this action.");
+        if (response.status === 403 && typeof window !== "undefined") {
+          const { toast } = require("sonner");
+          toast.error(
+            message || "You do not have permission to perform this action.",
+          );
         }
 
-        const customError: any = new Error(message);
+        const customError = new Error(message) as Error & {
+          response?: { data: unknown; status: number; statusText: string };
+        };
         customError.response = {
           data: errorData,
           status: response.status,
@@ -83,19 +86,52 @@ class ApiService {
         throw customError;
       }
 
-      const data = await response.json();
-      return data;
-    } catch (error: any) {
-      console.error('API request failed:', error);
+      return await response.json();
+    } catch (error) {
       throw error;
     }
   }
 
-  async post(endpoint: string, data: any, options: RequestInit = {}) {
+  /** Download a binary file (receipt, attachment, etc.). */
+  async downloadBlob(
+    endpoint: string,
+    filename: string,
+    accept = "application/octet-stream",
+  ): Promise<void> {
+    const token = getAuthToken();
+    if (!token) {
+      throw new Error("Please sign in again.");
+    }
+
+    const url = this.resolveUrl(endpoint);
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: accept,
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error("Download failed.");
+    }
+
+    const blob = await res.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
+  }
+
+  async post(endpoint: string, data: unknown, options: RequestInit = {}) {
     const isFormData = data instanceof FormData;
     return this.request(endpoint, {
       ...options,
-      method: 'POST',
+      method: "POST",
       body: isFormData ? data : JSON.stringify(data),
     });
   }
@@ -103,22 +139,22 @@ class ApiService {
   async get(endpoint: string, options: RequestInit = {}) {
     return this.request(endpoint, {
       ...options,
-      method: 'GET',
+      method: "GET",
     });
   }
 
-  async put(endpoint: string, data: any, options: RequestInit = {}) {
+  async put(endpoint: string, data: unknown, options: RequestInit = {}) {
     const isFormData = data instanceof FormData;
     return this.request(endpoint, {
       ...options,
-      method: 'PUT',
+      method: "PUT",
       body: isFormData ? data : JSON.stringify(data),
     });
   }
 
   async delete(endpoint: string) {
     return this.request(endpoint, {
-      method: 'DELETE',
+      method: "DELETE",
     });
   }
 }

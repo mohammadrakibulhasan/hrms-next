@@ -96,7 +96,7 @@ const DepartmentLineManagersField = ({
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, departmentId]);
 
   const selected = useMemo(
     () => options.filter((o) => value.includes(o.value)),

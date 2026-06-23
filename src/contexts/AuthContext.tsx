@@ -3,8 +3,13 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { authService, LoginResponse, UserInfo } from '@/services/authService';
 import { toast } from 'sonner';
 import { hasPermission, hasRole } from '@/lib/accessControl';
+import {
+  clearAuthSession,
+  getAuthToken,
+  setAuthToken,
+  syncAuthCookieFromStorage,
+} from '@/lib/authSession';
 
-// Re-export UserInfo as User for internal consistency if desired, or just use UserInfo
 type User = UserInfo;
 
 interface AuthContextType {
@@ -12,9 +17,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
   isLoading: boolean;
-  /** True while login API + user hydration runs (global overlay). */
   isAuthActionPending: boolean;
-  /** True after logout until full redirect (global overlay). */
   isLoggingOut: boolean;
   refreshUserInfo: () => Promise<void>;
   checkPermission: (permissionName: string) => boolean;
@@ -43,23 +46,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const fetchUserInfo = async () => {
     try {
-      console.log('Fetching fresh user info...');
       const userInfo = await authService.getUserInfo();
-      const userData = (userInfo as any).user || userInfo;
-      console.log('Successfully fetched fresh user info');
-      setUser(userData);
+      const userData = (userInfo as { user?: UserInfo }).user || userInfo;
+      setUser(userData as User);
       localStorage.setItem('user', JSON.stringify(userData));
-    } catch (error: any) {
-      console.error('Failed to fetch user info:', error);
-      // Only clear roles/token if it's explicitly an unauthorized error (401)
-      // 403 (Forbidden) means you are logged in but just don't have permission for this specific endpoint
-      if (error.response?.status === 401) {
-        console.warn('Unauthorized (401) detected in fetchUserInfo. Clearing session...');
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+    } catch (error: unknown) {
+      const err = error as { response?: { status?: number } };
+      if (err.response?.status === 401) {
+        clearAuthSession();
         setUser(null);
-      } else {
-        console.log('Non-401 error in fetchUserInfo. Keeping existing session state.');
       }
     } finally {
       setIsLoading(false);
@@ -68,46 +63,38 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   useEffect(() => {
     const initAuth = async () => {
-      console.log('Initializing Auth Context...');
+      syncAuthCookieFromStorage();
       const storedUser = localStorage.getItem('user');
-      const storedToken = localStorage.getItem('token');
+      const storedToken = getAuthToken();
 
       if (storedUser && storedToken) {
         try {
-          console.log('Found stored credentials, restoring session...');
-          const userData = JSON.parse(storedUser);
+          const userData = JSON.parse(storedUser) as User;
           setUser(userData);
-          // We don't set isLoading(false) here yet, because we want to wait for fetchUserInfo
-          // to confirm the token is still valid.
           await fetchUserInfo();
-        } catch (error) {
-          console.error('Failed to parse stored user data:', error);
-          localStorage.removeItem('user');
-          localStorage.removeItem('token');
+        } catch {
+          clearAuthSession();
           setIsLoading(false);
         }
       } else {
-        console.log('No stored credentials found.');
         setIsLoading(false);
       }
     };
 
-    initAuth();
+    void initAuth();
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
     setIsAuthActionPending(true);
     try {
       const response: LoginResponse = await authService.login({ email, password });
-
-      localStorage.setItem('token', response.token);
+      setAuthToken(response.token);
       await fetchUserInfo();
-
       toast.success('Login successful!');
       return true;
-    } catch (error: any) {
-      console.error('Login error:', error);
-      toast.error(error.message || 'Login failed');
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Login failed';
+      toast.error(message);
       return false;
     } finally {
       setIsAuthActionPending(false);
@@ -118,14 +105,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     setIsLoggingOut(true);
     try {
       await authService.logout();
-    } catch (error) {
-      console.error('Logout API error:', error);
+    } catch {
+      /* proceed with local logout */
     } finally {
       setUser(null);
-      localStorage.removeItem('user');
-      localStorage.removeItem('token');
+      clearAuthSession();
       toast.success('Logged out successfully');
-      window.location.href = "/auth/sign-in";
+      window.location.href = '/auth/sign-in';
     }
   };
 
@@ -150,14 +136,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isLoggingOut,
     refreshUserInfo,
     checkPermission,
-    checkRole
+    checkRole,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export default AuthProvider;

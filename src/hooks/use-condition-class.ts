@@ -1,4 +1,6 @@
-export const useAttendanceHook = (tag: any) => {
+/** Badge / icon class helpers (not React hooks — safe to call inside loops). */
+
+export function getAttendanceIconClass(tag: string | undefined | null): string {
   switch (tag) {
     case "Holiday":
       return "fa fa-calendar-week text-secondary";
@@ -21,9 +23,9 @@ export const useAttendanceHook = (tag: any) => {
     default:
       return "";
   }
-};
-// "Paid" | "Unpaid" | "Cancel" | "Refund";
-export const useTableStatusHook = (tag: any) => {
+}
+
+export function getTableStatusClass(tag: string | undefined | null): string {
   switch (tag) {
     case "Pending":
       return "bg-warning";
@@ -68,9 +70,9 @@ export const useTableStatusHook = (tag: any) => {
     default:
       return "";
   }
-};
+}
 
-export const useTablePrirotyHook = (tag: any) => {
+export function getTablePriorityClass(tag: string | undefined | null): string {
   switch (tag) {
     case "Low":
       return "bg-danger";
@@ -81,9 +83,9 @@ export const useTablePrirotyHook = (tag: any) => {
     default:
       return "";
   }
-};
+}
 
-export const useTablePhaseHook = (tag: any) => {
+export function getTablePhaseClass(tag: string | undefined | null): string {
   switch (tag) {
     case "Active":
       return "bg-info";
@@ -94,9 +96,9 @@ export const useTablePhaseHook = (tag: any) => {
     default:
       return "";
   }
-};
+}
 
-export const useTableActivityStatusHook = (tag: any) => {
+export function getTableActivityStatusClass(tag: string | undefined | null): string {
   switch (tag) {
     case "Training":
       return "bg-primary";
@@ -117,8 +119,9 @@ export const useTableActivityStatusHook = (tag: any) => {
     default:
       return "";
   }
-};
-export const useLocaitonStatusHook = (tag: any) => {
+}
+
+export function getLocationStatusClass(tag: string | undefined | null): string {
   switch (tag) {
     case "United States":
       return "bg-success";
@@ -133,9 +136,9 @@ export const useLocaitonStatusHook = (tag: any) => {
     default:
       return "";
   }
-};
+}
 
-export const useScheduleStatusHook = (tag: any) => {
+export function getScheduleStatusClass(tag: string | undefined | null): string {
   switch (tag) {
     case "All Day Out":
       return "warning-bg";
@@ -152,4 +155,4 @@ export const useScheduleStatusHook = (tag: any) => {
     default:
       return "";
   }
-};
+}

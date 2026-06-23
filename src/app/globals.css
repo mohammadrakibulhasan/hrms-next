@@ -58,7 +58,7 @@ button.export-btn-contrast .MuiSvgIcon-root {
 
 /* --------------------------------------------------------------------------
    HRMS status pills — professional pill treatment for table badges app-wide.
-   Targets `.bd-badge` + Tailwind semantic `bg-*` (from useTableStatusHook).
+   Targets `.bd-badge` + Tailwind semantic `bg-*` (from getTableStatusClass).
    -------------------------------------------------------------------------- */
 @layer components {
   .bd-badge.bg-success {

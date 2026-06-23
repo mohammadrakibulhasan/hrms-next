@@ -75,44 +75,17 @@ const IssuesMainArea = () => {
 
   const handleDownloadIssueImage = async (issue: Issue) => {
     try {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        toast.error("Please login again.");
-        return;
-      }
-
       if (!issue.image) {
         toast.error("No attachment found.");
         return;
       }
-
-      const apiBase = process.env.NEXT_PUBLIC_BACKEND_URL || "";
-      const endpoint = `${apiBase}/tenant/issues/${issue.id}/image-download`;
-
-      const res = await fetch(endpoint, {
-        method: "GET",
-        headers: {
-          Accept: "application/octet-stream",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!res.ok) {
-        toast.error("Failed to download attachment.");
-        return;
-      }
-
-      const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = `issue-${issue.id}-attachment`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(objectUrl);
-    } catch (error: any) {
-      toast.error(error?.message || "Failed to download attachment.");
+      await apiService.downloadBlob(
+        `/tenant/issues/${issue.id}/image-download`,
+        `issue-${issue.id}-attachment`,
+      );
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Failed to download attachment.";
+      toast.error(message);
     }
   };
 
