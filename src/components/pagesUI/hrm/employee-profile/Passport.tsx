@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import UpdateBankAccountModal from "./UpdateBankAccountModal";
 import UpdatePassportModal from "./UpdatePassportModal";
 import Link from "next/link";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 interface propsType {
   data: any;
@@ -48,7 +49,7 @@ const Passport = ({ data, employeeId, refetch }: propsType) => {
                   <div className="title">Scan Copy:</div>
                   <div className="text">
                     {data?.scan_copy ? (
-                      <Link href={typeof data.scan_copy === 'string' ? data.scan_copy : "#"}>
+                      <Link href={typeof data.scan_copy === 'string' ? (getImageUrl(data.scan_copy) || data.scan_copy) : "#"}>
                         {typeof data.scan_copy === 'string' ? data.scan_copy.split('/').pop() : "passport.pdf"}
                       </Link>
                     ) : (

@@ -1,8 +1,7 @@
 import { IEmployee } from "@/interface";
-import Image from "next/image";
 import React from "react";
 import { usePermission } from "@/hooks/usePermission";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 
 interface propsType {
   employee: IEmployee;
@@ -78,15 +77,12 @@ const EmployeeSingleCard = ({ employee, onEdit }: propsType) => {
               />
               <div className="relative rounded-full p-[3px] shadow-md ring-2 ring-primary/25 dark:ring-primary/35">
                 <div className="h-[96px] w-[96px] overflow-hidden rounded-full border-2 border-white bg-bgLightest dark:border-card-dark dark:bg-bgLightest-dark">
-                  <Image
-                    src={getImageUrl(employee?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                  <StorageImage
+                    src={employee?.avatar_url}
                     alt=""
                     width={96}
                     height={96}
                     className="h-full w-full object-cover"
-                    onError={(ev) => {
-                      (ev.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                    }}
                   />
                 </div>
               </div>

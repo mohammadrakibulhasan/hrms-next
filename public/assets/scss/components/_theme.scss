@@ -198,31 +198,42 @@ input[type="color"] {
 }
 
 
-*::-moz-selection {
-	@apply bg-primary dark:bg-primary-dark;
-	@apply text-white dark:text-white-dark;
+::selection {
+	background-color: #6C5FFC;
+	color: #FFFFFF;
 	text-shadow: none;
 }
 
 ::-moz-selection {
-	@apply bg-primary dark:bg-primary-dark;
-	@apply text-white dark:text-white-dark;
+	background-color: #6C5FFC;
+	color: #FFFFFF;
 	text-shadow: none;
 }
 
-::selection {
-	@apply bg-primary dark:bg-primary-dark;
-	@apply text-white dark:text-white-dark;
+.dark ::selection,
+.dark ::-moz-selection {
+	background-color: #6C5FFC;
+	color: #362a2a;
 	text-shadow: none;
 }
 
-*::-moz-placeholder {
-	@apply text-placeholder opacity-100 text-[16px];
+::placeholder {
+	color: #acaab1;
+	opacity: 1;
+	font-size: 16px;
 }
 
-*::placeholder {
-	/* Match .form-control and inputs (16px); 14px looked smaller than field text */
-	@apply text-placeholder opacity-100 text-[16px];
+::-moz-placeholder {
+	color: #acaab1;
+	opacity: 1;
+	font-size: 16px;
+}
+
+.dark ::placeholder,
+.dark ::-moz-placeholder {
+	color: #9CA3AF;
+	opacity: 1;
+	font-size: 16px;
 }
 
 .w-img {

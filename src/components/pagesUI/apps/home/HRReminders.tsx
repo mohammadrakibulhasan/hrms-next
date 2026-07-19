@@ -3,8 +3,7 @@ import React, { useEffect, useState } from "react";
 import { apiService } from "@/services/apiService";
 import { IEmployee } from "@/interface/employeeClient.interface";
 import Avatar from '@mui/material/Avatar';
-import avatarImg from '../../../../../public/assets/images/avatar/avatar.png';
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import { DEFAULT_AVATAR_SRC, resolveAvatarSrc } from "@/lib/utils/imageUrl";
 
 const HRReminders = () => {
     const [birthdays, setBirthdays] = useState<IEmployee[]>([]);
@@ -69,11 +68,16 @@ const HRReminders = () => {
                     list.map((emp, idx) => (
                         <li key={`${emp.id ?? idx}-${title}`} className="flex items-center gap-3 py-3 first:pt-0">
                             <Avatar
-                                src={getImageUrl((emp as any).avatar_url) || (emp.image as string) || avatarImg.src}
+                                src={resolveAvatarSrc((emp as any).avatar_url)}
                                 alt=""
                                 sx={{ width: 40, height: 40 }}
                                 variant="circular"
-                                imgProps={{ className: 'object-cover' }}
+                                imgProps={{
+                                    className: 'object-cover',
+                                    onError: (event) => {
+                                        (event.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR_SRC;
+                                    },
+                                }}
                             />
                             <div className="min-w-0 flex-1">
                                 <p className="mb-0 truncate text-sm font-semibold text-title dark:text-title-dark">{emp.name}</p>

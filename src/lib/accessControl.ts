@@ -97,6 +97,23 @@ export function hasRole(user: UserInfo | null, roleName: string): boolean {
   return getUserRoles(user).has(roleName.trim().toLowerCase());
 }
 
+export const HR_NON_ASSIGNABLE_ROLES = [
+  ROLE_NAMES.SUPER_ADMIN,
+  ROLE_NAMES.TENANT_ADMIN,
+] as const;
+
+export function isHrOnlyRoleAssigner(user: UserInfo | null): boolean {
+  if (!user) return false;
+  return hasRole(user, ROLE_NAMES.HR)
+    && !hasRole(user, ROLE_NAMES.SUPER_ADMIN)
+    && !hasRole(user, ROLE_NAMES.TENANT_ADMIN);
+}
+
+export function isProtectedEmployeeRole(roleName: string | null | undefined): boolean {
+  const normalized = (roleName ?? "").trim();
+  return HR_NON_ASSIGNABLE_ROLES.includes(normalized as (typeof HR_NON_ASSIGNABLE_ROLES)[number]);
+}
+
 export function hasAccess(user: UserInfo | null, requirement?: Requirement): boolean {
   if (!requirement) return true;
   const { anyPermissions, allPermissions, anyRoles, allRoles } = requirement;

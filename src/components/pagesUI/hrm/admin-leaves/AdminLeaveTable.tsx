@@ -19,10 +19,9 @@ import { IAdminLeave } from "@/interface/table.interface";
 import { adminLeaveHeadCells } from "@/data/table-head-cell/table-head";
 import { getTableStatusClass } from "@/hooks/use-condition-class";
 import Link from "next/link";
-import Image from "next/image";
+import StorageImage from "@/components/common/StorageImage";
 import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
-import { getImageUrl } from "@/lib/utils/imageUrl";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { usePermission } from "@/hooks/usePermission";
@@ -334,15 +333,12 @@ const AdminLeaveTable = ({
                                   className="avatar-img shrink-0"
                                   href={`/employee-profile/${row?.user?.id}`}
                                 >
-                                  <Image
+                                  <StorageImage
                                     className="img-48 border-circle"
                                     width={48}
                                     height={48}
-                                    src={getImageUrl(row?.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                                    src={row?.user?.avatar_url}
                                     alt="User Image"
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                                    }}
                                   />
                                 </Link>
                                 <Link

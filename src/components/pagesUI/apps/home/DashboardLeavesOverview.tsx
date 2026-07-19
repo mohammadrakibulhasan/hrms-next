@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { apiService } from "@/services/apiService";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import { usePermission } from "@/hooks/usePermission";
 import { useAuth } from "@/contexts/AuthContext";
 import { isTeamSupervisor } from "@/lib/teamSupervisor";
@@ -63,13 +62,12 @@ function LeaveRowsTable({ rows, showStatus }: { rows: DashboardLeaveRow[]; showS
             <tr key={row.id} className="border-b border-gray-100 dark:border-white/5">
               <td className="py-2.5 pe-3 align-top">
                 <div className="flex min-w-0 items-center gap-2">
-                  <Image
-                    src={getImageUrl(row.user?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                  <StorageImage
+                    src={row.user?.avatar_url}
                     alt=""
                     className="h-8 w-8 shrink-0 rounded-full object-cover"
                     width={32}
                     height={32}
-                    unoptimized
                   />
                   <div className="min-w-0">
                     <div className="truncate font-medium text-gray-900 dark:text-gray-100">{displayName(row)}</div>

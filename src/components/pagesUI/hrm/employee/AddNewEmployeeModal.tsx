@@ -12,7 +12,24 @@ import DatePicker from "react-datepicker";
 import ErrorMessage from "@/components/error-message/ErrorMessage";
 import { employeeDesignationData } from "@/data/dropdown-data"; // We might need dynamic designation data later
 import { getImageUrl } from "@/lib/utils/imageUrl";
-import Image from "next/image";
+import StorageImage from "@/components/common/StorageImage";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  HR_NON_ASSIGNABLE_ROLES,
+  isHrOnlyRoleAssigner,
+  isProtectedEmployeeRole,
+  ROLE_NAMES,
+} from "@/lib/accessControl";
+import WeeklyScheduleTimeFields from "@/components/elements/SharedInputs/WeeklyScheduleTimeFields";
+import DateScheduleOverrideFields from "@/components/elements/SharedInputs/DateScheduleOverrideFields";
+import {
+  appendDateOverridesToFormData,
+  appendWeeklyScheduleToFormData,
+  createEmptyWeeklySchedule,
+  normalizeDateOverridesFromApi,
+  normalizeWeeklyScheduleFromApi,
+  toTimeInputValue,
+} from "@/lib/utils/weeklySchedule";
 
 // Tab Panel Component
 interface TabPanelProps {
@@ -40,6 +57,8 @@ function CustomTabPanel(props: TabPanelProps) {
 }
 
 const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType) => {
+  const { user: authUser } = useAuth();
+  const hrOnlyAssigner = isHrOnlyRoleAssigner(authUser);
   const [tabValue, setTabValue] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -47,6 +66,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const [departments, setDepartments] = useState<any[]>([]);
   const [managers, setManagers] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);
+  const [readOnlyProtectedRole, setReadOnlyProtectedRole] = useState<string | null>(null);
 
   const methods = useForm<IEmployee>({
     mode: "all",
@@ -65,7 +85,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       address: "",
       designation_id: "",
       department_id: "",
-      role: "",
+      role: ROLE_NAMES.EMPLOYEE,
+      in_time: "",
+      out_time: "",
+      weekly_schedule: createEmptyWeeklySchedule(),
+      schedule_date_overrides: [],
       status: "active",
       line_manager_id: "",
       lead_id: "",
@@ -140,7 +164,15 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
         }
         if (roleRes) {
           const data = Array.isArray(roleRes) ? roleRes : (roleRes.data || []);
-          setRoles(data.map((r: any) => ({ value: r.name, label: r.name }))); // Assuming passing role name is preferred
+          const mapped = data.map((r: any) => ({ value: r.name, label: r.name }));
+          setRoles(
+            hrOnlyAssigner
+              ? mapped.filter(
+                  (option: { value: string }) =>
+                    !HR_NON_ASSIGNABLE_ROLES.includes(option.value as (typeof HR_NON_ASSIGNABLE_ROLES)[number]),
+                )
+              : mapped,
+          );
         }
 
         // Step 2: Fetch Employee Data if Editing
@@ -161,7 +193,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
 
           // Handle Avatar Preview
           if (userData.avatar_url) {
-            setAvatarPreview(userData.avatar_url);
+            setAvatarPreview(getImageUrl(userData.avatar_url) ?? userData.avatar_url);
           } else {
             setAvatarPreview(null);
           }
@@ -198,8 +230,19 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             increments: userData.increments || [],
             social_links: userData.social_links || userData.social_profile || {},
             role: userData.roles && userData.roles.length > 0 ? userData.roles[0].name : "",
+            in_time: toTimeInputValue(userData.in_time),
+            out_time: toTimeInputValue(userData.out_time),
+            weekly_schedule: normalizeWeeklyScheduleFromApi(userData.weekly_schedule),
+            schedule_date_overrides: normalizeDateOverridesFromApi(userData.schedule_date_overrides),
           });
+
+          const loadedRole =
+            userData.roles && userData.roles.length > 0 ? userData.roles[0].name : "";
+          setReadOnlyProtectedRole(
+            hrOnlyAssigner && isProtectedEmployeeRole(loadedRole) ? loadedRole : null,
+          );
         } else {
+          setReadOnlyProtectedRole(null);
           // Reset for "Add" mode
           reset({
             first_name: "",
@@ -215,7 +258,11 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             address: "",
             designation_id: "",
             department_id: "",
-            role: "",
+            role: ROLE_NAMES.EMPLOYEE,
+            in_time: "",
+            out_time: "",
+            weekly_schedule: createEmptyWeeklySchedule(),
+            schedule_date_overrides: [],
             status: "active",
             line_manager_id: "",
             lead_id: "",
@@ -247,7 +294,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
     };
 
     loadAllData();
-  }, [open, editId, reset, setOpen]);
+  }, [open, editId, reset, setOpen, hrOnlyAssigner]);
 
 
   // Field Arrays for dynamic sections
@@ -324,8 +371,21 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       }
       if (data.address) formData.append('address', data.address);
       if (data.designation_id) formData.append('designation_id', String(data.designation_id));
-      if (data.department_id) formData.append('department_id', String(data.department_id));
-      if (data.role) formData.append('role', data.role);
+      formData.append('department_id', String(data.department_id || ""));
+      if (!editId) {
+        formData.append('role', data.role || ROLE_NAMES.EMPLOYEE);
+      } else if (!readOnlyProtectedRole && data.role) {
+        formData.append('role', data.role);
+      }
+      if (editId) {
+        formData.append('in_time', data.in_time || "");
+        formData.append('out_time', data.out_time || "");
+      } else {
+        if (data.in_time) formData.append('in_time', data.in_time);
+        if (data.out_time) formData.append('out_time', data.out_time);
+      }
+      appendWeeklyScheduleToFormData(formData, data.weekly_schedule);
+      appendDateOverridesToFormData(formData, data.schedule_date_overrides);
       if (data.status) formData.append('status', data.status);
       if (data.line_manager_id) formData.append('line_manager_id', String(data.line_manager_id));
       if (data.lead_id) formData.append('lead_id', String(data.lead_id));
@@ -591,14 +651,49 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <SelectBox id="designation_id" label="Designation" options={designations} control={control} error={errors.designation_id} isRequired={false} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} isRequired={false} />
+                  <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} isRequired={true} rules={{ required: "Department is required" }} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="role" label="Role" options={roles} control={control} error={errors.role} isRequired={false} />
+                  {readOnlyProtectedRole ? (
+                    <div className="form__input-box w-full">
+                      <div className="form__input-title">
+                        <label htmlFor="role-readonly">Role</label>
+                      </div>
+                      <p id="role-readonly" className="text-body py-2">
+                        {readOnlyProtectedRole} (cannot change)
+                      </p>
+                    </div>
+                  ) : (
+                    <SelectBox id="role" label="Role" options={roles} control={control} error={errors.role} isRequired={false} />
+                  )}
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="status" label="Status" options={[{ value: "active", label: "Active" }, { value: "inactive", label: "Inactive" }]} control={control} error={errors.status} isRequired={false} />
                 </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField
+                    label="Default Check In Time"
+                    id="in_time"
+                    type="time"
+                    register={register("in_time")}
+                    error={errors.in_time}
+                    required={false}
+                  />
+                  <p className="text-xs text-body mt-1">Fallback when weekly/day schedule is blank.</p>
+                </div>
+                <div className="col-span-12 md:col-span-6">
+                  <InputField
+                    label="Default Check Out Time"
+                    id="out_time"
+                    type="time"
+                    register={register("out_time")}
+                    error={errors.out_time}
+                    required={false}
+                  />
+                  <p className="text-xs text-body mt-1">Fallback when weekly/day schedule is blank.</p>
+                </div>
+                <WeeklyScheduleTimeFields />
+                <DateScheduleOverrideFields />
                 <div className="col-span-12 md:col-span-6">
                   <SelectBox id="line_manager_id" label="Line Manager" options={managers} control={control} error={errors.line_manager_id} isRequired={false} />
                 </div>
@@ -698,13 +793,12 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                     <div className="relative group cursor-pointer" onClick={() => document.getElementById('imageUpload')?.click()}>
                       <div className="w-32 h-32 rounded-full border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex items-center justify-center bg-gray-100 shrink-0 transition-transform group-hover:scale-[1.02]">
                         {avatarPreview ? (
-                          <Image 
-                            src={getImageUrl(avatarPreview) || "/assets/images/avatar/avatar.png"} 
-                            alt="Preview" 
-                            width={128} 
-                            height={128} 
-                            className="w-full h-full object-cover" 
-                            unoptimized 
+                          <StorageImage
+                            src={avatarPreview}
+                            alt="Preview"
+                            width={128}
+                            height={128}
+                            className="w-full h-full object-cover"
                           />
                         ) : (
                           <div className="flex flex-col items-center">

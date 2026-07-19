@@ -92,7 +92,7 @@ const DailyStatusHeader = ({
                 return;
             }
 
-            const deptInTime = user?.department?.in_time;
+            const deptInTime = user?.effective_in_time ?? user?.department?.in_time;
             const firstName = displayUserFirstName(user);
 
             if (!attendanceReady) {

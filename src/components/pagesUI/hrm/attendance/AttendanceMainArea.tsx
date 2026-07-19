@@ -24,6 +24,7 @@ import {
 import { usePermission } from "@/hooks/usePermission";
 import { useAuth } from "@/contexts/AuthContext";
 import { isTeamSupervisor } from "@/lib/teamSupervisor";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const YMD_PARAM = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -119,7 +120,7 @@ const AttendanceMainArea = () => {
             employee_id: employee.employee_id ?? null,
             email: employee.email ?? null,
             department: employee.department ?? null,
-            employeeImg: employee.avatar_url || "/assets/images/avatar/avatar.png",
+            employeeImg: getImageUrl(employee.avatar_url) || "/assets/images/avatar/avatar.png",
             avatar_url: employee.avatar_url,
           };
 

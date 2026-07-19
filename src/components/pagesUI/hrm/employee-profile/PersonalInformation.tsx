@@ -1,10 +1,9 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import UpdateEmployeeProfileModal from "./UpdateEmployeeProfileModal";
 import { IEmployee } from "@/interface";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import { useAuth } from "@/contexts/AuthContext";
 import { canEditEmployeeProfileFields } from "@/lib/employeeProfilePermissions";
 import { getWorkAnniversaryLines } from "@/lib/workAnniversary";
@@ -216,15 +215,12 @@ const PersonalInformation = ({ data, employeeId, refetch }: propsType) => {
                 <div className="flex shrink-0 justify-center lg:justify-start lg:pt-0.5">
                   <div className="profile-img relative h-[128px] w-[128px] shrink-0 overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-border-dark dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
                     <Link href="#" className="block h-full w-full">
-                      <Image
-                        src={getImageUrl(data?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                      <StorageImage
+                        src={data?.avatar_url}
                         alt={`${data?.name || "User"} image`}
                         width={128}
                         height={128}
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                        }}
                       />
                     </Link>
                   </div>

@@ -5,6 +5,7 @@ import { apiService } from "@/services/apiService";
 import { IEmployee } from "@/interface/employeeClient.interface";
 import { useAuth } from "@/contexts/AuthContext";
 import avatarImg from "../../../../../public/assets/images/avatar/avatar.png";
+import { getImageUrl } from "@/lib/utils/imageUrl";
 
 const ManagerDashboardStats = () => {
     const { user } = useAuth();

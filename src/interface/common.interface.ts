@@ -88,6 +88,8 @@ export interface IDepartment {
   description?: string;
   in_time?: string;
   out_time?: string;
+  weekly_schedule?: import("@/lib/utils/weeklySchedule").WeeklySchedule;
+  schedule_date_overrides?: import("@/lib/utils/weeklySchedule").ScheduleDateOverride[];
   line_manager_ids?: number[];
   line_managers?: { id: number; name: string; email?: string }[];
 }

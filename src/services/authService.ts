@@ -66,6 +66,8 @@ export interface UserInfo {
   phone?: string;
   avatar_url?: string | null;
   status: 'active' | 'inactive';
+  effective_in_time?: string | null;
+  effective_out_time?: string | null;
   department?: Department;
   managed_department_ids?: number[];
   managed_departments?: { id: number; name: string }[];

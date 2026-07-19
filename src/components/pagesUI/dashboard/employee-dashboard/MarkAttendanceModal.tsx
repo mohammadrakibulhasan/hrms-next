@@ -90,7 +90,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
         if (
             !isNonWorkingDay &&
             !skipLateModal &&
-            isCheckInLateVersusDepartment(currentTime, user?.department?.in_time)
+            isCheckInLateVersusDepartment(currentTime, user?.effective_in_time ?? user?.department?.in_time)
         ) {
             setLateModalOpen(true);
             return;
@@ -288,7 +288,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
             onClose={() => !loading && setLateModalOpen(false)}
             onConfirm={(reason) => void handleMarkAttendance("clock_in", reason)}
             loading={loading}
-            departmentInTime={user?.department?.in_time}
+            departmentInTime={user?.effective_in_time ?? user?.department?.in_time}
         />
         </>
     );

@@ -89,6 +89,10 @@ export interface IEmployee {
   line_manager_id?: number | string;
   lead_id?: number | string;
   role?: string;
+  in_time?: string;
+  out_time?: string;
+  weekly_schedule?: import("@/lib/utils/weeklySchedule").WeeklySchedule;
+  schedule_date_overrides?: import("@/lib/utils/weeklySchedule").ScheduleDateOverride[];
 
   // New Fields
   official_email?: string;

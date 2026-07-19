@@ -12,7 +12,7 @@ import Paper from "@mui/material/Paper";
 import Avatar from '@mui/material/Avatar';
 import LinearProgress from '@mui/material/LinearProgress';
 import Link from "next/link";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import { DEFAULT_AVATAR_SRC, resolveAvatarSrc } from "@/lib/utils/imageUrl";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { ILeaveCategory } from "@/interface/table.interface";
 import { formatBalanceNumber, isCasualCategoryName } from "@/lib/leaveBalance";
@@ -135,7 +135,12 @@ const LeaveBalanceTable = ({ data, categories, loading, year, adminLeaveJourneyU
                                                         <Link href={`/employee-profile/${row.user.id}`}>
                                                             <Avatar
                                                                 alt={row.user.name}
-                                                                src={getImageUrl(row.user.avatar_url) || undefined}
+                                                                src={resolveAvatarSrc(row.user.avatar_url)}
+                                                                imgProps={{
+                                                                    onError: (event) => {
+                                                                        (event.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR_SRC;
+                                                                    },
+                                                                }}
                                                                 sx={{ width: 40, height: 40 }}
                                                             />
                                                         </Link>

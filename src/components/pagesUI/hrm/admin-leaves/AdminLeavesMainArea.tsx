@@ -25,10 +25,9 @@ import { usePermission } from "@/hooks/usePermission";
 import { useAuth } from "@/contexts/AuthContext";
 import { isTeamSupervisor } from "@/lib/teamSupervisor";
 import { toast } from "sonner";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import PageBreadcrumb from "@/common/Breadcrumb/PageBreadcrumb";
 import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate";
-import Image from "next/image";
 
 function isApprovedLeaveActiveToday(row: any): boolean {
   const status = String(row?.status ?? "").toLowerCase();
@@ -284,18 +283,12 @@ const AdminLeavesMainArea = () => {
                             key={row.id}
                             className="flex items-center gap-3 text-sm"
                           >
-                            <Image
-                              src={
-                                getImageUrl(avatar) ||
-                                "/assets/images/avatar/avatar.png"
-                              }
+                            <StorageImage
+                              src={avatar}
                               alt=""
                               width={36}
                               height={36}
                               className="rounded-full object-cover shrink-0"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                              }}
                             />
                             <div>
                               <span className="font-medium text-heading block">

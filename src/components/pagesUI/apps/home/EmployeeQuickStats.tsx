@@ -5,7 +5,7 @@ import { apiService } from "@/services/apiService";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import Avatar from '@mui/material/Avatar';
-import avatarImg from '../../../../../public/assets/images/avatar/avatar.png'; // Fallback
+import { DEFAULT_AVATAR_SRC, resolveAvatarSrc } from "@/lib/utils/imageUrl";
 import LinearProgress from '@mui/material/LinearProgress';
 import { ILeaveCategory, IEmployeeLeave } from "@/interface/table.interface";
 import {
@@ -180,13 +180,13 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
         }
     };
 
-    const userImage = user?.avatar_url || avatarImg.src;
+    const userImage = resolveAvatarSrc(user?.avatar_url);
     const isCheckedIn = isCheckedInProp ?? false;
     const dayAttendance = todayAttendanceProp?.attendance;
 
     const onCheckInClick = () => {
         const now = new Date();
-        const inTime = user?.department?.in_time;
+        const inTime = user?.effective_in_time ?? user?.department?.in_time;
         const skipLateModal = hasPriorCheckInToday(dayAttendance);
         if (!isNonWorkingDay && !skipLateModal && isCheckInLateVersusDepartment(now, inTime)) {
             setLateModalOpen(true);
@@ -255,6 +255,11 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                             alt="Profile"
                             className="shrink-0"
                             sx={{ width: 56, height: 56 }}
+                            imgProps={{
+                                onError: (event) => {
+                                    (event.currentTarget as HTMLImageElement).src = DEFAULT_AVATAR_SRC;
+                                },
+                            }}
                         />
                         <div className="min-w-0 flex-1">
                             <h4 className="card__title text-lg break-words">
@@ -376,7 +381,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                 onClose={() => !attendanceLoading && setLateModalOpen(false)}
                 onConfirm={(reason) => void handleMarkAttendance("clock_in", reason)}
                 loading={attendanceLoading}
-                departmentInTime={user?.department?.in_time}
+                departmentInTime={user?.effective_in_time ?? user?.department?.in_time}
             />
         </div>
     );

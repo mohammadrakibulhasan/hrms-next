@@ -12,7 +12,7 @@ import SelectBox from "@/components/elements/SharedInputs/SelectBox";
 import { toast } from "sonner";
 import { employeestatePropsType } from "@/interface/common.interface";
 import { apiService } from "@/services/apiService";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import { useAuth } from "@/contexts/AuthContext";
 import { isEmployeeProfilePrivilegedEditor } from "@/lib/employeeProfilePermissions";
 
@@ -36,7 +36,7 @@ const UpdateEmployeeProfileModal = ({
   const [selectAnniversaryDate, setSelectAnniversaryDate] = useState<Date | null>(null);
   const [selectWorkAnniversary, setSelectWorkAnniversary] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
-  const { user: authUser } = useAuth();
+  const { user: authUser, refreshUserInfo } = useAuth();
   const canChangeDesignation = isEmployeeProfilePrivilegedEditor(authUser);
 
   /** Build select options; merge profile relations so labels show when list APIs are forbidden (e.g. employee lacks view departments/designations). */
@@ -126,10 +126,8 @@ const UpdateEmployeeProfileModal = ({
     if (data?.date_of_join) {
       setSelectStartDate(new Date(data.date_of_join));
     }
-    const avatar = data?.avatar_url || data?.image || data?.avatar;
-    if (avatar) {
-      setUploadedImage(getImageUrl(avatar as string));
-    }
+    setUploadedImage(null);
+    setImageFile(null);
     if (data?.marriage_anniversary) {
       setSelectAnniversaryDate(new Date(data.marriage_anniversary));
     }
@@ -191,6 +189,7 @@ const UpdateEmployeeProfileModal = ({
 
       if (response) {
         toast.success("Profile updated successfully!");
+        await refreshUserInfo();
         if (refetch) refetch();
         setOpen(false);
       }
@@ -242,12 +241,15 @@ const UpdateEmployeeProfileModal = ({
                   <div
                     className="employee__profile-preview-box w-32 h-32 rounded-full border-4 border-white shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden shrink-0 transition-transform group-hover:scale-[1.02]"
                     id="imagePreview"
-                    style={{
-                      backgroundImage: `url(${uploadedImage || "/assets/images/avatar/avatar.png"})`,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center'
-                    }}
-                  ></div>
+                  >
+                    <StorageImage
+                      src={uploadedImage ?? data?.avatar_url ?? data?.image ?? data?.avatar}
+                      alt="Profile preview"
+                      width={128}
+                      height={128}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                   <div className="employee__profile-edit absolute bottom-1 right-1 bg-primary text-white w-9 h-9 rounded-full flex items-center justify-center shadow-lg border-2 border-white group-hover:bg-primary-dark transition-all">
                     <input
                       type="file"

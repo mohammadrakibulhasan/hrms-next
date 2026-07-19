@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import Pagination from "@mui/material/Pagination";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import { pendingLeavesInRange, leaveStartYmdDhaka } from "@/lib/teamLeavesDashboard";
 import { APP_TIMEZONE, parseBackendDate } from "@/lib/utils/calendarDate";
 import { usePermission } from "@/hooks/usePermission";
@@ -236,8 +235,8 @@ const TeamLeavePendingPanel: React.FC<TeamLeavePendingPanelProps> = ({
                       {!self && (
                         <td className="py-2.5 pr-3 align-middle">
                           <div className="flex min-w-0 items-center gap-2">
-                            <Image
-                              src={getImageUrl(avatar) || "/assets/images/avatar/avatar.png"}
+                            <StorageImage
+                              src={avatar}
                               alt=""
                               width={32}
                               height={32}

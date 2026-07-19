@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import React, { useEffect, useRef } from 'react';
@@ -9,7 +8,7 @@ import UserIcon from '@/svg/header-svg/Profile/UserIcon';
 import AddAccountIcon from '@/svg/header-svg/Profile/AddAccountIcon';
 import LogOut from '@/svg/header-svg/Profile/LogOut';
 import { useAuth } from '@/contexts/AuthContext';
-import { getImageUrl } from '@/lib/utils/imageUrl';
+import StorageImage from '@/components/common/StorageImage';
 //types
 type TUserProps = {
   handleShowUserDrowdown: () => void;
@@ -65,16 +64,13 @@ const HeaderUserProfile = ({
         >
           <div className="user__portfolio">
             <div className="user__portfolio-thumb w-10 h-10 shrink-0 overflow-hidden rounded-full border-2 border-white/20 shadow-sm ring-2 ring-transparent transition-[box-shadow] group-hover:ring-primary/35">
-              <Image
-                src={getImageUrl(user?.avatar_url) || "/assets/images/avatar/avatar.png"}
+              <StorageImage
+                src={user?.avatar_url}
                 alt=""
                 width={40}
                 height={40}
                 priority
                 className="h-full w-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                }}
               />
             </div>
             <div className="user__content">

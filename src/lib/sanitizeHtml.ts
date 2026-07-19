@@ -1,6 +1,6 @@
-import DOMPurify from "dompurify";
+import DOMPurify, { type Config } from "dompurify";
 
-const ANNOUNCEMENT_CONFIG: DOMPurify.Config = {
+const ANNOUNCEMENT_CONFIG: Config = {
   ALLOWED_TAGS: [
     "p",
     "br",

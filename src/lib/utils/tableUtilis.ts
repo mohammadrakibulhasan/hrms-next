@@ -1,5 +1,6 @@
+import type { RefObject } from "react";
 
-export const exportToExcel = (tableRef: React.RefObject<HTMLTableElement>) => {
+export const exportToExcel = (tableRef: RefObject<HTMLTableElement | null>) => {
     const table = tableRef.current;
     if (!table) {
       console.error("Table reference is not available.");
@@ -24,7 +25,7 @@ export const exportToExcel = (tableRef: React.RefObject<HTMLTableElement>) => {
     document.body.removeChild(link);
   };
   
-  export const exportToPDF = (tableRef: React.RefObject<HTMLTableElement>) => {
+  export const exportToPDF = (tableRef: RefObject<HTMLTableElement | null>) => {
     const table = tableRef.current;
     if (!table) {
       console.error("Table reference is not available.");
@@ -45,7 +46,7 @@ export const exportToExcel = (tableRef: React.RefObject<HTMLTableElement>) => {
     link.click();
   };
   
-  export const printTable = (tableRef: React.RefObject<HTMLTableElement>) => {
+  export const printTable = (tableRef: RefObject<HTMLTableElement | null>) => {
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
       console.error("Unable to open print window.");

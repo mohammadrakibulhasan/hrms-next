@@ -19,7 +19,6 @@ import { visuallyHidden } from "@mui/utils";
 import useGlobalContext from "@/hooks/use-context";
 import useMaterialTableHook from "@/hooks/useMaterialTableHook";
 import { attendanceLabelToBadge } from "@/lib/attendanceBadge";
-import Image from "next/image";
 import Link from "next/link";
 import { IAdminAttendance, IHeadCell } from "@/interface/table.interface";
 import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
@@ -28,7 +27,7 @@ import {
   isWeekendDay,
   weekdayShortForDay,
 } from "@/lib/attendanceMonthUtils";
-import { getImageUrl } from "@/lib/utils/imageUrl";
+import StorageImage from "@/components/common/StorageImage";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
 import "jspdf-autotable";
@@ -403,17 +402,14 @@ const AdminAttendanceTable = ({
                                     : "1px solid rgba(0,0,0,0.08)",
                                 }}
                               >
-                                <Image
+                                <StorageImage
                                   className="object-cover object-center"
-                                  src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                                  src={row?.avatar_url}
                                   alt=""
                                   width={44}
                                   height={44}
                                   sizes="44px"
                                   style={{ width: "100%", height: "100%" }}
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                                  }}
                                 />
                               </Box>
                             </Link>
@@ -754,16 +750,13 @@ const AdminAttendanceTable = ({
                                     className="avatar-img shrink-0"
                                     href={`/employee-profile/${row?.id || index + 1}`}
                                   >
-                                    <Image
+                                    <StorageImage
                                       className="!h-full !w-full object-cover object-center"
-                                      src={getImageUrl(row?.avatar_url) || "/assets/images/avatar/avatar.png"}
+                                      src={row?.avatar_url}
                                       alt=""
                                       width={40}
                                       height={40}
                                       sizes="40px"
-                                      onError={(e) => {
-                                        (e.target as HTMLImageElement).src = "/assets/images/avatar/avatar.png";
-                                      }}
                                     />
                                   </Link>
                                   <Link
