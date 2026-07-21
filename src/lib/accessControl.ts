@@ -189,6 +189,10 @@ const routeRules: RouteRule[] = [
     pattern: /^\/administration\/roles-permissions$/,
     requirement: { anyPermissions: [PERMISSIONS.VIEW_ROLES, PERMISSIONS.VIEW_PERMISSIONS, PERMISSIONS.MANAGE_PERMISSIONS] },
   },
+  {
+    pattern: /^\/administration\/roles-permissions\/[^/]+\/users$/,
+    requirement: { anyPermissions: [PERMISSIONS.VIEW_ROLES] },
+  },
 ];
 
 export function getRequirementForPath(pathname: string): Requirement | undefined {

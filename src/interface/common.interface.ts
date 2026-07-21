@@ -107,6 +107,8 @@ export interface statePropsType {
   refetch?: () => void;
   editId?: number | null;
   onEventCreated?: () => void;
+  /** When false, role field is read-only and not submitted. Default true. */
+  roleEditable?: boolean;
 }
 // Define an interface for the announcement
 export interface announcementStatePropsType {

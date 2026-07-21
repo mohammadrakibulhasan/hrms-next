@@ -485,6 +485,7 @@ export interface IRole {
   name: string;
   guard_name: string;
   is_protected: boolean;
+  users_count?: number;
   permissions: IPermission[];
   created_at: string;
   updated_at: string;

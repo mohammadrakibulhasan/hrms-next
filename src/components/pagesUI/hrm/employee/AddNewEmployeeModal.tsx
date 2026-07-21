@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { apiService } from "@/services/apiService";
 import InputField from "@/components/elements/SharedInputs/InputField";
 import SelectBox from "@/components/elements/SharedInputs/SelectBox";
+import SearchableSelectBox from "@/components/elements/SharedInputs/SearchableSelectBox";
 import DatePicker from "react-datepicker";
 import ErrorMessage from "@/components/error-message/ErrorMessage";
 import { employeeDesignationData } from "@/data/dropdown-data"; // We might need dynamic designation data later
@@ -30,6 +31,41 @@ import {
   normalizeWeeklyScheduleFromApi,
   toTimeInputValue,
 } from "@/lib/utils/weeklySchedule";
+
+const toManagerOption = (user: {
+  id: number | string;
+  first_name?: string;
+  last_name?: string;
+  name?: string;
+  email?: string;
+  employee_id?: string;
+}) => {
+  const displayName =
+    `${user.first_name || ""} ${user.last_name || ""}`.trim() || user.name || "";
+  const labelParts = [displayName, user.email, user.employee_id].filter(Boolean);
+  return {
+    value: user.id,
+    label: labelParts.join(" — "),
+  };
+};
+
+const appendManagerIfMissing = (
+  options: Array<{ value: string | number; label: string | number }>,
+  user?: {
+    id?: number | string;
+    first_name?: string;
+    last_name?: string;
+    name?: string;
+    email?: string;
+    employee_id?: string;
+  } | null,
+) => {
+  if (!user?.id) return options;
+  if (options.some((option) => String(option.value) === String(user.id))) {
+    return options;
+  }
+  return [...options, toManagerOption(user as { id: number | string; first_name?: string; last_name?: string; name?: string; email?: string; employee_id?: string })];
+};
 
 // Tab Panel Component
 interface TabPanelProps {
@@ -56,7 +92,7 @@ function CustomTabPanel(props: TabPanelProps) {
   );
 }
 
-const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType) => {
+const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = true }: statePropsType) => {
   const { user: authUser } = useAuth();
   const hrOnlyAssigner = isHrOnlyRoleAssigner(authUser);
   const [tabValue, setTabValue] = useState(0);
@@ -131,6 +167,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
   const date_of_join = watch("date_of_join");
   const birthday = watch("birthday");
   const marriage_anniversary = watch("marriage_anniversary");
+  const selectedRole = watch("role");
+  const showRoleReadOnly = Boolean(readOnlyProtectedRole) || !roleEditable;
+  const readOnlyRoleLabel = readOnlyProtectedRole || selectedRole || ROLE_NAMES.EMPLOYEE;
 
   // Consolidated Data Fetching
   React.useEffect(() => {
@@ -157,10 +196,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
         }
         if (userRes) {
           const data = Array.isArray(userRes) ? userRes : (userRes.data || []);
-          setManagers(data.map((u: any) => ({
-            value: u.id,
-            label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name
-          })));
+          setManagers(
+            data.map((u: any) => toManagerOption(u)),
+          );
         }
         if (roleRes) {
           const data = Array.isArray(roleRes) ? roleRes : (roleRes.data || []);
@@ -215,8 +253,16 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
             birthday: userData.birthday || userData.dob || "",
             designation_id: userData.designation_id || "",
             department_id: userData.department_id || "",
-            line_manager_id: userData.line_manager_id || userData.manager_id || "",
-            lead_id: userData.lead_id || userData.team_lead_id || "",
+            line_manager_id:
+              userData.line_manager_id ||
+              userData.manager_id ||
+              userData.line_manager?.id ||
+              "",
+            lead_id:
+              userData.lead_id ||
+              userData.team_lead_id ||
+              userData.team_lead?.id ||
+              "",
             status: userData.status || "active",
             emergency_contacts: eContacts,
             educations: userData.educations ? userData.educations.map((edu: any) => ({
@@ -241,6 +287,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
           setReadOnlyProtectedRole(
             hrOnlyAssigner && isProtectedEmployeeRole(loadedRole) ? loadedRole : null,
           );
+
+          setManagers((prev) => {
+            let next = [...prev];
+            next = appendManagerIfMissing(next, userData.line_manager);
+            next = appendManagerIfMissing(next, userData.team_lead);
+            return next;
+          });
         } else {
           setReadOnlyProtectedRole(null);
           // Reset for "Add" mode
@@ -374,7 +427,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       formData.append('department_id', String(data.department_id || ""));
       if (!editId) {
         formData.append('role', data.role || ROLE_NAMES.EMPLOYEE);
-      } else if (!readOnlyProtectedRole && data.role) {
+      } else if (!readOnlyProtectedRole && roleEditable && data.role) {
         formData.append('role', data.role);
       }
       if (editId) {
@@ -387,7 +440,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
       appendWeeklyScheduleToFormData(formData, data.weekly_schedule);
       appendDateOverridesToFormData(formData, data.schedule_date_overrides);
       if (data.status) formData.append('status', data.status);
-      if (data.line_manager_id) formData.append('line_manager_id', String(data.line_manager_id));
+      formData.append('line_manager_id', String(data.line_manager_id || ""));
       if (data.lead_id) formData.append('lead_id', String(data.lead_id));
       if (data.gender) formData.append('gender', data.gender || "");
       if (data.birthday) formData.append('birthday', data.birthday || "");
@@ -654,13 +707,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                   <SelectBox id="department_id" label="Department" options={departments} control={control} error={errors.department_id} isRequired={true} rules={{ required: "Department is required" }} />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  {readOnlyProtectedRole ? (
+                  {showRoleReadOnly ? (
                     <div className="form__input-box w-full">
                       <div className="form__input-title">
                         <label htmlFor="role-readonly">Role</label>
                       </div>
                       <p id="role-readonly" className="text-body py-2">
-                        {readOnlyProtectedRole} (cannot change)
+                        {readOnlyRoleLabel}{readOnlyProtectedRole ? " (cannot change)" : ""}
                       </p>
                     </div>
                   ) : (
@@ -695,10 +748,26 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId }: statePropsType)
                 <WeeklyScheduleTimeFields />
                 <DateScheduleOverrideFields />
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="line_manager_id" label="Line Manager" options={managers} control={control} error={errors.line_manager_id} isRequired={false} />
+                  <SearchableSelectBox
+                    id="line_manager_id"
+                    label="Line Manager"
+                    options={managers}
+                    control={control}
+                    error={errors.line_manager_id}
+                    isRequired={true}
+                    rules={{ required: "Line Manager is required" }}
+                  />
                 </div>
                 <div className="col-span-12 md:col-span-6">
-                  <SelectBox id="lead_id" label="Team Lead" options={managers} control={control} error={errors.lead_id} isRequired={false} />
+                  <SearchableSelectBox
+                    id="lead_id"
+                    label="Team Lead"
+                    options={managers}
+                    control={control}
+                    error={errors.lead_id}
+                    isRequired={false}
+                    isClearable
+                  />
                 </div>
                 <div className="col-span-12 md:col-span-6">
                   <div className="form__input-box w-full">

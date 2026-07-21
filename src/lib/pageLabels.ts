@@ -46,6 +46,7 @@ export function getPageLabel(pathname: string | null, options?: PageLabelOptions
   if (p === "/company/policies") return "Policies";
   if (p === "/company/privacy-and-policy") return "Privacy and Policy";
 
+  if (p.startsWith("/administration/roles-permissions/") && p.endsWith("/users")) return "Role users";
   if (p.startsWith("/administration/roles-permissions")) return "Roles & permissions";
 
   if (p === "/assets") return "Assets";

@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import Box from "@mui/material/Box";
 import Table from "@mui/material/Table";
 import TableBody from "@mui/material/TableBody";
@@ -24,6 +25,7 @@ const headCells = [
     { id: "id", numeric: false, disablePadding: false, label: "ID" },
     { id: "name", numeric: false, disablePadding: false, label: "Role Name" },
     { id: "guard_name", numeric: false, disablePadding: false, label: "Guard Name" },
+    { id: "users_count", numeric: true, disablePadding: false, label: "Users" },
     { id: "action", numeric: false, disablePadding: false, label: "Action" },
 ];
 
@@ -157,6 +159,15 @@ const RolesTable = () => {
                                                         <TableCell className="table__loan-id">{row.id}</TableCell>
                                                         <TableCell className="table__loan-amount">{row.name}</TableCell>
                                                         <TableCell className="table__loan-amount">{row.guard_name}</TableCell>
+                                                        <TableCell className="table__loan-amount">
+                                                            <Link
+                                                                href={`/administration/roles-permissions/${row.id}/users`}
+                                                                className="text-primary font-medium hover:underline"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                            >
+                                                                {row.users_count ?? 0}
+                                                            </Link>
+                                                        </TableCell>
                                                         <TableCell className="table__icon-box">
                                                             <div className="flex items-center justify-start gap-[10px]">
                                                                 <button
@@ -188,7 +199,7 @@ const RolesTable = () => {
                                                 ))
                                             ) : (
                                                 <TableRow>
-                                                    <TableCell colSpan={4} className="text-center">No roles found</TableCell>
+                                                    <TableCell colSpan={5} className="text-center">No roles found</TableCell>
                                                 </TableRow>
                                             )}
                                         </TableBody>
