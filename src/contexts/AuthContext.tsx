@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, ReactNode } from 'react';
 import { authService, LoginResponse, UserInfo } from '@/services/authService';
 import { toast } from 'sonner';
 import { hasPermission, hasRole } from '@/lib/accessControl';
@@ -70,8 +70,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       if (storedUser && storedToken) {
         try {
           const userData = JSON.parse(storedUser) as User;
+          // Render immediately with cached user; revalidate in background.
           setUser(userData);
-          await fetchUserInfo();
+          setIsLoading(false);
+          void fetchUserInfo();
         } catch {
           clearAuthSession();
           setIsLoading(false);
@@ -119,25 +121,32 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await fetchUserInfo();
   };
 
-  const checkPermission = (permissionName: string): boolean => {
-    return hasPermission(user, permissionName);
-  };
+  const checkPermission = useCallback(
+    (permissionName: string): boolean => hasPermission(user, permissionName),
+    [user]
+  );
 
-  const checkRole = (roleName: string): boolean => {
-    return hasRole(user, roleName);
-  };
+  const checkRole = useCallback(
+    (roleName: string): boolean => hasRole(user, roleName),
+    [user]
+  );
 
-  const value: AuthContextType = {
-    user,
-    login,
-    logout,
-    isLoading,
-    isAuthActionPending,
-    isLoggingOut,
-    refreshUserInfo,
-    checkPermission,
-    checkRole,
-  };
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      login,
+      logout,
+      isLoading,
+      isAuthActionPending,
+      isLoggingOut,
+      refreshUserInfo,
+      checkPermission,
+      checkRole,
+    }),
+    // login/logout/refreshUserInfo only use setters and stable services
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, isLoading, isAuthActionPending, isLoggingOut, checkPermission, checkRole]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

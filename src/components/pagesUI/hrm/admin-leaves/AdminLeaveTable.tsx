@@ -25,9 +25,6 @@ import { toast } from "sonner";
 import AdminLeaveEditModal from "./AdminLeaveEditModal";
 import TableControls from "@/components/elements/SharedInputs/TableControls";
 import { usePermission } from "@/hooks/usePermission";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
 import TableExportButtons from "@/components/common/TableExportButtons";
 import { formatLeaveDurationDhaka } from "@/lib/utils/calendarDate";
 
@@ -138,7 +135,9 @@ const AdminLeaveTable = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row) => ({
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
@@ -154,7 +153,9 @@ const AdminLeaveTable = ({
     XLSX.writeFile(workbook, `${exportFileBasename}.xlsx`);
   };
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row) => ({
       "Employee Name": row.employeeName,
       "Leave Type": row.leaveType,
@@ -173,7 +174,10 @@ const AdminLeaveTable = ({
     link.click();
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
+    // Loaded on demand: keeps jspdf + autotable out of the page bundle.
+    const { default: jsPDF } = await import("jspdf");
+    await import("jspdf-autotable");
     const doc = new jsPDF();
     const tableColumn = ["Employee Name", "Leave Type", "Leave Duration", "Reason", "Status"];
     const tableRows = filteredRows.map((row) => [

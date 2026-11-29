@@ -28,9 +28,6 @@ import {
   weekdayShortForDay,
 } from "@/lib/attendanceMonthUtils";
 import StorageImage from "@/components/common/StorageImage";
-import * as XLSX from "xlsx";
-import jsPDF from "jspdf";
-import "jspdf-autotable";
 import TableExportButtons from "@/components/common/TableExportButtons";
 
 interface AdminAttendanceTableProps {
@@ -163,7 +160,9 @@ const AdminAttendanceTable = ({
 
   const open = Boolean(anchorEl);
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row) => {
       const rowData: any = {
         Employee: row.name,
@@ -183,7 +182,9 @@ const AdminAttendanceTable = ({
     XLSX.writeFile(workbook, "attendance_data.xlsx");
   };
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row) => {
       const rowData: any = {
         Employee: row.name,
@@ -206,7 +207,10 @@ const AdminAttendanceTable = ({
     link.click();
   };
 
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
+    // Loaded on demand: keeps jspdf + autotable out of the page bundle.
+    const { default: jsPDF } = await import("jspdf");
+    await import("jspdf-autotable");
     const doc = new jsPDF("l", "mm", "a4"); // Landscape orientation for better fit
     const tableColumn = ["Employee", "Department", ...dateKeys.map((_, i) => `${i + 1}`)];
     const tableRows: any[] = [];

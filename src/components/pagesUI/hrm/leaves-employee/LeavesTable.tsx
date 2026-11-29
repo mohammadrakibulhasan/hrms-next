@@ -23,7 +23,6 @@ import { apiService } from "@/services/apiService";
 import { toast } from "sonner";
 import { formatLeaveDaysWithCasual } from "@/lib/leaveBalance";
 import { formatLeaveDurationDhaka } from "@/lib/utils/calendarDate";
-import * as XLSX from "xlsx";
 
 interface LeavesTableProps {
   data: IEmployeeLeave[];
@@ -57,7 +56,9 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
   const formatStatus = (s: string | undefined) =>
     s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : "-";
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row: IEmployeeLeave) => ({
       "Leave Type": row?.leave_category?.name || "N/A",
       "Duration": formatLeaveDurationDhaka(row.start_date, row.end_date),
@@ -71,7 +72,9 @@ const LeavesTable = ({ data, refetch }: LeavesTableProps) => {
     XLSX.writeFile(workbook, "my_leave_data.xlsx");
   };
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
+    // Loaded on demand: keeps ~400KB xlsx out of the page bundle.
+    const XLSX = await import("xlsx");
     const exportData = filteredRows.map((row: IEmployeeLeave) => ({
       "Leave Type": row?.leave_category?.name || "N/A",
       "Duration": formatLeaveDurationDhaka(row.start_date, row.end_date),

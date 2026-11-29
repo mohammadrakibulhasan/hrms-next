@@ -1,6 +1,21 @@
 import { getApiBaseUrl, requireApiBaseUrl } from "@/lib/apiConfig";
 import { clearAuthSession, getAuthToken } from "@/lib/authSession";
 
+/**
+ * Short-lived GET cache + in-flight dedup. Several dashboard widgets request
+ * the same endpoint on mount; this collapses them into one network call.
+ * Any mutating request (POST/PUT/DELETE) clears the cache so data never
+ * looks stale after a save.
+ */
+const GET_CACHE_TTL_MS = 5000;
+type CacheEntry = { promise: Promise<unknown>; expires: number };
+const getCache = new Map<string, CacheEntry>();
+
+const cloneData = <T>(data: T): T =>
+  typeof structuredClone === "function" && data !== null && typeof data === "object"
+    ? structuredClone(data)
+    : data;
+
 class ApiService {
   private baseURL: string;
 
@@ -24,7 +39,9 @@ class ApiService {
     };
 
     const isFormData = options.body instanceof FormData;
-    if (!isFormData) {
+    // Only send Content-Type when there is a JSON body (avoids needless
+    // CORS preflight triggers on simple GETs).
+    if (!isFormData && options.body !== undefined && options.body !== null) {
       defaultHeaders["Content-Type"] = "application/json";
     }
 
@@ -41,8 +58,10 @@ class ApiService {
       redirect: "follow",
     };
 
+    const isMutation = (options.method ?? "GET").toUpperCase() !== "GET";
     try {
       const response = await fetch(url, config);
+      if (isMutation) getCache.clear();
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -129,6 +148,7 @@ class ApiService {
 
   async post(endpoint: string, data: unknown, options: RequestInit = {}) {
     const isFormData = data instanceof FormData;
+    getCache.clear();
     return this.request(endpoint, {
       ...options,
       method: "POST",
@@ -137,14 +157,34 @@ class ApiService {
   }
 
   async get(endpoint: string, options: RequestInit = {}) {
-    return this.request(endpoint, {
-      ...options,
-      method: "GET",
+    // Requests with custom options (signal, headers...) bypass the cache.
+    if (Object.keys(options).length > 0) {
+      return this.request(endpoint, { ...options, method: "GET" });
+    }
+
+    const key = `${getAuthToken() ?? ""}|${endpoint}`;
+    const now = Date.now();
+    const hit = getCache.get(key);
+    if (hit && hit.expires > now) {
+      return hit.promise.then(cloneData);
+    }
+
+    const promise = this.request(endpoint, { method: "GET" });
+    getCache.set(key, { promise, expires: now + GET_CACHE_TTL_MS });
+    promise.catch(() => {
+      if (getCache.get(key)?.promise === promise) getCache.delete(key);
     });
+    return promise.then(cloneData);
+  }
+
+  /** Drop all cached GET responses. */
+  clearCache() {
+    getCache.clear();
   }
 
   async put(endpoint: string, data: unknown, options: RequestInit = {}) {
     const isFormData = data instanceof FormData;
+    getCache.clear();
     return this.request(endpoint, {
       ...options,
       method: "PUT",
@@ -153,6 +193,7 @@ class ApiService {
   }
 
   async delete(endpoint: string) {
+    getCache.clear();
     return this.request(endpoint, {
       method: "DELETE",
     });

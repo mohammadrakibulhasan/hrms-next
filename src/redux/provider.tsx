@@ -10,7 +10,8 @@ const ReduxProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   return (
     <Provider store={store}>
-      <PersistGate persistor={persistor}>
+      {/* loading={children}: don't block SSR/first paint on localStorage rehydration */}
+      <PersistGate persistor={persistor} loading={children}>
         <>{children}</>
       </PersistGate>
     </Provider>

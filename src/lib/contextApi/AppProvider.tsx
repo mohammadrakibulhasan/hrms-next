@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useMemo, useState, useEffect } from 'react';
 import { AppContextType } from '@/interface/common.interface';
 
 export const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -34,16 +34,16 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [theme, mounted]);
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     const root = document.documentElement;
     root.classList.remove('dark');
     root.classList.add('light');
     localStorage.setItem('theme', 'light');
-  };
+  }, []);
 
-  const sidebarHandle = () => {
-    setIsCollapse(!isCollapse);
-  };
+  const sidebarHandle = useCallback(() => {
+    setIsCollapse((prev) => !prev);
+  }, []);
 
   const closeMobileSidebar = useCallback(() => {
     if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1199px)').matches) {
@@ -51,7 +51,7 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
-  const contextValue: AppContextType = {
+  const contextValue = useMemo<AppContextType>(() => ({
     scrollDirection,
     setScrollDirection,
     sideMenuOpen,
@@ -63,7 +63,7 @@ const AppProvider = ({ children }: { children: React.ReactNode }) => {
     theme,
     setTheme,
     toggleTheme,
-  };
+  }), [scrollDirection, sideMenuOpen, sidebarHandle, closeMobileSidebar, isCollapse, theme, toggleTheme]);
 
   return (
     <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>
