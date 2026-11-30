@@ -1,7 +1,7 @@
 import ResetPasswordCoverForm from '@/form/auth/reset-password-basic/cover-form';
 import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
+import React, { Suspense } from 'react';
 // import logoSvg from '../../../../../public/assets/images/logo/logo.svg';
 // import logoWhite from '../../../../../public/assets/images/logo/logo-white.svg';
 
@@ -50,7 +50,10 @@ const ResetPasswordCoverPage = () => {
                 {/* <p className="mb-[15px]">for nairamuskan@manez.com</p> */}
               </div>
               {/* reset form */}
-              <ResetPasswordCoverForm />
+              {/* useSearchParams() in the form needs a Suspense boundary for static prerender */}
+              <Suspense fallback={null}>
+                <ResetPasswordCoverForm />
+              </Suspense>
               {/* reset form */}
             </div>
           </div>
