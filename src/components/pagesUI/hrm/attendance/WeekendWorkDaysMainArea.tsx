@@ -20,7 +20,6 @@ import { clearWeekendWorkDaysCache } from "@/hooks/useNonWorkingDay";
 import {
   datePickerDateFromBackend,
   formatWeekdayDateInDhaka,
-  isCompanyWeekendYmdDhaka,
   ymdInDhaka,
 } from "@/lib/utils/calendarDate";
 import type { IDepartment } from "@/interface/common.interface";
@@ -282,10 +281,6 @@ const WeekendWorkDaysMainArea = () => {
       return;
     }
     const ymd = ymdInDhaka(workDate);
-    if (!isCompanyWeekendYmdDhaka(ymd)) {
-      toast.error("Only Friday or Saturday dates can be added.");
-      return;
-    }
     if (deptScope === "selected" && selectedDeptIds.length === 0) {
       toast.error("Select at least one department, or choose All departments.");
       return;
@@ -332,10 +327,8 @@ const WeekendWorkDaysMainArea = () => {
     }
   };
 
-  const isSelectableWeekend = useCallback(
-    (date: Date) => isCompanyWeekendYmdDhaka(ymdInDhaka(date)),
-    [],
-  );
+  // Weekend days are assigned per team / employee, so any date can be a weekend work day.
+  const isSelectableWeekend = useCallback((_date: Date) => true, []);
 
   return (
     <div className="app__slide-wrapper min-w-0">
@@ -359,8 +352,9 @@ const WeekendWorkDaysMainArea = () => {
 
       <div className="card__wrapper mb-4 p-4 sm:p-5">
         <p className="text-sm leading-relaxed text-body">
-          By default, check-in and check-out are disabled on <strong>Friday</strong> and{" "}
-          <strong>Saturday</strong>. Add dates here when staff must attend (late rules and emails apply).
+          Check-in and check-out are disabled on each employee&apos;s <strong>weekend days</strong> (set per
+          employee, per department/team, or the company default <strong>Friday &amp; Saturday</strong>). Add
+          dates here when staff must attend on their weekend (late rules and emails apply).
           Assign to <strong>all departments</strong> or <strong>selected departments</strong> only.
           Employees on an <strong>approved meeting</strong> that day will not receive late-attendance emails.
         </p>
@@ -550,7 +544,7 @@ const WeekendWorkDaysMainArea = () => {
           </DialogTitle>
           <DialogContent>
             <p className="mb-4 text-sm text-body">
-              Select a Friday or Saturday when check-in is required.
+              Select a weekend date when check-in is required for the chosen departments.
             </p>
             <div className="input__group mb-4">
               <label className="mb-1 block text-sm font-medium">Date</label>

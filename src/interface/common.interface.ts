@@ -90,6 +90,9 @@ export interface IDepartment {
   out_time?: string;
   weekly_schedule?: import("@/lib/utils/weeklySchedule").WeeklySchedule;
   schedule_date_overrides?: import("@/lib/utils/weeklySchedule").ScheduleDateOverride[];
+  /** null = inherit (employee -> department -> company default) */
+  weekend_days?: import("@/lib/utils/weeklySchedule").WeekendDays;
+  effective_weekend_days?: import("@/lib/utils/weeklySchedule").WeekdayKey[];
   line_manager_ids?: number[];
   line_managers?: { id: number; name: string; email?: string }[];
 }

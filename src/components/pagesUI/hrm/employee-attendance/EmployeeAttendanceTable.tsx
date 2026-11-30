@@ -19,7 +19,7 @@ import {
   attendanceDayColumnBackground,
   dateKeysForMonth,
   getDaysInMonth,
-  isWeekendDay,
+  isWeekendForAllRows,
   weekdayShortForDay,
 } from "@/lib/attendanceMonthUtils";
 import useGlobalContext from "@/hooks/use-context";
@@ -127,7 +127,12 @@ const EmployeeAttendanceTable = ({
                           const inRange =
                             !Number.isNaN(dayNum) && dayNum >= highlightLo && dayNum <= highlightHi;
                           const isWeekendCol =
-                            !Number.isNaN(dayNum) && isWeekendDay(y, m, dayNum);
+                            !Number.isNaN(dayNum) && isWeekendForAllRows(
+                              filteredRows as unknown as ReadonlyArray<Record<string, unknown>>,
+                              y,
+                              m,
+                              dayNum,
+                            );
                           return (
                             <TableCell
                               className="table__title table_head_custom text-center"

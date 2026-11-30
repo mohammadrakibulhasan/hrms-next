@@ -26,15 +26,21 @@ import {
 } from "@/lib/calendarHolidaysFetch";
 import { buildMyAttendanceFullCalendarEvents } from "@/lib/calendarAttendanceEvents";
 import AttendanceStatusLegend from "@/components/pagesUI/hrm/attendance/AttendanceStatusLegend";
+import { useMyWeekendDays } from "@/hooks/useMyWeekendDays";
+import { weekendDaysToDowSet } from "@/lib/utils/weeklySchedule";
 
-const weekendBackgroundEvents = [
-  {
-    daysOfWeek: [5, 6],
-    display: "background" as const,
-    color: "#dc3545",
-    allDay: true,
-  },
-];
+/** Background shading for the logged-in employee's weekend days (employee -> team -> company). */
+const buildWeekendBackgroundEvents = (weekendDowList: number[]) =>
+  weekendDowList.length === 0
+    ? []
+    : [
+        {
+          daysOfWeek: weekendDowList,
+          display: "background" as const,
+          color: "#dc3545",
+          allDay: true,
+        },
+      ];
 
 type DayStatusDisplay = {
   label: string;
@@ -97,6 +103,9 @@ function buildDayStatusMap(
 const CalendarMainArea = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"), { noSsr: true });
+  const { weekendDays } = useMyWeekendDays();
+  const weekendDows = useMemo(() => weekendDaysToDowSet(weekendDays), [weekendDays]);
+  const weekendDowList = useMemo(() => Array.from(weekendDows).sort((a, b) => a - b), [weekendDows]);
   const calendarRef = useRef<ComponentRef<typeof FullCalendar>>(null);
   const { hasAnyRole } = usePermission();
   const [viewModalOpen, setViewModalOpen] = useState(false);
@@ -202,8 +211,8 @@ const CalendarMainArea = () => {
       },
     }));
 
-    return [...weekendBackgroundEvents, ...consolidated];
-  }, [dayStatusByDate, isMobile]);
+    return [...buildWeekendBackgroundEvents(weekendDowList), ...consolidated];
+  }, [dayStatusByDate, isMobile, weekendDowList]);
 
   useEffect(() => {
     const api = calendarRef.current?.getApi();
@@ -310,9 +319,9 @@ const CalendarMainArea = () => {
     (arg: { date: Date }) => {
       if (!isMobile) return [];
       const dow = arg.date.getDay();
-      return dow === 5 || dow === 6 ? ["fc-mobile-weekend-header"] : [];
+      return weekendDows.has(dow) ? ["fc-mobile-weekend-header"] : [];
     },
-    [isMobile],
+    [isMobile, weekendDows],
   );
   const handleDateCellClick = (date: Date) => {
     setSelectedDate(date);
@@ -327,7 +336,7 @@ const CalendarMainArea = () => {
   const handleDayCellContent = (dayCellContent: any) => {
     const { date, dayNumberText, isToday, isOther } = dayCellContent;
     const dateKey = formatDateKey(date);
-    const isWeekend = date.getDay() === 5 || date.getDay() === 6;
+    const isWeekend = weekendDows.has(date.getDay());
     const isSelected = mobileSelectedDate === dateKey;
     const dayStatus = dayStatusByDate.get(dateKey);
 
@@ -639,7 +648,7 @@ const CalendarMainArea = () => {
                     isMobile
                       ? false
                       : {
-                          daysOfWeek: [0, 1, 2, 3, 4],
+                          daysOfWeek: [0, 1, 2, 3, 4, 5, 6].filter((d) => !weekendDows.has(d)),
                         }
                   }
                   displayEventTime={!isMobile}

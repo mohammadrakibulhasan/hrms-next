@@ -12,6 +12,8 @@ import {
   dedupeHolidaysById,
   holidaysFromByYearResponse,
 } from "@/lib/calendarHolidaysFetch";
+import { loadMyWeekendDays } from "@/hooks/useMyWeekendDays";
+import { weekendDaysToDowSet } from "@/lib/utils/weeklySchedule";
 
 const CalanderSection = () => {
   const [events, setEvents] = useState<any[]>([]);
@@ -20,6 +22,9 @@ const CalanderSection = () => {
 
   useEffect(() => {
     const fetchHolidays = async () => {
+      // Employee -> team -> company weekend days
+      const { weekendDays } = await loadMyWeekendDays();
+      const weekendDowList = Array.from(weekendDaysToDowSet(weekendDays)).sort((a, b) => a - b);
       try {
         const y = new Date().getFullYear();
         const [resA, resB] = await Promise.all([
@@ -54,10 +59,10 @@ const CalanderSection = () => {
           ];
         });
 
-        // Add Friday and Saturday as weekend (background color)
-        const weekendEvents = [
+        // Employee's weekend days (background color)
+        const weekendEvents = weekendDowList.length === 0 ? [] : [
           {
-            daysOfWeek: [5, 6], // Friday, Saturday
+            daysOfWeek: weekendDowList,
             display: "background",
             color: "#dc3545", // Light red background for weekends
             allDay: true
@@ -68,8 +73,8 @@ const CalanderSection = () => {
       } catch (error) {
         console.error("Failed to fetch holidays for calendar:", error);
         // Even on error, show weekends
-        setEvents([{
-          daysOfWeek: [5, 6],
+        setEvents(weekendDowList.length === 0 ? [] : [{
+          daysOfWeek: weekendDowList,
           display: "background",
           color: "#dc3545",
           allDay: true

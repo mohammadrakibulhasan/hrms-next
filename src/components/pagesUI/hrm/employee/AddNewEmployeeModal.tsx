@@ -23,11 +23,14 @@ import {
 } from "@/lib/accessControl";
 import WeeklyScheduleTimeFields from "@/components/elements/SharedInputs/WeeklyScheduleTimeFields";
 import DateScheduleOverrideFields from "@/components/elements/SharedInputs/DateScheduleOverrideFields";
+import WeekendDaysField from "@/components/elements/SharedInputs/WeekendDaysField";
 import {
   appendDateOverridesToFormData,
+  appendWeekendDaysToFormData,
   appendWeeklyScheduleToFormData,
   createEmptyWeeklySchedule,
   normalizeDateOverridesFromApi,
+  normalizeWeekendDaysFromApi,
   normalizeWeeklyScheduleFromApi,
   toTimeInputValue,
 } from "@/lib/utils/weeklySchedule";
@@ -126,6 +129,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
       out_time: "",
       weekly_schedule: createEmptyWeeklySchedule(),
       schedule_date_overrides: [],
+      weekend_days: null,
       status: "active",
       line_manager_id: "",
       lead_id: "",
@@ -168,6 +172,9 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
   const birthday = watch("birthday");
   const marriage_anniversary = watch("marriage_anniversary");
   const selectedRole = watch("role");
+  const selectedDepartmentId = watch("department_id");
+  const selectedDepartmentWeekend =
+    departments.find((d: any) => String(d.value) === String(selectedDepartmentId))?.weekend_days ?? null;
   const showRoleReadOnly = Boolean(readOnlyProtectedRole) || !roleEditable;
   const readOnlyRoleLabel = readOnlyProtectedRole || selectedRole || ROLE_NAMES.EMPLOYEE;
 
@@ -192,7 +199,13 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
         }
         if (depRes) {
           const data = Array.isArray(depRes) ? depRes : (depRes.data || []);
-          setDepartments(data.map((d: any) => ({ value: d.id, label: d.name })));
+          setDepartments(
+            data.map((d: any) => ({
+              value: d.id,
+              label: d.name,
+              weekend_days: normalizeWeekendDaysFromApi(d.effective_weekend_days),
+            })),
+          );
         }
         if (userRes) {
           const data = Array.isArray(userRes) ? userRes : (userRes.data || []);
@@ -280,6 +293,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
             out_time: toTimeInputValue(userData.out_time),
             weekly_schedule: normalizeWeeklyScheduleFromApi(userData.weekly_schedule),
             schedule_date_overrides: normalizeDateOverridesFromApi(userData.schedule_date_overrides),
+            weekend_days: normalizeWeekendDaysFromApi(userData.weekend_days),
           });
 
           const loadedRole =
@@ -316,6 +330,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
             out_time: "",
             weekly_schedule: createEmptyWeeklySchedule(),
             schedule_date_overrides: [],
+            weekend_days: null,
             status: "active",
             line_manager_id: "",
             lead_id: "",
@@ -439,6 +454,7 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
       }
       appendWeeklyScheduleToFormData(formData, data.weekly_schedule);
       appendDateOverridesToFormData(formData, data.schedule_date_overrides);
+      appendWeekendDaysToFormData(formData, data.weekend_days ?? null);
       if (data.status) formData.append('status', data.status);
       formData.append('line_manager_id', String(data.line_manager_id || ""));
       if (data.lead_id) formData.append('lead_id', String(data.lead_id));
@@ -745,6 +761,10 @@ const AddNewEmployeeModal = ({ open, setOpen, refetch, editId, roleEditable = tr
                   />
                   <p className="text-xs text-body mt-1">Fallback when weekly/day schedule is blank.</p>
                 </div>
+                <WeekendDaysField
+                  inheritLabel="Use department (team) weekend"
+                  inheritedDays={selectedDepartmentWeekend}
+                />
                 <WeeklyScheduleTimeFields />
                 <DateScheduleOverrideFields />
                 <div className="col-span-12 md:col-span-6">

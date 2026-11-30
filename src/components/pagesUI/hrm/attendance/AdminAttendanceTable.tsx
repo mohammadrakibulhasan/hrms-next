@@ -24,7 +24,7 @@ import { IAdminAttendance, IHeadCell } from "@/interface/table.interface";
 import TableControls from "@/components/elements/SharedInputs/TableControlsWithoutSearch";
 import {
   attendanceDayColumnBackground,
-  isWeekendDay,
+  isWeekendForAllRows,
   weekdayShortForDay,
 } from "@/lib/attendanceMonthUtils";
 import StorageImage from "@/components/common/StorageImage";
@@ -628,7 +628,12 @@ const AdminAttendanceTable = ({
                             const isWeekendCol =
                               dayNum != null &&
                               !Number.isNaN(dayNum) &&
-                              isWeekendDay(year, month, dayNum);
+                              isWeekendForAllRows(
+                                filteredRows as unknown as ReadonlyArray<Record<string, unknown>>,
+                                year,
+                                month,
+                                dayNum,
+                              );
                             return (
                               <TableCell
                                 className="table__title table_head_custom"

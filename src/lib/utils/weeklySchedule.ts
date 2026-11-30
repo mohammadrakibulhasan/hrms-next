@@ -110,3 +110,44 @@ export const appendDateOverridesToFormData = (
     formData.append(`schedule_date_overrides[${index}][out_time]`, row.out_time || "");
   });
 };
+
+/* ------------------------------------------------------------------ *
+ * Weekend days (employee -> department/team -> company default)
+ * null = inherit, [] = no weekend days
+ * ------------------------------------------------------------------ */
+
+export type WeekendDays = WeekdayKey[] | null;
+
+export const DEFAULT_COMPANY_WEEKEND_DAYS: WeekdayKey[] = ["friday", "saturday"];
+
+/** JS `Date#getDay()` index (Sunday = 0 ... Saturday = 6) for each weekday key. */
+export const WEEKDAY_TO_DOW: Record<WeekdayKey, number> = {
+  sunday: 0,
+  monday: 1,
+  tuesday: 2,
+  wednesday: 3,
+  thursday: 4,
+  friday: 5,
+  saturday: 6,
+};
+
+export const normalizeWeekendDaysFromApi = (value?: unknown): WeekendDays => {
+  if (value === null || value === undefined) return null;
+  if (!Array.isArray(value)) return null;
+  const lower = value.map((d) => String(d).toLowerCase());
+  return WEEKDAYS.filter((d) => lower.includes(d));
+};
+
+export const weekendDaysToDowSet = (days?: WeekendDays): Set<number> =>
+  new Set((days ?? DEFAULT_COMPANY_WEEKEND_DAYS).map((d) => WEEKDAY_TO_DOW[d]));
+
+export const formatWeekendDays = (days?: WeekendDays): string => {
+  if (!days || days.length === 0) return "none";
+  return days.map((d) => WEEKDAY_LABELS[d].slice(0, 3)).join(", ");
+};
+
+/** FormData: always send JSON so `null` (inherit) and `[]` (no weekend) survive multipart. */
+export const appendWeekendDaysToFormData = (formData: FormData, days?: WeekendDays): void => {
+  if (days === undefined) return;
+  formData.append("weekend_days", JSON.stringify(days));
+};

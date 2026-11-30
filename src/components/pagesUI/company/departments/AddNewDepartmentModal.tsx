@@ -10,6 +10,7 @@ import DepartmentLineManagersField from "./DepartmentLineManagersField";
 import WeeklyScheduleTimeFields from "@/components/elements/SharedInputs/WeeklyScheduleTimeFields";
 import DateScheduleOverrideFields from "@/components/elements/SharedInputs/DateScheduleOverrideFields";
 import { createEmptyWeeklySchedule } from "@/lib/utils/weeklySchedule";
+import WeekendDaysField from "@/components/elements/SharedInputs/WeekendDaysField";
 
 const AddNewDepartmentModal = ({ open, setOpen, refetch }: statePropsType) => {
     const methods = useForm<IDepartment>({
@@ -20,6 +21,7 @@ const AddNewDepartmentModal = ({ open, setOpen, refetch }: statePropsType) => {
             out_time: "",
             weekly_schedule: createEmptyWeeklySchedule(),
             schedule_date_overrides: [],
+            weekend_days: null,
         },
     });
     const { register, handleSubmit, formState: { errors }, reset } = methods;
@@ -114,6 +116,7 @@ const AddNewDepartmentModal = ({ open, setOpen, refetch }: statePropsType) => {
                                             required={false}
                                         />
                                     </div>
+                                    <WeekendDaysField inheritLabel="Use company default weekend" />
                                     <WeeklyScheduleTimeFields />
                                     <DateScheduleOverrideFields />
                                 </div>

@@ -1,3 +1,4 @@
+import { isWeekendDow } from "@/lib/utils/calendarDate";
 /** Days in month (1–12). */
 export function getDaysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
@@ -15,13 +16,42 @@ export function weekdayShortForDay(year: number, month: number, day: number): st
 }
 
 /**
- * Friday & Saturday in local calendar (typical weekend for BD tenants).
- * `Date#getDay()`: 0 Sun … 5 Fri, 6 Sat.
+ * Weekend column check in the local calendar.
+ * Uses the logged-in employee's weekend days (employee -> team -> company; Fri/Sat until loaded)
+ * unless an explicit `weekendDows` set is passed. `Date#getDay()`: 0 Sun … 5 Fri, 6 Sat.
  */
-export function isWeekendDay(year: number, month: number, day: number): boolean {
+export function isWeekendDay(
+  year: number,
+  month: number,
+  day: number,
+  weekendDows?: Set<number>,
+): boolean {
   const d = new Date(year, month - 1, day);
-  const dow = d.getDay();
-  return dow === 5 || dow === 6;
+  return isWeekendDow(d.getDay(), weekendDows);
+}
+
+/** Status string of a team-attendance row cell for `dayNum` (keys `date<N>` or `<N>`). */
+function rowDayStatus(row: Record<string, unknown> | null | undefined, dayNum: number): string {
+  if (!row) return "";
+  const cell = (row[`date${dayNum}`] ?? row[String(dayNum)]) as unknown;
+  const status =
+    typeof cell === "object" && cell !== null ? (cell as { status?: unknown }).status : cell;
+  return String(status ?? "").toLowerCase();
+}
+
+/**
+ * Team report header tint: weekends differ per employee/team, so a day column is
+ * tinted only when it is a weekend for every listed employee (server status).
+ * Falls back to the logged-in employee's weekend when there are no rows.
+ */
+export function isWeekendForAllRows(
+  rows: ReadonlyArray<Record<string, unknown>> | null | undefined,
+  year: number,
+  month: number,
+  dayNum: number,
+): boolean {
+  if (!rows || rows.length === 0) return isWeekendDay(year, month, dayNum);
+  return rows.every((row) => rowDayStatus(row, dayNum) === "weekend");
 }
 
 /** Background for team attendance day columns (weekend tint vs optional date-range highlight). */

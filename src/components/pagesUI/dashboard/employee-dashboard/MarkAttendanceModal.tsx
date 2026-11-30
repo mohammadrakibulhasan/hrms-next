@@ -224,7 +224,7 @@ const MarkAttendanceModal = ({ open, setOpen, refetch, todayRecord }: IMarkAtten
                                     <p className="text-xs leading-relaxed opacity-90">
                                         {publicHolidayTitle
                                             ? `${publicHolidayTitle}. Check-in is not available today.`
-                                            : "Check-in is not required on company weekends (Friday/Saturday)."}
+                                            : "Check-in is not required on your weekend days."}
                                     </p>
                                 </div>
                             )}

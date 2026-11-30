@@ -13,9 +13,11 @@ import DepartmentLineManagersField from "./DepartmentLineManagersField";
 import { extractApiItem } from "@/lib/apiResponse";
 import WeeklyScheduleTimeFields from "@/components/elements/SharedInputs/WeeklyScheduleTimeFields";
 import DateScheduleOverrideFields from "@/components/elements/SharedInputs/DateScheduleOverrideFields";
+import WeekendDaysField from "@/components/elements/SharedInputs/WeekendDaysField";
 import {
     createEmptyWeeklySchedule,
     normalizeDateOverridesFromApi,
+    normalizeWeekendDaysFromApi,
     normalizeWeeklyScheduleFromApi,
     toTimeInputValue,
 } from "@/lib/utils/weeklySchedule";
@@ -30,6 +32,7 @@ const DepartmentUpdateModal = ({
         defaultValues: {
             weekly_schedule: createEmptyWeeklySchedule(),
             schedule_date_overrides: [],
+            weekend_days: null,
         },
     });
     const {
@@ -54,6 +57,7 @@ const DepartmentUpdateModal = ({
             out_time: toTimeInputValue(editData.out_time),
             weekly_schedule: normalizeWeeklyScheduleFromApi(editData.weekly_schedule),
             schedule_date_overrides: normalizeDateOverridesFromApi(editData.schedule_date_overrides),
+            weekend_days: normalizeWeekendDaysFromApi(editData.weekend_days),
         });
 
         const applyManagers = (dept: IDepartment) => {
@@ -80,6 +84,7 @@ const DepartmentUpdateModal = ({
                         out_time: toTimeInputValue(dept.out_time),
                         weekly_schedule: normalizeWeeklyScheduleFromApi(dept.weekly_schedule),
                         schedule_date_overrides: normalizeDateOverridesFromApi(dept.schedule_date_overrides),
+                        weekend_days: normalizeWeekendDaysFromApi(dept.weekend_days),
                     });
                 }
             } catch {
@@ -187,6 +192,7 @@ const DepartmentUpdateModal = ({
                                             error={errors.out_time}
                                         />
                                     </div>
+                                    <WeekendDaysField inheritLabel="Use company default weekend" />
                                     <WeeklyScheduleTimeFields />
                                     <DateScheduleOverrideFields />
                                 </div>

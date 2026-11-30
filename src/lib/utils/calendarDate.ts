@@ -178,10 +178,32 @@ export function dayOfWeekSun0Dhaka(ymd: string): number {
   return 0;
 }
 
-/** Company weekend: Friday & Saturday in Asia/Dhaka for the given civil day. */
-export function isCompanyWeekendYmdDhaka(ymd: string): boolean {
-  const dow = dayOfWeekSun0Dhaka(ymd);
-  return dow === 5 || dow === 6;
+/**
+ * Weekend day-of-week set (Sunday = 0 … Saturday = 6) for the logged-in employee.
+ * Defaults to Friday & Saturday until `/user/attendance/my-weekend-days` loads
+ * (resolved server-side: employee -> department/team -> company default).
+ */
+let activeWeekendDows: Set<number> = new Set([5, 6]);
+
+export function setActiveWeekendDows(dows: Iterable<number>): void {
+  activeWeekendDows = new Set(dows);
+}
+
+export function getActiveWeekendDows(): Set<number> {
+  return activeWeekendDows;
+}
+
+/** True when JS day-of-week `dow` is a weekend for the logged-in employee (or the given set). */
+export function isWeekendDow(dow: number, weekendDows?: Set<number>): boolean {
+  return (weekendDows ?? activeWeekendDows).has(dow);
+}
+
+/**
+ * Weekend in Asia/Dhaka for the given civil day.
+ * Uses the logged-in employee's weekend days unless `weekendDows` is given.
+ */
+export function isCompanyWeekendYmdDhaka(ymd: string, weekendDows?: Set<number>): boolean {
+  return isWeekendDow(dayOfWeekSun0Dhaka(ymd), weekendDows);
 }
 
 /** Whether `ymd` (YYYY-MM-DD) falls between start/end inclusive in Dhaka calendar. */

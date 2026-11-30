@@ -225,7 +225,7 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
                     ? `Weekend & holiday: ${publicHolidayTitle}. No check-in required.`
                     : `Public holiday: ${publicHolidayTitle}. No check-in required.`;
             }
-            return "Today is a company weekend (Friday/Saturday). No check-in required.";
+            return "Today is your weekend. No check-in required.";
         }
         if (isCheckedIn && openLog) {
             return `Checked in at ${formatAttendanceClock(openLog.start_time)}`;

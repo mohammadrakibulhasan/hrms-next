@@ -10,8 +10,9 @@ import {
 } from "@/lib/utils/calendarDate";
 import { getApiBaseUrl } from "@/lib/apiConfig";
 import { getAuthToken } from "@/lib/authSession";
+import { loadMyWeekendDays } from "@/hooks/useMyWeekendDays";
 
-/** Friday (5) and Saturday (6) in Asia/Dhaka for the calendar day of `date`. */
+/** Logged-in employee's weekend day (employee -> team -> company; Fri/Sat until loaded) in Asia/Dhaka. */
 export function isCompanyWeekendDate(date: Date = new Date()): boolean {
   return isCompanyWeekendYmdDhaka(ymdInDhaka(date));
 }
@@ -86,11 +87,11 @@ async function fetchWeekendWorkDaysSilent(year: number): Promise<WeekendWorkDayR
 }
 
 export type NonWorkingDayInfo = {
-  /** True on company weekend (Fri/Sat, excluding admin exceptions) or public holiday */
+  /** True on employee's weekend (excluding admin exceptions) or public holiday */
   isNonWorkingDay: boolean;
-  /** True when today is Fri/Sat and not an admin weekend work day */
+  /** True when today is the employee's weekend and not an admin weekend work day */
   isWeekend: boolean;
-  /** True when today is Fri/Sat listed as a required work day by admin */
+  /** True when today is the employee's weekend listed as a required work day by admin */
   isWeekendWorkException: boolean;
   /** Label for today's weekend work exception, if any */
   weekendWorkDayTitle: string | null;
@@ -103,7 +104,7 @@ export type NonWorkingDayInfo = {
 };
 
 /**
- * Weekends (Fri/Sat) + public holidays + admin weekend work-day exceptions.
+ * Employee weekends (employee -> team -> company) + public holidays + admin weekend work-day exceptions.
  */
 export function useNonWorkingDay(): NonWorkingDayInfo {
   const [isCalendarWeekend, setIsCalendarWeekend] = useState(false);
@@ -116,6 +117,8 @@ export function useNonWorkingDay(): NonWorkingDayInfo {
     setLoadingHolidays(true);
     const ymdToday = todayYmdDhaka();
     const y = parseInt(ymdToday.slice(0, 4), 10);
+    // Employee -> team -> company weekend days (registers them for isCompanyWeekendYmdDhaka).
+    await loadMyWeekendDays();
     const calendarWeekend = isCompanyWeekendYmdDhaka(ymdToday);
     setIsCalendarWeekend(calendarWeekend);
 
