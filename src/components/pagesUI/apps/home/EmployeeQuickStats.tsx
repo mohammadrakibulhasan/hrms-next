@@ -14,6 +14,7 @@ import {
     isHalfDayCategoryName,
     isCasualCategoryName,
     approvedHalfDaySummary,
+  isCountedLeaveStatus,
 } from "@/lib/leaveBalance";
 import { useNonWorkingDay } from "@/hooks/useNonWorkingDay";
 import { isCheckInLateVersusDepartment } from "@/lib/attendanceLateCheck";
@@ -66,7 +67,8 @@ const EmployeeQuickStats = ({ isCheckedInProp, todayAttendanceProp, refetchAtten
             const categories: ILeaveCategory[] = categoriesResponse?.success ? categoriesResponse.data : [];
             const leaveRequests: IEmployeeLeave[] = leaveDataResponse?.success ? leaveDataResponse.data.leave_requests : [];
 
-            const approved = leaveRequests.filter((req) => req.status === "approved");
+            // Approved + pending count as used; rejected ignored.
+      const approved = leaveRequests.filter((req) => isCountedLeaveStatus(req.status));
             const halfDayYtd = approvedHalfDaySummary(approved);
 
             const stats = categories

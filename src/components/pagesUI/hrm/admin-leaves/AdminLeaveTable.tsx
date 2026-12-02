@@ -352,6 +352,11 @@ const AdminLeaveTable = ({
                                 >
                                   <span className="block whitespace-nowrap">{row?.user?.name}</span>
                                 </Link>
+                                {(row?.user?.department?.name || row?.user?.email) && (
+                                  <span className="block whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+                                    {[row?.user?.department?.name, row?.user?.email].filter(Boolean).join(" · ")}
+                                  </span>
+                                )}
                               </span>
                             </TableCell>
 

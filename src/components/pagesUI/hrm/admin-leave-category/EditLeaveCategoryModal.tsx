@@ -30,6 +30,7 @@ const EditLeaveCategoryModal = ({ open, setOpen, editData, refetch }: EditLeaveC
       setValue("name", editData.name);
       setValue("description", editData.description);
       setValue("days_per_year", editData.days_per_year);
+      setValue("monthly_limit", editData.monthly_limit ?? null);
       setValue("is_paid", editData.is_paid === true || (editData.is_paid as any) === 1); // handle 1/0 or true/false
       setValue("requires_documentation", editData.requires_documentation === true || (editData.requires_documentation as any) === 1);
       setValue("is_active", editData.is_active === true || (editData.is_active as any) === 1);
@@ -49,6 +50,10 @@ const EditLeaveCategoryModal = ({ open, setOpen, editData, refetch }: EditLeaveC
         name: data.name,
         description: data.description,
         days_per_year: data.days_per_year,
+        monthly_limit:
+          data.monthly_limit === undefined || data.monthly_limit === null || String(data.monthly_limit) === ""
+            ? null
+            : Number(data.monthly_limit),
         is_paid: data.is_paid,
         requires_documentation: data.requires_documentation,
         is_active: data.is_active,
@@ -133,6 +138,23 @@ const EditLeaveCategoryModal = ({ open, setOpen, editData, refetch }: EditLeaveC
                             })}
                             error={errors.days_per_year}
                         />
+                    </div>
+
+                    <div className="col-span-12 md:col-span-6">
+                        <InputField
+                            label="Monthly Limit (days)"
+                            id="monthly_limit"
+                            type="number"
+                            required={false}
+                            register={register("monthly_limit", {
+                                min: { value: 0, message: "Must be positive" },
+                                max: { value: 31, message: "Max 31" },
+                            })}
+                            error={errors.monthly_limit as any}
+                        />
+                        <p className="text-xs text-body mt-1">
+                            Max days per month (e.g. Work From Home = 2). Pending + approved count. Leave blank for no limit.
+                        </p>
                     </div>
 
                     <div className="col-span-12 md:col-span-3 flex flex-col gap-2">

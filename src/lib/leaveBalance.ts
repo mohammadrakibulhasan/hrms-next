@@ -42,8 +42,15 @@ export function casualPoolUnitsForLeave(leave: IEmployeeLeave): number {
   return 0;
 }
 
+/** Statuses that count as taken (balance, limits, reports). Only rejected is ignored. */
+export const COUNTED_LEAVE_STATUSES = ["approved", "pending"] as const;
+
+export function isCountedLeaveStatus(status: string | undefined | null): boolean {
+  return (COUNTED_LEAVE_STATUSES as readonly string[]).includes((status ?? "").trim().toLowerCase());
+}
+
 function approvedLeaves(leaves: IEmployeeLeave[]): IEmployeeLeave[] {
-  return leaves.filter((l) => l.status === "approved");
+  return leaves.filter((l) => isCountedLeaveStatus(l.status));
 }
 
 /**

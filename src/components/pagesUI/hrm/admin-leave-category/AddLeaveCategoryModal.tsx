@@ -37,6 +37,10 @@ const AddLeaveCategoryModal = ({ open, setOpen, refetch }: AddLeaveCategoryModal
         name: data.name,
         description: data.description,
         days_per_year: data.days_per_year,
+        monthly_limit:
+          data.monthly_limit === undefined || data.monthly_limit === null || String(data.monthly_limit) === ""
+            ? null
+            : Number(data.monthly_limit),
         is_paid: data.is_paid || false,
         requires_documentation: data.requires_documentation || false,
         is_active: data.is_active || true,
@@ -122,6 +126,23 @@ const AddLeaveCategoryModal = ({ open, setOpen, refetch }: AddLeaveCategoryModal
                             })}
                             error={errors.days_per_year}
                         />
+                    </div>
+
+                    <div className="col-span-12 md:col-span-6">
+                        <InputField
+                            label="Monthly Limit (days)"
+                            id="monthly_limit"
+                            type="number"
+                            required={false}
+                            register={register("monthly_limit", {
+                                min: { value: 0, message: "Must be positive" },
+                                max: { value: 31, message: "Max 31" },
+                            })}
+                            error={errors.monthly_limit as any}
+                        />
+                        <p className="text-xs text-body mt-1">
+                            Max days per month (e.g. Work From Home = 2). Pending + approved count. Leave blank for no limit.
+                        </p>
                     </div>
 
                     <div className="col-span-12 md:col-span-3 flex flex-col gap-2">

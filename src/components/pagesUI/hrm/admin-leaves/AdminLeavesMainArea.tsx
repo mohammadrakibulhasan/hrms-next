@@ -7,6 +7,14 @@ import TeamLeaveStatCards from "./TeamLeaveStatCards";
 import TeamLeaveUpcomingTable from "./TeamLeaveUpcomingTable";
 import TeamLeavePendingPanel from "./TeamLeavePendingPanel";
 import TeamLeaveDashboardFilters from "./TeamLeaveDashboardFilters";
+import TeamLeaveListFilterBar from "./TeamLeaveListFilterBar";
+import {
+  DEFAULT_TEAM_LEAVE_LIST_FILTERS,
+  applyTeamLeaveListFilters,
+  teamsFromRows,
+  type TeamLeaveListFilters,
+  type TeamOption,
+} from "@/lib/teamLeaveListFilters";
 import {
   defaultDashboardYearRangeYmd,
   filterRowsByDashboardRange,
@@ -31,7 +39,8 @@ import { isYmdInLeaveRangeDhaka, todayYmdDhaka } from "@/lib/utils/calendarDate"
 
 function isApprovedLeaveActiveToday(row: any): boolean {
   const status = String(row?.status ?? "").toLowerCase();
-  if (status !== "approved") return false;
+  // Approved + pending count; rejected ignored.
+  if (status !== "approved" && status !== "pending") return false;
   return isYmdInLeaveRangeDhaka(
     row.start_date,
     row.end_date,
@@ -79,13 +88,45 @@ const AdminLeavesMainArea = () => {
   const adminLeaveJourneyUX = checkAdminLeaveJourney(hasAnyRole);
 
   const onLeaveToday = searchParams.get("onLeaveToday") === "1";
-  const statusFilter = (searchParams.get("status") || "").toLowerCase();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [reportingScope, setReportingScope] = useState<"all" | "my_team">("all");
   const [tableData, setTableData] = useState<any[]>([]);
   const [leaveCategoriesFromApi, setLeaveCategoriesFromApi] = useState<LeaveCategoryRef[]>([]);
   const [loading, setLoading] = useState(true);
+  const [listFilters, setListFilters] = useState<TeamLeaveListFilters>(() => ({
+    ...DEFAULT_TEAM_LEAVE_LIST_FILTERS,
+    status: ["pending", "approved", "rejected"].includes(
+      (searchParams.get("status") || "").toLowerCase(),
+    )
+      ? (searchParams.get("status") || "").toLowerCase()
+      : "",
+  }));
+  const [teamsFromApi, setTeamsFromApi] = useState<TeamOption[]>([]);
+
+  // Org-wide roles can filter by any team; supervisors see teams present in their rows.
+  useEffect(() => {
+    if (!canViewOrgWideLeaves) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const res = await apiService.get("/tenant/departments");
+        const list = Array.isArray(res) ? res : res?.data ?? [];
+        if (!alive || !Array.isArray(list)) return;
+        setTeamsFromApi(
+          list
+            .map((d: any) => ({ id: Number(d?.id), name: String(d?.name ?? "").trim() }))
+            .filter((d: TeamOption) => Number.isFinite(d.id) && d.name)
+            .sort((a: TeamOption, b: TeamOption) => a.name.localeCompare(b.name)),
+        );
+      } catch {
+        /* fall back to teams found in rows */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [canViewOrgWideLeaves]);
 
   const initialRange = useMemo(() => defaultDashboardYearRangeYmd(), []);
   const [rangeStart, setRangeStart] = useState(initialRange.start);
@@ -133,18 +174,26 @@ const AdminLeavesMainArea = () => {
     setRangeEnd(hi);
   }, [fromParam, toParam]);
 
+  /** Rows after team / search / status / leave-type filters — feeds every widget on the page. */
+  const visibleRows = useMemo(
+    () => applyTeamLeaveListFilters(tableData || [], listFilters),
+    [tableData, listFilters],
+  );
+
+  const teamOptions = useMemo(() => {
+    const fromRows = teamsFromRows(tableData || []);
+    if (teamsFromApi.length === 0) return fromRows;
+    const ids = new Set(teamsFromApi.map((t) => t.id));
+    return [...teamsFromApi, ...fromRows.filter((t) => !ids.has(t.id))];
+  }, [teamsFromApi, tableData]);
+
   const filteredTableData = useMemo(() => {
-    const rows = tableData || [];
-    if (statusFilter && ["pending", "approved", "rejected"].includes(statusFilter)) {
-      return rows.filter(
-        (row: any) => String(row?.status ?? "").toLowerCase() === statusFilter,
-      );
-    }
+    const rows = visibleRows;
     if (onLeaveToday) {
       return rows.filter(isApprovedLeaveActiveToday);
     }
     return rows;
-  }, [tableData, onLeaveToday, statusFilter]);
+  }, [visibleRows, onLeaveToday]);
 
   const leaveCategories = useMemo((): LeaveCategoryRef[] => {
     const fromApi = normalizeCategoriesFromApi(leaveCategoriesFromApi);
@@ -159,10 +208,10 @@ const AdminLeavesMainArea = () => {
 
   const dashboardRowsNoWfh = useMemo(
     () =>
-      filterRowsByDashboardRange(tableData || [], rangeStart, rangeEnd, {
+      filterRowsByDashboardRange(visibleRows, rangeStart, rangeEnd, {
         excludeWorkFromHome: true,
       }),
-    [tableData, rangeStart, rangeEnd],
+    [visibleRows, rangeStart, rangeEnd],
   );
 
   const categoryKpis = useMemo(() => {
@@ -174,8 +223,8 @@ const AdminLeavesMainArea = () => {
   }, [leaveCategoriesExWfh, dashboardRowsNoWfh]);
 
   const pendingInRange = useMemo(
-    () => pendingLeavesInRange(tableData || [], rangeStart, rangeEnd, false).length,
-    [tableData, rangeStart, rangeEnd],
+    () => pendingLeavesInRange(visibleRows, rangeStart, rangeEnd, false).length,
+    [visibleRows, rangeStart, rangeEnd],
   );
 
   const periodLabel = useMemo(
@@ -256,6 +305,15 @@ const AdminLeavesMainArea = () => {
               }
             />
           </div>
+          <TeamLeaveListFilterBar
+            filters={listFilters}
+            onChange={setListFilters}
+            teams={teamOptions}
+            categories={leaveCategories}
+            hideTeam={!canViewOrgWideLeaves && teamOptions.length <= 1}
+            resultCount={visibleRows.length}
+            totalCount={(tableData || []).length}
+          />
         </div>
         <div className="grid min-w-0 grid-cols-12 gap-x-4 gap-y-6 sm:gap-x-6">
           {onLeaveToday && !loading && filteredTableData.length > 0 && (
@@ -267,7 +325,7 @@ const AdminLeavesMainArea = () => {
                       On leave today ({filteredTableData.length})
                     </h5>
                     <p className="text-body dark:text-body-dark text-sm mb-3">
-                      Approved leave requests that include today&apos;s date. Open Team Leaves from the dashboard to see this list.
+                      Approved and pending leave requests that include today&apos;s date. Open Team Leaves from the dashboard to see this list.
                     </p>
                     <ul className="space-y-2 max-h-[220px] overflow-y-auto">
                       {filteredTableData.map((row: any) => {
@@ -318,7 +376,7 @@ const AdminLeavesMainArea = () => {
             <div className="col-span-12 mb-4">
               <div className="card__wrapper border border-borderLightest dark:border-borderLightest-dark">
                 <p className="mb-2 text-body dark:text-body-dark">
-                  No approved leave requests include today&apos;s date.
+                  No approved or pending leave requests include today&apos;s date.
                 </p>
                 <Link href="/admin-leaves" className="btn btn-outline-primary btn-sm">
                   View all leave records
@@ -334,14 +392,14 @@ const AdminLeavesMainArea = () => {
             />
             <div className="col-span-12 mb-6 min-w-0">
               <TeamLeaveUpcomingTable
-                tableData={tableData}
+                tableData={visibleRows}
                 rangeStartYmd={rangeStart}
                 rangeEndYmd={rangeEnd}
                 adminLeaveJourneyUX={adminLeaveJourneyUX}
               />
             </div>
             <TeamLeavePendingPanel
-              tableData={tableData}
+              tableData={visibleRows}
               refetch={fetchData}
               rangeStartYmd={rangeStart}
               rangeEndYmd={rangeEnd}

@@ -29,6 +29,7 @@ interface LeaveCategoryTableProps {
 const headCells = [
   { id: "name", numeric: false, disablePadding: false, label: "Name" },
   { id: "days_per_year", numeric: true, disablePadding: false, label: "Days/Year" },
+  { id: "monthly_limit", numeric: true, disablePadding: false, label: "Monthly Limit" },
   { id: "is_paid", numeric: false, disablePadding: false, label: "Paid" },
   { id: "requires_documentation", numeric: false, disablePadding: false, label: "Req. Docs" },
   { id: "is_active", numeric: false, disablePadding: false, label: "Status" },
@@ -140,6 +141,9 @@ const LeaveCategoryTable = ({ data, refetch, adminLeaveJourneyUX = false }: Leav
                             </TableCell>
                             <TableCell className="table__loan-created">
                               {row?.days_per_year}
+                            </TableCell>
+                            <TableCell className="table__loan-created">
+                              {row?.monthly_limit != null ? `${row.monthly_limit}/month` : "—"}
                             </TableCell>
                             <TableCell className="table__loan-created">
                               {row?.is_paid ? "Yes" : "No"}

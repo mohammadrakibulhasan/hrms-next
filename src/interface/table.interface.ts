@@ -511,6 +511,10 @@ export interface ILeaveCategory {
   remaining_days?: number | null;
   /** Work from home: does not consume annual leave balance (see backend checkLeaveLimit). */
   balance_exempt?: boolean;
+  /** Max days per calendar month (null = no limit). Approved + pending count. */
+  monthly_limit?: number | null;
+  used_this_month?: number;
+  remaining_this_month?: number | null;
   deducts_from_casual_leave?: boolean;
   includes_half_day_leave?: boolean;
   remaining_half_day_slots?: number;
