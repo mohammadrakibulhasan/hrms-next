@@ -345,18 +345,31 @@ const AdminLeaveTable = ({
                                     alt="User Image"
                                   />
                                 </Link>
-                                <Link
-                                  className="min-w-0 font-medium text-heading hover:underline dark:text-slate-100"
-                                  style={{ wordBreak: "normal", overflowWrap: "normal" }}
-                                  href={`/employee-profile/${row?.user?.id}`}
-                                >
-                                  <span className="block whitespace-nowrap">{row?.user?.name}</span>
-                                </Link>
-                                {(row?.user?.department?.name || row?.user?.email) && (
-                                  <span className="block whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
-                                    {[row?.user?.department?.name, row?.user?.email].filter(Boolean).join(" · ")}
-                                  </span>
-                                )}
+                                <div className="flex min-w-0 flex-1 flex-col leading-tight">
+                                  <Link
+                                    className="min-w-0 font-medium text-heading hover:underline dark:text-slate-100"
+                                    href={`/employee-profile/${row?.user?.id}`}
+                                    title={row?.user?.name}
+                                  >
+                                    <span className="block truncate">{row?.user?.name}</span>
+                                  </Link>
+                                  {row?.user?.department?.name && (
+                                    <span
+                                      className="mt-0.5 block truncate text-xs text-slate-500 dark:text-slate-400"
+                                      title={row.user.department.name}
+                                    >
+                                      {row.user.department.name}
+                                    </span>
+                                  )}
+                                  {row?.user?.email && (
+                                    <span
+                                      className="block truncate text-xs text-slate-500 dark:text-slate-400"
+                                      title={row.user.email}
+                                    >
+                                      {row.user.email}
+                                    </span>
+                                  )}
+                                </div>
                               </span>
                             </TableCell>
 
