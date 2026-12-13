@@ -11,18 +11,18 @@ import TeamLeaveListFilterBar from "./TeamLeaveListFilterBar";
 import {
   DEFAULT_TEAM_LEAVE_LIST_FILTERS,
   applyTeamLeaveListFilters,
+  employeesFromRows,
   teamsFromRows,
   type TeamLeaveListFilters,
   type TeamOption,
 } from "@/lib/teamLeaveListFilters";
 import {
   defaultDashboardYearRangeYmd,
-  filterRowsByDashboardRange,
+  filterRowsOverlappingDashboardRange,
   formatDashboardPeriodLabel,
   isWorkFromHomeCategoryName,
-  pendingLeavesInRange,
-  statusOf,
-  sumApprovedDaysForCategoryInFilteredRows,
+  pendingLeavesOverlappingRange,
+  sumApprovedDaysForCategoryInRange,
   type LeaveCategoryRef,
 } from "@/lib/teamLeavesDashboard";
 import { ROLE_NAMES } from "@/lib/accessControl";
@@ -187,6 +187,23 @@ const AdminLeavesMainArea = () => {
     return [...teamsFromApi, ...fromRows.filter((t) => !ids.has(t.id))];
   }, [teamsFromApi, tableData]);
 
+  /** Employees present in the loaded rows (respects the team filter) — search suggestions. */
+  const employeeOptions = useMemo(() => {
+    const scoped = listFilters.department
+      ? applyTeamLeaveListFilters(tableData || [], {
+          ...DEFAULT_TEAM_LEAVE_LIST_FILTERS,
+          department: listFilters.department,
+        })
+      : tableData || [];
+    return employeesFromRows(scoped);
+  }, [tableData, listFilters.department]);
+
+  /** Normalised [lo, hi] so a reversed picker never empties the cards. */
+  const [rangeLo, rangeHi] = useMemo(
+    () => (rangeStart <= rangeEnd ? [rangeStart, rangeEnd] : [rangeEnd, rangeStart]),
+    [rangeStart, rangeEnd],
+  );
+
   const filteredTableData = useMemo(() => {
     const rows = visibleRows;
     if (onLeaveToday) {
@@ -208,23 +225,23 @@ const AdminLeavesMainArea = () => {
 
   const dashboardRowsNoWfh = useMemo(
     () =>
-      filterRowsByDashboardRange(visibleRows, rangeStart, rangeEnd, {
+      filterRowsOverlappingDashboardRange(visibleRows, rangeLo, rangeHi, {
         excludeWorkFromHome: true,
       }),
-    [visibleRows, rangeStart, rangeEnd],
+    [visibleRows, rangeLo, rangeHi],
   );
 
   const categoryKpis = useMemo(() => {
     return leaveCategoriesExWfh.map((c) => ({
       id: c.id,
       name: c.name,
-      daysInRange: sumApprovedDaysForCategoryInFilteredRows(dashboardRowsNoWfh, c.id),
+      daysInRange: sumApprovedDaysForCategoryInRange(dashboardRowsNoWfh, c.id, rangeLo, rangeHi),
     }));
-  }, [leaveCategoriesExWfh, dashboardRowsNoWfh]);
+  }, [leaveCategoriesExWfh, dashboardRowsNoWfh, rangeLo, rangeHi]);
 
   const pendingInRange = useMemo(
-    () => pendingLeavesInRange(visibleRows, rangeStart, rangeEnd, false).length,
-    [visibleRows, rangeStart, rangeEnd],
+    () => pendingLeavesOverlappingRange(visibleRows, rangeLo, rangeHi, false).length,
+    [visibleRows, rangeLo, rangeHi],
   );
 
   const periodLabel = useMemo(
@@ -310,6 +327,7 @@ const AdminLeavesMainArea = () => {
             onChange={setListFilters}
             teams={teamOptions}
             categories={leaveCategories}
+            employees={employeeOptions}
             hideTeam={!canViewOrgWideLeaves && teamOptions.length <= 1}
             resultCount={visibleRows.length}
             totalCount={(tableData || []).length}

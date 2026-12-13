@@ -221,6 +221,81 @@ export function filterRowsByDashboardRange(
   });
 }
 
+/** Leave end (Dhaka YMD); falls back to the start date for single-day rows. */
+export function leaveEndYmdDhaka(row: { start_date?: unknown; end_date?: unknown }): string | null {
+  const d = parseBackendDate(row.end_date as string | number | Date | null | undefined);
+  return d ? ymdInDhaka(d) : leaveStartYmdDhaka(row);
+}
+
+/** Calendar days of the leave that fall inside [startYmd, endYmd] (0 when no overlap). */
+function overlapCalendarDays(row: any, startYmd: string, endYmd: string): { overlap: number; span: number } {
+  const s = leaveStartYmdDhaka(row);
+  const e = leaveEndYmdDhaka(row);
+  if (!s || !e) return { overlap: 0, span: 0 };
+  const lo = s <= e ? s : e;
+  const hi = s <= e ? e : s;
+  const span = eachYmdInclusive(lo, hi).length;
+  const from = lo > startYmd ? lo : startYmd;
+  const to = hi < endYmd ? hi : endYmd;
+  return { overlap: from <= to ? eachYmdInclusive(from, to).length : 0, span };
+}
+
+/**
+ * Rows whose leave period **overlaps** [startYmd, endYmd] (a leave from the 8th to the 12th
+ * counts for a "today = 10th" range), optionally excluding Work From Home.
+ */
+export function filterRowsOverlappingDashboardRange(
+  rows: any[],
+  startYmd: string,
+  endYmd: string,
+  options: { excludeWorkFromHome: boolean },
+): any[] {
+  if (!startYmd || !endYmd) return [];
+  return (rows || []).filter((row) => {
+    if (options.excludeWorkFromHome && isWorkFromHomeRow(row)) return false;
+    return overlapCalendarDays(row, startYmd, endYmd).overlap > 0;
+  });
+}
+
+/**
+ * Approved leave days for one category that fall inside the range. Leaves crossing the range
+ * edges are prorated by calendar days (`total_days × overlap / span`), so half-days and
+ * weekend-excluded totals stay consistent with what the backend stored.
+ */
+export function sumApprovedDaysForCategoryInRange(
+  rows: any[],
+  categoryId: number,
+  startYmd: string,
+  endYmd: string,
+): number {
+  let sum = 0;
+  for (const row of rows) {
+    if (statusOf(row) !== "approved") continue;
+    if (rowLeaveCategoryId(row) !== categoryId) continue;
+    const total = Number(row.total_days ?? row.days ?? 0) || 0;
+    if (!total) continue;
+    const { overlap, span } = overlapCalendarDays(row, startYmd, endYmd);
+    if (!overlap || !span) continue;
+    sum += overlap >= span ? total : (total * overlap) / span;
+  }
+  return Math.round(sum * 10) / 10;
+}
+
+/** Pending requests whose leave period overlaps the range; optionally exclude Work From Home. */
+export function pendingLeavesOverlappingRange(
+  rows: any[],
+  startYmd: string,
+  endYmd: string,
+  excludeWorkFromHome: boolean,
+): any[] {
+  return filterRowsOverlappingDashboardRange(
+    (rows || []).filter((r) => statusOf(r) === "pending"),
+    startYmd,
+    endYmd,
+    { excludeWorkFromHome },
+  );
+}
+
 /** Sum `total_days` for approved leaves in `rows` (already range-/WFH-filtered) for one category id. */
 export function sumApprovedDaysForCategoryInFilteredRows(rows: any[], categoryId: number): number {
   let sum = 0;

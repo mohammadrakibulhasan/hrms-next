@@ -1,10 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   DEFAULT_TEAM_LEAVE_LIST_FILTERS,
+  EmployeeOption,
   TeamLeaveListFilters,
   TeamOption,
   hasActiveTeamLeaveFilters,
+  matchEmployees,
 } from "@/lib/teamLeaveListFilters";
 import type { LeaveCategoryRef } from "@/lib/teamLeavesDashboard";
 
@@ -13,6 +15,8 @@ type Props = {
   onChange: (next: TeamLeaveListFilters) => void;
   teams: TeamOption[];
   categories: LeaveCategoryRef[];
+  /** Employees for the search suggestions (pick one to filter to that person exactly). */
+  employees?: EmployeeOption[];
   /** Hide team select (e.g. a line manager whose reports are all in one team). */
   hideTeam?: boolean;
   resultCount?: number;
@@ -32,6 +36,7 @@ const TeamLeaveListFilterBar: React.FC<Props> = ({
   onChange,
   teams,
   categories,
+  employees = [],
   hideTeam,
   resultCount,
   totalCount,
@@ -48,6 +53,57 @@ const TeamLeaveListFilterBar: React.FC<Props> = ({
   const set = (patch: Partial<TeamLeaveListFilters>) => onChange({ ...filters, ...patch });
   const active = hasActiveTeamLeaveFilters(filters);
 
+  // ── Search + select (combobox) ─────────────────────────────────────────────
+  const listboxId = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [highlight, setHighlight] = useState(0);
+  const selectedEmployee = useMemo(
+    () => (filters.employee ? employees.find((e) => String(e.id) === filters.employee) : undefined),
+    [employees, filters.employee],
+  );
+  const suggestions = useMemo(() => matchEmployees(employees, searchDraft, 8), [employees, searchDraft]);
+
+  useEffect(() => setHighlight(0), [searchDraft]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [open]);
+
+  const pickEmployee = (emp: EmployeeOption) => {
+    setSearchDraft(emp.name);
+    setOpen(false);
+    onChange({ ...filters, search: emp.name, employee: String(emp.id) });
+  };
+
+  const clearSearch = () => {
+    setSearchDraft("");
+    setOpen(false);
+    onChange({ ...filters, search: "", employee: "" });
+  };
+
+  const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setOpen(true);
+      setHighlight((h) => Math.min(h + 1, Math.max(suggestions.length - 1, 0)));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHighlight((h) => Math.max(h - 1, 0));
+    } else if (e.key === "Enter") {
+      if (open && suggestions[highlight]) {
+        e.preventDefault();
+        pickEmployee(suggestions[highlight]);
+      }
+    } else if (e.key === "Escape") {
+      setOpen(false);
+    }
+  };
+
   return (
     <div
       className="rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm dark:border-slate-600 dark:bg-slate-900/90 sm:px-5 sm:py-4"
@@ -59,16 +115,87 @@ const TeamLeaveListFilterBar: React.FC<Props> = ({
           <label htmlFor="team-leave-search" className={LABEL}>
             Search
           </label>
-          <div className="relative">
+          <div className="relative" ref={wrapRef}>
             <input
               id="team-leave-search"
-              type="search"
-              className={`${CONTROL} pl-9`}
-              placeholder="Name, email or employee ID"
+              type="text"
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={open && suggestions.length > 0}
+              aria-controls={listboxId}
+              aria-activedescendant={
+                open && suggestions[highlight] ? `${listboxId}-${suggestions[highlight].id}` : undefined
+              }
+              className={`${CONTROL} pl-9 pr-9 ${selectedEmployee ? "font-medium" : ""}`}
+              placeholder="Search & select employee (name, email or ID)"
               value={searchDraft}
-              onChange={(e) => setSearchDraft(e.target.value)}
+              onFocus={() => setOpen(true)}
+              onKeyDown={onSearchKeyDown}
+              onChange={(e) => {
+                setSearchDraft(e.target.value);
+                setOpen(true);
+                // Editing the text drops an exact pick and falls back to free-text matching.
+                if (filters.employee) onChange({ ...filters, employee: "", search: e.target.value });
+              }}
             />
             <i className="fa-regular fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            {searchDraft && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700"
+                onClick={clearSearch}
+              >
+                <i className="fa-regular fa-xmark" />
+              </button>
+            )}
+            {open && (
+              <ul
+                id={listboxId}
+                role="listbox"
+                className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-600 dark:bg-slate-800"
+              >
+                {suggestions.length === 0 ? (
+                  <li className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">No matching employees</li>
+                ) : (
+                  suggestions.map((emp, i) => {
+                    const selected = String(emp.id) === filters.employee;
+                    return (
+                      <li
+                        key={emp.id}
+                        id={`${listboxId}-${emp.id}`}
+                        role="option"
+                        aria-selected={selected}
+                        className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-sm ${
+                          i === highlight ? "bg-primary/10" : ""
+                        } hover:bg-primary/10`}
+                        onMouseEnter={() => setHighlight(i)}
+                        onMouseDown={(e) => {
+                          e.preventDefault(); // keep focus; avoid blur-before-click
+                          pickEmployee(emp);
+                        }}
+                      >
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold uppercase text-primary">
+                          {emp.name.charAt(0)}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium text-slate-900 dark:text-slate-50">
+                            {emp.name}
+                          </span>
+                          {emp.meta && (
+                            <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                              {emp.meta}
+                            </span>
+                          )}
+                        </span>
+                        {selected && <i className="fa-solid fa-check text-primary" />}
+                      </li>
+                    );
+                  })
+                )}
+              </ul>
+            )}
           </div>
         </div>
 
@@ -146,7 +273,9 @@ const TeamLeaveListFilterBar: React.FC<Props> = ({
 
       {active && resultCount != null && totalCount != null && (
         <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
-          Showing {resultCount} of {totalCount} leave request{totalCount === 1 ? "" : "s"}.
+          Showing {resultCount} of {totalCount} leave request{totalCount === 1 ? "" : "s"}
+          {selectedEmployee ? <> for <strong>{selectedEmployee.name}</strong></> : null}. Summary cards
+          reflect these filters for the selected period.
         </p>
       )}
     </div>
